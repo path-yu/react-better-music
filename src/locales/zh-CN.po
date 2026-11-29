@@ -635,7 +635,7 @@ msgstr "今日为你推荐"
 msgid "今日已签到"
 msgstr "今日已签到"
 
-#: src/routes/daily.tsx:374
+#: src/routes/daily.tsx:375
 msgid "今日暂无推荐歌曲"
 msgstr "今日暂无推荐歌曲"
 
@@ -864,14 +864,14 @@ msgstr "关注歌手"
 #~ msgid "关注用户"
 #~ msgstr "关注用户"
 
-#: src/components/layout/Sidebar.tsx:935
-#: src/components/layout/Sidebar.tsx:1214
+#: src/components/layout/Sidebar.tsx:983
+#: src/components/layout/Sidebar.tsx:1262
 #: src/routes/library.tsx:845
 msgid "关注的歌手"
 msgstr "关注的歌手"
 
-#: src/components/layout/Sidebar.tsx:979
-#: src/components/layout/Sidebar.tsx:1258
+#: src/components/layout/Sidebar.tsx:1027
+#: src/components/layout/Sidebar.tsx:1306
 #: src/routes/library.tsx:863
 msgid "关注的用户"
 msgstr "关注的用户"
@@ -1087,7 +1087,7 @@ msgid "列表视图"
 msgstr "列表视图"
 
 #: src/components/layout/Sidebar.tsx:654
-#: src/components/layout/Sidebar.tsx:1384
+#: src/components/layout/Sidebar.tsx:1432
 #: src/routes/library.tsx:685
 msgid "创建"
 msgstr "创建"
@@ -1107,18 +1107,18 @@ msgstr "创建本地歌单失败"
 msgid "创建歌单失败"
 msgstr "创建歌单失败"
 
-#: src/components/layout/Sidebar.tsx:1021
+#: src/components/layout/Sidebar.tsx:1069
 #: src/routes/users/$id.tsx:392
 msgid "创建的歌单"
 msgstr "创建的歌单"
 
-#: src/components/layout/Sidebar.tsx:1334
+#: src/components/layout/Sidebar.tsx:1382
 #: src/routes/local/playlists/$id.tsx:245
 msgid "删除"
 msgstr "删除"
 
 #: src/components/layout/Sidebar.tsx:540
-#: src/components/layout/Sidebar.tsx:1323
+#: src/components/layout/Sidebar.tsx:1371
 #: src/routes/local/playlists/$id.tsx:193
 #: src/routes/local/playlists/$id.tsx:194
 #: src/routes/local/playlists/$id.tsx:219
@@ -1266,8 +1266,8 @@ msgstr "发生未知错误"
 
 #: src/components/comments/CommentSection.tsx:882
 #: src/components/layout/Sidebar.tsx:647
-#: src/components/layout/Sidebar.tsx:1331
-#: src/components/layout/Sidebar.tsx:1374
+#: src/components/layout/Sidebar.tsx:1379
+#: src/components/layout/Sidebar.tsx:1422
 #: src/components/layout/YtDlpDialog.tsx:56
 #: src/components/playlists/ImportPlaylistDialog.tsx:584
 #: src/components/playlists/ImportPlaylistDialog.tsx:640
@@ -1282,10 +1282,10 @@ msgstr "取消"
 msgid "取消全选"
 msgstr "取消全选"
 
-#: src/components/layout/Sidebar.tsx:946
-#: src/components/layout/Sidebar.tsx:990
-#: src/components/layout/Sidebar.tsx:1225
-#: src/components/layout/Sidebar.tsx:1269
+#: src/components/layout/Sidebar.tsx:994
+#: src/components/layout/Sidebar.tsx:1038
+#: src/components/layout/Sidebar.tsx:1273
+#: src/components/layout/Sidebar.tsx:1317
 msgid "取消关注"
 msgstr "取消关注"
 
@@ -1309,9 +1309,10 @@ msgid "取消喜欢"
 msgstr "取消喜欢"
 
 #: src/components/layout/Sidebar.tsx:911
-#: src/components/layout/Sidebar.tsx:1099
-#: src/components/layout/Sidebar.tsx:1152
-#: src/components/layout/Sidebar.tsx:1160
+#: src/components/layout/Sidebar.tsx:953
+#: src/components/layout/Sidebar.tsx:1147
+#: src/components/layout/Sidebar.tsx:1200
+#: src/components/layout/Sidebar.tsx:1208
 msgid "取消收藏"
 msgstr "取消收藏"
 
@@ -1365,11 +1366,11 @@ msgid "吃掉这个队列"
 msgstr "吃掉这个队列"
 
 #. placeholder {0}: mergeTargets.length
-#: src/components/layout/Sidebar.tsx:1144
+#: src/components/layout/Sidebar.tsx:1192
 msgid "合并 {0} 张专辑为新歌单"
 msgstr "合并 {0} 张专辑为新歌单"
 
-#: src/components/layout/Sidebar.tsx:1349
+#: src/components/layout/Sidebar.tsx:1397
 msgid "合并为新歌单"
 msgstr "合并为新歌单"
 
@@ -1386,10 +1387,12 @@ msgstr "后退"
 msgid "向下还原"
 msgstr "向下还原"
 
+#: src/components/common/FilterTabs.tsx:130
 #: src/routes/songlists/index.tsx:379
 msgid "向右浏览分类"
 msgstr "向右浏览分类"
 
+#: src/components/common/FilterTabs.tsx:79
 #: src/routes/songlists/index.tsx:333
 msgid "向左浏览分类"
 msgstr "向左浏览分类"
@@ -1651,7 +1654,7 @@ msgid "封面更新成功"
 msgstr "封面更新成功"
 
 #. placeholder {0}: mergeAlbums?.length ?? 0
-#: src/components/layout/Sidebar.tsx:1352
+#: src/components/layout/Sidebar.tsx:1400
 msgid "将 {0} 张专辑的歌曲合并到一个新的本地歌单。"
 msgstr "将 {0} 张专辑的歌曲合并到一个新的本地歌单。"
 
@@ -2565,14 +2568,15 @@ msgstr "收藏热门歌曲"
 msgid "收藏热门歌曲到本地歌单"
 msgstr "收藏热门歌曲到本地歌单"
 
-#: src/components/layout/Sidebar.tsx:1123
+#: src/components/layout/Sidebar.tsx:935
+#: src/components/layout/Sidebar.tsx:1171
 #: src/routes/local/favorites.tsx:65
 #: src/routes/users/$id.tsx:398
 msgid "收藏的专辑"
 msgstr "收藏的专辑"
 
 #: src/components/layout/Sidebar.tsx:892
-#: src/components/layout/Sidebar.tsx:1082
+#: src/components/layout/Sidebar.tsx:1130
 #: src/routes/users/$id.tsx:395
 msgid "收藏的歌单"
 msgstr "收藏的歌单"
@@ -2827,7 +2831,7 @@ msgstr "暂无本地歌单，请先在侧栏创建"
 msgid "暂无榜单"
 msgstr "暂无榜单"
 
-#: src/components/layout/Sidebar.tsx:1063
+#: src/components/layout/Sidebar.tsx:1111
 msgid "暂无歌单"
 msgstr "暂无歌单"
 
@@ -2974,7 +2978,7 @@ msgid "未设置昵称"
 msgstr "未设置昵称"
 
 #: src/components/layout/Sidebar.tsx:687
-#: src/components/layout/Sidebar.tsx:1187
+#: src/components/layout/Sidebar.tsx:1235
 #: src/components/player/PlaylistPicker.tsx:211
 #: src/routes/library.tsx:283
 #: src/routes/library.tsx:423
@@ -2994,7 +2998,7 @@ msgstr "本地曲库请求失败 ({0})"
 
 #: src/components/layout/Sidebar.tsx:622
 #: src/components/layout/Sidebar.tsx:877
-#: src/components/layout/Sidebar.tsx:1071
+#: src/components/layout/Sidebar.tsx:1119
 #: src/components/songs/SongContextMenu.tsx:554
 #: src/routes/library.tsx:176
 #: src/routes/library.tsx:420
@@ -3201,9 +3205,9 @@ msgid "歌单名不能为空"
 msgstr "歌单名不能为空"
 
 #: src/components/layout/Sidebar.tsx:635
-#: src/components/layout/Sidebar.tsx:1361
-#: src/components/layout/Sidebar.tsx:1362
-#: src/components/layout/Sidebar.tsx:1581
+#: src/components/layout/Sidebar.tsx:1409
+#: src/components/layout/Sidebar.tsx:1410
+#: src/components/layout/Sidebar.tsx:1629
 #: src/components/playlists/ImportPlaylistDialog.tsx:546
 msgid "歌单名称"
 msgstr "歌单名称"
@@ -3534,7 +3538,7 @@ msgstr "每天 6:00 更新"
 msgid "每日推荐"
 msgstr "每日推荐"
 
-#: src/routes/daily.tsx:345
+#: src/routes/daily.tsx:346
 #: src/routes/index.tsx:427
 msgid "每日推荐加载失败"
 msgstr "每日推荐加载失败"
@@ -3860,7 +3864,8 @@ msgstr "用户加载失败"
 msgid "用手机相机或浏览器扫码打开，可「添加到主屏幕」作为遥控器使用。"
 msgstr "用手机相机或浏览器扫码打开，可「添加到主屏幕」作为遥控器使用。"
 
-#: src/components/layout/Sidebar.tsx:1146
+#: src/components/layout/Sidebar.tsx:947
+#: src/components/layout/Sidebar.tsx:1194
 msgid "用这张专辑新建歌单"
 msgstr "用这张专辑新建歌单"
 
@@ -3876,7 +3881,7 @@ msgstr "登录"
 msgid "登录二维码"
 msgstr "登录二维码"
 
-#: src/components/layout/Sidebar.tsx:1312
+#: src/components/layout/Sidebar.tsx:1360
 msgid "登录同步网易云歌单"
 msgstr "登录同步网易云歌单"
 
@@ -3969,7 +3974,7 @@ msgid "石墨灰"
 msgstr "石墨灰"
 
 #. placeholder {0}: deleting?.name ?? ''
-#: src/components/layout/Sidebar.tsx:1326
+#: src/components/layout/Sidebar.tsx:1374
 msgid "确定删除「{0}」吗？此操作无法撤销。"
 msgstr "确定删除「{0}」吗？此操作无法撤销。"
 
@@ -4184,7 +4189,7 @@ msgstr "缓存音乐已清除"
 msgid "编辑「{0}」"
 msgstr "编辑「{0}」"
 
-#: src/components/layout/Sidebar.tsx:1041
+#: src/components/layout/Sidebar.tsx:1089
 #: src/routes/songlists/$id.edit.tsx:53
 #: src/routes/songlists/$id.tsx:447
 msgid "编辑歌单"
@@ -4381,7 +4386,7 @@ msgstr "该视频没有可用音轨"
 msgid "该音源还没有缓存"
 msgstr "该音源还没有缓存"
 
-#: src/routes/daily.tsx:373
+#: src/routes/daily.tsx:374
 msgid "该风格暂无推荐歌曲"
 msgstr "该风格暂无推荐歌曲"
 
@@ -4777,7 +4782,7 @@ msgid "重新下载"
 msgstr "重新下载"
 
 #: src/routes/daily.tsx:303
-#: src/routes/daily.tsx:353
+#: src/routes/daily.tsx:354
 msgid "重新加载"
 msgstr "重新加载"
 
