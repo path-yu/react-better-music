@@ -9,6 +9,7 @@ import { useUserStore } from '../../store/user'
 import { useLocalLibraryStore } from '../../store/localLibrary'
 import { PlayerMenuContent } from '../player/PlayerMenuContent'
 import { cn } from '../../lib/format'
+import { canCollectOnline } from '../../lib/songs'
 import { toast } from '../../lib/toast'
 import type { Song } from '../../types'
 
@@ -56,7 +57,9 @@ export function AddSelectedToPlaylist({
         }))
 
       const user = useUserStore.getState()
-      if (!user.isLogin) {
+      // If any selected track is delisted / only another edition is playable,
+      // the account batch would partially fail; offer local playlists only.
+      if (!user.isLogin || !songs.every(canCollectOnline)) {
         setChoices(localChoices)
         return
       }
@@ -130,7 +133,9 @@ export function AddSelectedToPlaylist({
           const duplicate =
             code === 502 || /重复/.test(response.body?.message ?? '')
           if (duplicate) toast.info(i18n._(msg`这些歌曲都已在该歌单中`))
-          else toast.error(i18n._(msg`收藏失败`))
+          else if (code === 401) {
+            toast.error(i18n._(msg`所选歌曲无法收藏到在线歌单，请改存本地歌单`))
+          } else toast.error(i18n._(msg`收藏失败`))
           return
         }
         toast.success(

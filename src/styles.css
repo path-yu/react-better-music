@@ -4600,7 +4600,7 @@ a.song-tag--outline:focus-visible {
   height: 28px;
   padding: 0 6px;
   border: 0;
-  border-radius: 9999px;
+  border-radius: 8px;
   color: var(--ink-2);
   font-size: 12px;
   line-height: 1;
@@ -4612,8 +4612,12 @@ a.song-tag--outline:focus-visible {
 }
 
 .category-item:hover {
-  background: var(--app-chip-hover);
-  color: var(--ink-1);
+  background: rgba(0, 0, 0, 0.035);
+  color: var(--ink-2);
+}
+
+.dark .category-item:hover {
+  background: rgba(255, 255, 255, 0.05);
 }
 
 .category-item:focus-visible {
@@ -4621,18 +4625,18 @@ a.song-tag--outline:focus-visible {
   outline-offset: 1px;
 }
 
-/* Same selected state as the filter chips on the page (.chip--selected). */
+/* Match the global tab pill instead of the old opaque selected chip. */
 .category-item.is-active,
 .category-item.is-active:hover {
-  background: #1d1d1f;
-  color: #ffffff;
+  background: rgba(0, 0, 0, 0.06);
+  color: var(--ink-1);
   font-weight: 500;
 }
 
 .dark .category-item.is-active,
 .dark .category-item.is-active:hover {
-  background: #f5f5f7;
-  color: #1d1d1f;
+  background: rgba(255, 255, 255, 0.1);
+  color: var(--ink-1);
 }
 
 /* Sort menu rows: neutral fill + check mark for the current order. */

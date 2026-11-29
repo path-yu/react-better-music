@@ -152,3 +152,25 @@ export function needsUnblock(
   // actually missing from the catalogue.
   return isCopyrightBlocked(song) || Boolean(copyrightHint(song))
 }
+
+/**
+ * Whether NetEase can accept this track into an account playlist.
+ *
+ * Delisted songs and rows that only have "其它版本可播" are rejected by
+ * `/playlist/tracks` (body code 401). A matched/alternative edition is likewise
+ * not the catalogue entry the online playlist expects. Those tracks must be
+ * saved to a local playlist instead.
+ */
+export function canCollectOnline(
+  song: Pick<
+    Song,
+    | 'privilege'
+    | 'noCopyrightRcmd'
+    | 'unblocked'
+    | 'alternativeSongId'
+    | 'matchedSource'
+  > & { st?: number },
+) {
+  if (needsUnblock(song)) return false
+  return !(song.unblocked || song.alternativeSongId || song.matchedSource)
+}

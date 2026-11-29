@@ -26,6 +26,7 @@ import {
 } from 'lucide-react'
 import { addSongToPlaylist, fetchRelatedVideos } from '../../api'
 import { resizedImageUrl } from '../../lib/image'
+import { canCollectOnline } from '../../lib/songs'
 import { toast } from '../../lib/toast'
 import { useUserStore } from '../../store/user'
 import { useLocalLibraryStore } from '../../store/localLibrary'
@@ -185,7 +186,9 @@ export function SongContextMenu({
     await local.load()
     setLocalPlaylists(useLocalLibraryStore.getState().playlists)
     const user = useUserStore.getState()
-    if (!user.isLogin) {
+    // Delisted / "其它版本可播" tracks are rejected by account playlists with
+    // 401, so only offer the targets that can actually save them.
+    if (!user.isLogin || !canCollectOnline(song)) {
       setMode('local-playlists')
       return
     }
@@ -246,7 +249,9 @@ export function SongContextMenu({
         // NetEase answers 502 「歌单内歌曲重复」 for a track that is already there.
         const duplicate = code === 502 || /重复/.test(response.body?.message ?? '')
         if (duplicate) toast.info(i18n._(msg`这首歌已在该歌单中`))
-        else toast.error(i18n._(msg`收藏失败`))
+        else if (code === 401) {
+          toast.error(i18n._(msg`该歌曲无法收藏到在线歌单，请改存本地歌单`))
+        } else toast.error(i18n._(msg`收藏失败`))
         return
       }
       toast.success(

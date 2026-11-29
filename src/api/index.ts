@@ -10,6 +10,8 @@ import type {
   CommentResponse,
   Mv,
   Playlist,
+  RecommendCategoryConfig,
+  RecommendCategoryTag,
   SearchResult,
   Song,
   SongPrivilege,
@@ -75,6 +77,48 @@ export async function fetchDailyRecommendSongs(limit = 12) {
 /** The full daily playlist; the home card only shows the first twelve. */
 export async function fetchAllDailyRecommendSongs() {
   return fetchDailySongs()
+}
+
+/** Genre/mood/scene categories used by the daily style recommendation. */
+export async function fetchRecommendCategoryConfigs() {
+  const res = await get<{
+    data?: { categorys?: RecommendCategoryConfig[] }
+  }>('/recommend/category/configs')
+  return res.data?.categorys ?? []
+}
+
+/**
+ * Songs for the style currently saved on the account. `tags` echoes the
+ * selected category/tag, which is how the page restores the active pill.
+ */
+export async function fetchRecommendCategorySongs() {
+  const res = await get<{
+    data?: {
+      dailySongs?: Parameters<typeof normalizeSongs>[0]
+      tags?: {
+        categoryId?: number
+        categoryName?: string
+        tagVOList?: RecommendCategoryTag[]
+      }
+    }
+  }>('/recommend/category/songs', { timestamp: Date.now() })
+  const tag = res.data?.tags?.tagVOList?.[0]
+  return {
+    songs: normalizeSongs(res.data?.dailySongs),
+    categoryId: tag?.categoryId ?? res.data?.tags?.categoryId,
+    tagId: tag?.tagId,
+  }
+}
+
+/** The upstream module expects `category` (not `categoryId`). */
+export async function saveRecommendCategoryPreference(
+  categoryId: number,
+  tagId: number,
+) {
+  return get<{ code?: number; data?: { saveSuccess?: boolean } }>(
+    '/recommend/category/config',
+    { tags: String(tagId), category: categoryId },
+  )
 }
 
 export async function fetchRecommendMv(limit = 4) {

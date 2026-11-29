@@ -13,6 +13,7 @@ const SPECIAL_ROUTES = {
   'daily_signin.js': '/daily_signin',
   'fm_trash.js': '/fm_trash',
   'personal_fm.js': '/personal_fm',
+  'recommend_category_set.js': '/recommend/category/config',
 }
 
 const moduleFiles = fs
@@ -78,6 +79,9 @@ const DESKTOP_MODULE_FILES = new Set([
   'playlist_tracks.js',
   'playlist_update.js',
   'playmode_intelligence_list.js',
+  'recommend_category_configs.js',
+  'recommend_category_songs.js',
+  'recommend_category_set.js',
   'recommend_resource.js',
   'recommend_songs.js',
   'record_recent_song.js',

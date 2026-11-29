@@ -929,6 +929,54 @@ export function Sidebar() {
                 </>
               ) : null}
 
+              {localSubscribedAlbums.length ? (
+                <>
+                  <GroupHeading
+                    label={<Trans>收藏的专辑</Trans>}
+                    open={groupOpen('collectedAlbums')}
+                    onToggle={() => toggleGroup('collectedAlbums')}
+                  />
+                  {groupOpen('collectedAlbums')
+                    ? localSubscribedAlbums.map((album) => (
+                        <RowContextMenu
+                          key={`local-${album.id}`}
+                          items={[
+                            {
+                              key: 'merge',
+                              label: (
+                                <Trans>用这张专辑新建歌单</Trans>
+                              ),
+                              onSelect: () => openMergeDialog([album]),
+                            },
+                            {
+                              key: 'unsubscribe',
+                              label: <Trans>取消收藏</Trans>,
+                              icon: icon(StarOff),
+                              destructive: true,
+                              separatorBefore: true,
+                              onSelect: () =>
+                                void unsubscribeLocalAlbum(album),
+                            },
+                          ]}
+                        >
+                          <SidebarRow
+                            active={pathname === `/albums/${album.id}`}
+                            icon={
+                              <RowCover
+                                src={album.picUrl ?? album.blurPicUrl}
+                                alt={album.name}
+                              />
+                            }
+                            label={album.name}
+                            count={album.size}
+                            onClick={() => openAlbum(album.id)}
+                          />
+                        </RowContextMenu>
+                      ))
+                    : null}
+                </>
+              ) : null}
+
               {localSubscribedArtists.length ? (
                 <>
                   <GroupHeading

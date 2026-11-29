@@ -7,13 +7,24 @@ import { CalendarHeart, Play, Shuffle } from 'lucide-react'
 import { Button, Skeleton } from '@pikoloo/darwin-ui'
 import { SongTable } from '../components/songs/SongTable'
 import { EmptyState } from '../components/common/EmptyState'
-import { fetchAllDailyRecommendSongs } from '../api'
+import { FilterTabs } from '../components/common/FilterTabs'
+import {
+  fetchAllDailyRecommendSongs,
+  fetchRecommendCategoryConfigs,
+  fetchRecommendCategorySongs,
+  saveRecommendCategoryPreference,
+} from '../api'
 import { usePlayerStore } from '../store/player'
 import { useUserStore } from '../store/user'
 import { useDailyRefreshKey } from '../lib/daily'
 import { resizedImageUrl } from '../lib/image'
 import { useDocumentTitle } from '../lib/title'
-import type { Song } from '../types'
+import { toast } from '../lib/toast'
+import type {
+  RecommendCategoryConfig,
+  RecommendCategoryTag,
+  Song,
+} from '../types'
 
 export const Route = createFileRoute('/daily')({
   component: DailyPage,
@@ -37,6 +48,15 @@ function DailyPage() {
   const [loading, setLoading] = useState(true)
   const [failed, setFailed] = useState(false)
   const [attempt, setAttempt] = useState(0)
+  const [mode, setMode] = useState<'daily' | 'style'>('daily')
+  const [styleConfigs, setStyleConfigs] = useState<RecommendCategoryConfig[]>([])
+  const [styleSongs, setStyleSongs] = useState<Song[]>([])
+  const [styleCategoryId, setStyleCategoryId] = useState<number | null>(null)
+  const [styleTagId, setStyleTagId] = useState<number | null>(null)
+  const [styleLoading, setStyleLoading] = useState(false)
+  const [styleLoaded, setStyleLoaded] = useState(false)
+  const [styleError, setStyleError] = useState(false)
+  const [styleAttempt, setStyleAttempt] = useState(0)
   const refreshKey = useDailyRefreshKey()
   const songsRef = useRef(songs)
   songsRef.current = songs
@@ -55,11 +75,20 @@ function DailyPage() {
       new Intl.DateTimeFormat(i18n.locale, { weekday: 'long' }).format(now),
     [i18n.locale, now],
   )
-  const cover = songs[0]?.al.picUrl
+  const displaySongs = mode === 'style' ? styleSongs : songs
+  const activeCategory =
+    styleConfigs.find((category) => category.categoryId === styleCategoryId) ??
+    styleConfigs[0] ??
+    null
+  const styleTags: RecommendCategoryTag[] = activeCategory?.tagVOList ?? []
+  const cover = displaySongs[0]?.al.picUrl
   const dailyCover = resizedImageUrl(cover, '640y640') ?? cover
-  const blurb = isLogin
-    ? i18n._(msg`根据你的音乐口味生成，每天 6:00 更新`)
-    : i18n._(msg`大家都在听的好歌，登录后为你专属生成`)
+  const blurb =
+    mode === 'style'
+      ? i18n._(msg`根据你选择的风格生成，每天 6:00 更新`)
+      : isLogin
+        ? i18n._(msg`根据你的音乐口味生成，每天 6:00 更新`)
+        : i18n._(msg`大家都在听的好歌，登录后为你专属生成`)
 
   useEffect(() => {
     let cancelled = false
@@ -83,14 +112,84 @@ function DailyPage() {
     }
   }, [attempt, refreshKey])
 
+  useEffect(() => {
+    if (mode !== 'style' || styleLoaded) return
+    let cancelled = false
+    setStyleLoading(true)
+    setStyleError(false)
+    Promise.all([fetchRecommendCategoryConfigs(), fetchRecommendCategorySongs()])
+      .then(([configs, current]) => {
+        if (cancelled) return
+        setStyleConfigs(configs)
+        setStyleSongs(current.songs)
+        const categoryId = current.categoryId ?? configs[0]?.categoryId ?? null
+        const category =
+          configs.find((item) => item.categoryId === categoryId) ?? configs[0]
+        setStyleCategoryId(category?.categoryId ?? null)
+        setStyleTagId(
+          current.tagId ?? category?.tagVOList[0]?.tagId ?? null,
+        )
+        setStyleLoaded(true)
+      })
+      .catch(() => {
+        if (!cancelled) setStyleError(true)
+      })
+      .finally(() => {
+        if (!cancelled) setStyleLoading(false)
+      })
+    return () => {
+      cancelled = true
+    }
+  }, [mode, styleAttempt, styleLoaded])
+
+  const applyStyle = async (categoryId: number, tagId: number) => {
+    if (styleLoading) return
+    const previousCategoryId = styleCategoryId
+    const previousTagId = styleTagId
+    // Reflect the click immediately; the songs arrive after the preference is
+    // saved. Rolling back on failure avoids a selected tab with stale songs.
+    setStyleCategoryId(categoryId)
+    setStyleTagId(tagId)
+    setStyleLoading(true)
+    try {
+      await saveRecommendCategoryPreference(categoryId, tagId)
+      const next = await fetchRecommendCategorySongs()
+      setStyleSongs(next.songs)
+      setStyleError(false)
+    } catch {
+      setStyleCategoryId(previousCategoryId)
+      setStyleTagId(previousTagId)
+      toast.error(i18n._(msg`切换风格失败`))
+    } finally {
+      setStyleLoading(false)
+    }
+  }
+
+  const chooseCategory = (value: string) => {
+    const categoryId = Number(value)
+    const category = styleConfigs.find((item) => item.categoryId === categoryId)
+    const firstTag = category?.tagVOList[0]
+    if (firstTag) void applyStyle(categoryId, firstTag.tagId)
+  }
+
   const playAll = () => {
-    if (!songs.length) return
-    void initQueue(songs, 0, `daily-${dateKey}`)
+    if (!displaySongs.length) return
+    void initQueue(
+      displaySongs,
+      0,
+      mode === 'style' ? `daily-style-${styleTagId ?? 'all'}` : `daily-${dateKey}`,
+    )
   }
 
   const playShuffled = () => {
-    if (!songs.length) return
-    void initQueue(shuffleSongs(songs), 0, `daily-${dateKey}-shuffle`)
+    if (!displaySongs.length) return
+    void initQueue(
+      shuffleSongs(displaySongs),
+      0,
+      mode === 'style'
+        ? `daily-style-${styleTagId ?? 'all'}-shuffle`
+        : `daily-${dateKey}-shuffle`,
+    )
   }
 
   if (loading) {
@@ -146,7 +245,7 @@ function DailyPage() {
             <Trans>每日歌曲推荐</Trans>
           </h1>
           <p className="page-subtitle">
-            <Trans>{songs.length} 首</Trans>
+            <Trans>{displaySongs.length} 首</Trans>
             <span className="mx-1.5 text-ink-4">·</span>
             {blurb}
           </p>
@@ -156,7 +255,7 @@ function DailyPage() {
               size="sm"
               className="pressable rounded-full px-4 text-[13px]"
               onClick={playAll}
-              disabled={!songs.length}
+              disabled={!displaySongs.length}
             >
               <Play className="mr-1.5 h-3.5 w-3.5 fill-current" />
               <Trans>播放全部</Trans>
@@ -165,18 +264,84 @@ function DailyPage() {
               variant="secondary"
               size="sm"
               className="pressable rounded-full px-4 text-[13px]"
+              // Darwin's dark: text class can lose to its base text colour;
+              // the app ink token follows the active theme reliably.
+              style={{ color: 'var(--ink-1)' }}
               onClick={playShuffled}
-              disabled={!songs.length}
+              disabled={!displaySongs.length}
             >
               <Shuffle className="mr-1.5 h-3.5 w-3.5" />
               <Trans>随机播放</Trans>
             </Button>
           </div>
+          <FilterTabs
+            className="mt-4"
+            value={mode}
+            ariaLabel={i18n._(msg`每日推荐类型`)}
+            options={[
+              { value: 'daily', label: i18n._(msg`每日推荐`) },
+              { value: 'style', label: i18n._(msg`风格日推`) },
+            ]}
+            onChange={(value) => setMode(value as 'daily' | 'style')}
+          />
         </div>
       </div>
 
+      {mode === 'style' ? (
+        <div className="mt-4 rounded-[14px] border border-[var(--app-border)] bg-white/45 p-3 dark:bg-white/5">
+          {styleError && !styleConfigs.length ? (
+            <div className="flex items-center justify-between gap-3">
+              <p className="text-[12px] text-ink-3">
+                <Trans>风格推荐加载失败</Trans>
+              </p>
+              <Button
+                variant="secondary"
+                size="sm"
+                className="rounded-full"
+                onClick={() => setStyleAttempt((value) => value + 1)}
+              >
+                <Trans>重新加载</Trans>
+              </Button>
+            </div>
+          ) : styleLoading && !styleConfigs.length ? (
+            <div className="flex gap-2">
+              <Skeleton className="h-10 w-36 rounded-xl" />
+              <Skeleton className="h-10 w-64 rounded-xl" />
+            </div>
+          ) : (
+            <div aria-busy={styleLoading}>
+              <FilterTabs
+                value={styleCategoryId ? String(styleCategoryId) : ''}
+                ariaLabel={i18n._(msg`风格分类`)}
+                options={styleConfigs.map((category) => ({
+                  value: String(category.categoryId),
+                  label: category.categoryName,
+                }))}
+                onChange={chooseCategory}
+              />
+              {styleTags.length ? (
+                <FilterTabs
+                  className="mt-2"
+                  value={styleTagId ? String(styleTagId) : ''}
+                  ariaLabel={i18n._(msg`风格标签`)}
+                  scrollButtons
+                  options={styleTags.map((tag) => ({
+                    value: String(tag.tagId),
+                    label: tag.tagName,
+                  }))}
+                  onChange={(value) => {
+                    if (!styleCategoryId) return
+                    void applyStyle(styleCategoryId, Number(value))
+                  }}
+                />
+              ) : null}
+            </div>
+          )}
+        </div>
+      ) : null}
+
       <div className="mt-3">
-        {failed ? (
+        {mode === 'daily' && failed ? (
           <EmptyState
             title={i18n._(msg`每日推荐加载失败`)}
             action={
@@ -190,11 +355,25 @@ function DailyPage() {
               </Button>
             }
           />
+        ) : mode === 'style' && styleLoading && !styleSongs.length ? (
+          <div className="space-y-2">
+            {Array.from({ length: 8 }).map((_, index) => (
+              <Skeleton key={index} className="h-12 w-full rounded-[10px]" />
+            ))}
+          </div>
         ) : (
           <SongTable
-            songs={songs}
-            playlistId={`daily-${dateKey}`}
-            emptyText={i18n._(msg`今日暂无推荐歌曲`)}
+            songs={displaySongs}
+            playlistId={
+              mode === 'style'
+                ? `daily-style-${styleTagId ?? 'all'}`
+                : `daily-${dateKey}`
+            }
+            emptyText={
+              mode === 'style'
+                ? i18n._(msg`该风格暂无推荐歌曲`)
+                : i18n._(msg`今日暂无推荐歌曲`)
+            }
           />
         )}
       </div>

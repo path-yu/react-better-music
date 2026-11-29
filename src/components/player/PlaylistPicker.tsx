@@ -9,6 +9,7 @@ import { useUserStore } from '../../store/user'
 import { useLocalLibraryStore } from '../../store/localLibrary'
 import { PlayerMenuContent } from './PlayerMenuContent'
 import { cn } from '../../lib/format'
+import { canCollectOnline } from '../../lib/songs'
 import { toast } from '../../lib/toast'
 import type { Song } from '../../types'
 
@@ -45,42 +46,43 @@ export function PlaylistPicker({
   const loadChoices = async () => {
     setLoading(true)
     try {
-      const user = useUserStore.getState()
-      if (user.isLogin) {
-        let accountPlaylists = user.createdPlaylists.filter(
-          (playlist) =>
-            !playlist.isMyLike,
-        )
-        if (!accountPlaylists.length && user.profile?.userId) {
-          await user.loadPlaylists(user.profile.userId)
-          accountPlaylists = useUserStore
-            .getState()
-            .createdPlaylists.filter(
-              (playlist) =>
-                !playlist.isMyLike,
-            )
-        }
-        setChoices(
-          accountPlaylists.map((playlist) => ({
-            key: `account-${playlist.id}`,
-            id: playlist.id,
-            name: playlist.name,
-            local: false,
-          })),
-        )
-        return
-      }
-
+      // Local playlists are always valid, including for delisted tracks that
+      // an account playlist rejects with 401.
       const local = useLocalLibraryStore.getState()
       await local.load()
-      setChoices(
-        useLocalLibraryStore.getState().playlists.map((playlist) => ({
+      const localChoices: PlaylistChoice[] = useLocalLibraryStore
+        .getState()
+        .playlists.map((playlist) => ({
           key: `local-${playlist.id}`,
           id: playlist.id,
           name: playlist.name,
           local: true,
-        })),
+        }))
+
+      const user = useUserStore.getState()
+      if (!user.isLogin || !canCollectOnline(song)) {
+        setChoices(localChoices)
+        return
+      }
+
+      let accountPlaylists = user.createdPlaylists.filter(
+        (playlist) => !playlist.isMyLike,
       )
+      if (!accountPlaylists.length && user.profile?.userId) {
+        await user.loadPlaylists(user.profile.userId)
+        accountPlaylists = useUserStore
+          .getState()
+          .createdPlaylists.filter((playlist) => !playlist.isMyLike)
+      }
+      setChoices([
+        ...accountPlaylists.map((playlist) => ({
+          key: `account-${playlist.id}`,
+          id: playlist.id,
+          name: playlist.name,
+          local: false,
+        })),
+        ...localChoices,
+      ])
     } catch {
       toast.warning(i18n._(msg`歌单加载失败`))
     } finally {
@@ -109,7 +111,9 @@ export function PlaylistPicker({
           // NetEase answers 502 「歌单内歌曲重复」 for a track that is already there.
           const duplicate = code === 502 || /重复/.test(response.body?.message ?? '')
           if (duplicate) toast.info(i18n._(msg`这首歌已在该歌单中`))
-          else toast.error(i18n._(msg`收藏失败`))
+          else if (code === 401) {
+            toast.error(i18n._(msg`该歌曲无法收藏到在线歌单，请改存本地歌单`))
+          } else toast.error(i18n._(msg`收藏失败`))
           return
         }
       }
@@ -195,6 +199,18 @@ export function PlaylistPicker({
                   )}
                 />
                 <span className="min-w-0 flex-1 truncate">{choice.name}</span>
+                {choice.local ? (
+                  <span
+                    className={cn(
+                      'shrink-0 rounded-full px-1.5 py-0.5 text-[10px]',
+                      immersive
+                        ? 'bg-white/10 text-white/45'
+                        : 'bg-black/6 text-ink-4 dark:bg-white/10',
+                    )}
+                  >
+                    <Trans>本地</Trans>
+                  </span>
+                ) : null}
                 {busy ? <Loader2 className="h-3 w-3 animate-spin" /> : null}
               </button>
             ))
@@ -205,7 +221,7 @@ export function PlaylistPicker({
                 immersive ? 'text-white/40' : 'text-ink-4',
               )}
             >
-              {isLogin ? (
+              {isLogin && canCollectOnline(song) ? (
                 <Trans>暂无可用歌单</Trans>
               ) : (
                 <Trans>暂无本地歌单，请先在侧栏创建</Trans>

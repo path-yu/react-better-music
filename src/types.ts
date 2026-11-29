@@ -142,6 +142,18 @@ export interface Toplist {
   tracks?: ToplistTrack[]
 }
 
+export interface RecommendCategoryTag {
+  categoryId: number
+  tagId: number
+  tagName: string
+}
+
+export interface RecommendCategoryConfig {
+  categoryId: number
+  categoryName: string
+  tagVOList: RecommendCategoryTag[]
+}
+
 export interface Playlist {
   id: number
   name: string

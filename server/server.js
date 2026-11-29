@@ -751,6 +751,9 @@ async function constructServer(moduleDefs) {
     '/img/proxy',
     '/playlist/track/all',
     '/user/playlist',
+    // Same URL, but the payload depends on the user's saved style preference.
+    // Caching it made the tag change while the song list stayed on the old set.
+    '/recommend/category/songs',
   ]
   app.use(
     cache(
@@ -768,6 +771,7 @@ async function constructServer(moduleDefs) {
     'daily_signin.js': '/daily_signin',
     'fm_trash.js': '/fm_trash',
     'personal_fm.js': '/personal_fm',
+    'recommend_category_set.js': '/recommend/category/config',
   }
 
   /**

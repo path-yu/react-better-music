@@ -345,20 +345,33 @@ function SonglistsPage() {
 
           <div
             ref={tagScrollerRef}
-            className="tag-scroller flex min-w-0 flex-1 items-center gap-1.5 overflow-x-auto py-0.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+            role="tablist"
+            className="tag-scroller inline-flex h-10 min-w-0 flex-1 items-center justify-center gap-0.5 overflow-x-auto rounded-xl border border-black/10 bg-black/5 p-1 text-zinc-800 backdrop-blur-sm [scrollbar-width:none] dark:border-white/10 dark:bg-white/5 dark:text-zinc-200 [&::-webkit-scrollbar]:hidden"
           >
-            {tags.map((tag) => (
-              <button
-                key={tag}
-                type="button"
-                data-tag={tag}
-                onClick={() => selectTag(tag)}
-                aria-pressed={activeTag === tag}
-                className={cn('chip', activeTag === tag && 'chip--selected')}
-              >
-                {tagLabel(tag)}
-              </button>
-            ))}
+            {tags.map((tag) => {
+              const selected = activeTag === tag
+              return (
+                <button
+                  key={tag}
+                  type="button"
+                  role="tab"
+                  data-tag={tag}
+                  onClick={() => selectTag(tag)}
+                  aria-selected={selected}
+                  className="relative inline-flex shrink-0 items-center justify-center whitespace-nowrap rounded-lg px-3 py-1.5 text-sm font-medium outline-none transition-all focus-visible:ring-2 focus-visible:ring-blue-500/50 focus-visible:ring-inset"
+                >
+                  {selected ? (
+                    <span
+                      aria-hidden="true"
+                      className="absolute inset-0 rounded-lg bg-black/10 dark:bg-white/10"
+                    />
+                  ) : null}
+                  <span className="relative z-10 inline-flex items-center gap-2">
+                    {tagLabel(tag)}
+                  </span>
+                </button>
+              )
+            })}
           </div>
 
           <button
