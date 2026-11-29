@@ -3,10 +3,10 @@ import { createFileRoute } from '@tanstack/react-router'
 import { msg } from '@lingui/core/macro'
 import { useLingui } from '@lingui/react'
 import { Trans } from '@lingui/react/macro'
+import { FilterTabs } from '../components/common/FilterTabs'
 import { SongTable } from '../components/songs/SongTable'
 import { PlayAllButton } from '../components/songs/PlayAllButton'
 import { fetchNewSongs } from '../api'
-import { cn } from '../lib/format'
 import { useDocumentTitle } from '../lib/title'
 import { toast } from '../lib/toast'
 import type { Song } from '../types'
@@ -60,18 +60,16 @@ function LatestMusicPage() {
         actions={<PlayAllButton songs={songs} playlistId={`top-song-${type}`} />}
       />
 
-      <div className="sticky top-0 z-20 mt-4 flex gap-1.5 border-b border-[var(--app-border)] sticky-bar py-2.5 page-bleed">
-        {TYPES.map((item) => (
-          <button
-            key={item.value}
-            type="button"
-            onClick={() => setType(item.value)}
-            aria-pressed={type === item.value}
-            className={cn('chip', type === item.value && 'chip--selected')}
-          >
-            {i18n._(item.label)}
-          </button>
-        ))}
+      <div className="sticky top-0 z-20 mt-4 flex items-center border-b border-[var(--app-border)] sticky-bar py-2 page-bleed">
+        <FilterTabs
+          value={String(type)}
+          ariaLabel={i18n._(msg`地区`)}
+          options={TYPES.map((item) => ({
+            value: String(item.value),
+            label: i18n._(item.label),
+          }))}
+          onChange={(value) => setType(Number(value) as NewSongType)}
+        />
       </div>
 
       <div className="mt-2">
@@ -80,6 +78,7 @@ function LatestMusicPage() {
           playlistId={`top-song-${type}`}
           loading={loading}
           emptyText={i18n._(msg`暂无新歌`)}
+          stickyTop={57}
         />
       </div>
     </div>

@@ -1,9 +1,9 @@
 import { useEffect, useMemo, useState, type CSSProperties } from 'react'
-import { createFileRoute } from '@tanstack/react-router'
+import { createFileRoute, useNavigate } from '@tanstack/react-router'
 import { msg } from '@lingui/core/macro'
 import { useLingui } from '@lingui/react'
 import { Trans } from '@lingui/react/macro'
-import { CalendarDays, Check, Disc3, UserPlus, UserRound } from 'lucide-react'
+import { ArrowLeft, CalendarDays, Check, Disc3, UserPlus, UserRound } from 'lucide-react'
 import { Avatar, Skeleton, Tabs, TabsContent, TabsList, TabsTrigger } from '@pikoloo/darwin-ui'
 import { EmptyState } from '../../components/common/EmptyState'
 import { AlbumCard } from '../../components/cards/AlbumCard'
@@ -42,6 +42,7 @@ function validJoinTime(createTime?: number) {
 function UserDetailPage() {
   const { i18n } = useLingui()
   const { id } = Route.useParams()
+  const navigate = useNavigate()
   const [profile, setProfile] = useState<UserProfile | null>(null)
   const [level, setLevel] = useState(0)
   const [playlists, setPlaylists] = useState<Playlist[]>([])
@@ -264,6 +265,21 @@ function UserDetailPage() {
 
   return (
     <div className="page">
+      <button
+        type="button"
+        onClick={() => {
+          if (window.history.length > 1) {
+            window.history.back()
+          } else {
+            void navigate({ to: '/' })
+          }
+        }}
+        className="pressable mb-4 flex items-center gap-1.5 rounded-full px-2 py-1 text-[12px] text-ink-3 transition-colors hover:bg-black/5 hover:text-ink-2"
+      >
+        <ArrowLeft className="h-3.5 w-3.5" />
+        <Trans>返回</Trans>
+      </button>
+
       <div
         className="relative overflow-hidden rounded-[22px] border border-black/[0.06] bg-white/55"
         style={heroStyle}

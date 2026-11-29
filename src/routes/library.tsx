@@ -3,9 +3,10 @@ import { createFileRoute, useNavigate } from '@tanstack/react-router'
 import { msg } from '@lingui/core/macro'
 import { useLingui } from '@lingui/react'
 import { Trans } from '@lingui/react/macro'
-import { LayoutGrid, List, Music2 } from 'lucide-react'
+import { LayoutGrid, List, Music2, Star, StarOff } from 'lucide-react'
 import {
   Button,
+  ContextMenu,
   Tabs,
   TabsContent,
   TabsList,
@@ -21,12 +22,16 @@ import { PlaylistCard } from '../components/cards/PlaylistCard'
 import { AlbumCard } from '../components/cards/AlbumCard'
 import { useUserStore } from '../store/user'
 import { useLocalLibraryStore } from '../store/localLibrary'
+import {
+  useLibraryShortcutStore,
+  type LibraryShortcut,
+} from '../store/libraryShortcuts'
 import { useDocumentTitle } from '../lib/title'
 import type { Album, ArtistSummary, Playlist } from '../types'
 import type { LocalPlaylist } from '../api/local'
 
 /** Tab ids double as the `?tab=` value so returning restores the same tab. */
-const LIBRARY_TABS = ['created', 'saved', 'albums', 'follows'] as const
+const LIBRARY_TABS = ['created', 'saved', 'albums', 'shortcuts', 'follows'] as const
 type LibraryTab = (typeof LIBRARY_TABS)[number]
 
 /**
@@ -83,6 +88,140 @@ interface UserTile {
   signature?: string
 }
 
+function shortcutId(kind: LibraryShortcut['kind'], targetId: string | number) {
+  return `${kind}:${targetId}`
+}
+
+function localPlaylistShortcut(playlist: LocalPlaylist): LibraryShortcut {
+  return {
+    id: shortcutId('local-playlist', playlist.id),
+    kind: 'local-playlist',
+    targetId: playlist.id,
+    name: playlist.name,
+    coverUrl: playlist.coverUrl ?? playlist.songs[0]?.al?.picUrl,
+  }
+}
+
+function onlinePlaylistShortcut(playlist: Playlist): LibraryShortcut {
+  return {
+    id: shortcutId('playlist', playlist.id),
+    kind: 'playlist',
+    targetId: String(playlist.id),
+    name: playlist.name,
+    coverUrl: playlist.coverImgUrl,
+  }
+}
+
+function albumShortcut(album: Album): LibraryShortcut {
+  return {
+    id: shortcutId('album', album.id),
+    kind: 'album',
+    targetId: String(album.id),
+    name: album.name,
+    coverUrl: album.picUrl ?? album.blurPicUrl,
+  }
+}
+
+function shortcutForPlaylistEntry(entry: MyPlaylistEntry) {
+  return entry.kind === 'local'
+    ? localPlaylistShortcut(entry.playlist)
+    : onlinePlaylistShortcut(entry.playlist)
+}
+
+/** Right-click menu shared by the library's playlist and album cards/rows. */
+function ShortcutContextMenu({
+  shortcut,
+  children,
+}: {
+  shortcut: LibraryShortcut
+  children: ReactNode
+}) {
+  const hasShortcut = useLibraryShortcutStore((state) =>
+    state.shortcuts.some((item) => item.id === shortcut.id),
+  )
+  const toggleShortcut = useLibraryShortcutStore((state) => state.toggleShortcut)
+
+  return (
+    <ContextMenu>
+      <ContextMenu.Trigger asChild>
+        <div className="min-w-0 w-full [&>*]:w-full">{children}</div>
+      </ContextMenu.Trigger>
+      <ContextMenu.Content glass>
+        <ContextMenu.Item onSelect={() => toggleShortcut(shortcut)}>
+          <span className="flex items-center gap-2">
+            {hasShortcut ? (
+              <StarOff className="h-3.5 w-3.5" />
+            ) : (
+              <Star className="h-3.5 w-3.5" />
+            )}
+            {hasShortcut ? (
+              <Trans>移除快捷方式</Trans>
+            ) : (
+              <Trans>添加到快捷方式</Trans>
+            )}
+          </span>
+        </ContextMenu.Item>
+      </ContextMenu.Content>
+    </ContextMenu>
+  )
+}
+
+function ShortcutRow({ shortcut }: { shortcut: LibraryShortcut }) {
+  const navigate = useNavigate()
+  const { i18n } = useLingui()
+  const subtitle =
+    shortcut.kind === 'album'
+      ? i18n._(msg`专辑`)
+      : shortcut.kind === 'local-playlist'
+        ? i18n._(msg`本地歌单`)
+        : i18n._(msg`歌单`)
+
+  const open = () => {
+    if (shortcut.kind === 'local-playlist') {
+      void navigate({
+        to: '/local/playlists/$id',
+        params: { id: shortcut.targetId },
+      })
+      return
+    }
+    if (shortcut.kind === 'album') {
+      void navigate({
+        to: '/albums/$id',
+        params: { id: shortcut.targetId },
+      })
+      return
+    }
+    void navigate({
+      to: '/songlists/$id',
+      params: { id: shortcut.targetId },
+    })
+  }
+
+  return (
+    <ShortcutContextMenu shortcut={shortcut}>
+      <MediaRow
+        cover={
+          shortcut.coverUrl ? (
+            <ImageWithFallback
+              src={shortcut.coverUrl}
+              alt={shortcut.name}
+              rounded="rounded-[10px]"
+              className="h-full w-full"
+            />
+          ) : (
+            <span className="flex h-full w-full items-center justify-center bg-[var(--app-chip)]">
+              <Music2 className="h-5 w-5 text-ink-4" strokeWidth={1.6} />
+            </span>
+          )
+        }
+        title={shortcut.name}
+        subtitle={subtitle}
+        onClick={open}
+      />
+    </ShortcutContextMenu>
+  )
+}
+
 /** Count shown next to a tab label; hidden when the tab is empty. */
 function TabCount({ value }: { value: number }) {
   if (!value) return null
@@ -96,19 +235,18 @@ function TabCount({ value }: { value: number }) {
 function PlaylistGrid({ entries }: { entries: MyPlaylistEntry[] }) {
   return (
     <div className="grid grid-cols-2 gap-x-5 gap-y-7 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
-      {entries.map((entry) =>
-        entry.kind === 'local' ? (
-          <LocalPlaylistCard
-            key={`local-${entry.playlist.id}`}
-            playlist={entry.playlist}
-          />
-        ) : (
-          <PlaylistCard
-            key={`online-${entry.playlist.id}`}
-            playlist={entry.playlist}
-          />
-        ),
-      )}
+      {entries.map((entry) => (
+        <ShortcutContextMenu
+          key={`${entry.kind}-${entry.playlist.id}`}
+          shortcut={shortcutForPlaylistEntry(entry)}
+        >
+          {entry.kind === 'local' ? (
+            <LocalPlaylistCard playlist={entry.playlist} />
+          ) : (
+            <PlaylistCard playlist={entry.playlist} />
+          )}
+        </ShortcutContextMenu>
+      ))}
     </div>
   )
 }
@@ -403,6 +541,7 @@ function LibraryPage() {
   const localSubscribedUsers = useLocalLibraryStore(
     (state) => state.subscribedUsers,
   )
+  const shortcuts = useLibraryShortcutStore((state) => state.shortcuts)
 
   useDocumentTitle(i18n._(msg`主页`))
 
@@ -487,7 +626,8 @@ function LibraryPage() {
     savedPlaylists.length +
     albums.length +
     artists.length +
-    users.length
+    users.length +
+    shortcuts.length
 
   const changeTab = (value: string) => {
     void navigate({
@@ -496,6 +636,17 @@ function LibraryPage() {
       replace: true,
     })
   }
+
+  // Removing the last shortcut also removes its tab; fall back to 创建.
+  useEffect(() => {
+    if (tab === 'shortcuts' && !shortcuts.length) {
+      void navigate({
+        to: '/library',
+        search: { tab: 'created' },
+        replace: true,
+      })
+    }
+  }, [navigate, shortcuts.length, tab])
 
   return (
     <div className="page">
@@ -542,13 +693,19 @@ function LibraryPage() {
                 <Trans>专辑</Trans>
                 <TabCount value={albums.length} />
               </TabsTrigger>
+              {shortcuts.length ? (
+                <TabsTrigger value="shortcuts">
+                  <Trans>快捷方式</Trans>
+                  <TabCount value={shortcuts.length} />
+                </TabsTrigger>
+              ) : null}
               <TabsTrigger value="follows">
                 <Trans>关注</Trans>
                 <TabCount value={artists.length + users.length} />
               </TabsTrigger>
             </TabsList>
-            {/* Follows is a fixed card grid: no list mode, no drag order. */}
-            {tab === 'follows' ? null : (
+            {/* Follows is a fixed card grid; shortcuts always use the drag list. */}
+            {tab === 'follows' || tab === 'shortcuts' ? null : (
               <ViewToggle
                 label={i18n._(msg`显示方式`)}
                 value={view}
@@ -579,7 +736,11 @@ function LibraryPage() {
                 storageKey={LOCAL_ORDER_KEYS.created}
                 items={myPlaylists}
                 getId={(entry) => `${entry.kind}-${entry.playlist.id}`}
-                renderItem={(entry) => <PlaylistListRow entry={entry} />}
+                renderItem={(entry) => (
+                  <ShortcutContextMenu shortcut={shortcutForPlaylistEntry(entry)}>
+                    <PlaylistListRow entry={entry} />
+                  </ShortcutContextMenu>
+                )}
               />
             )}
           </TabsContent>
@@ -590,7 +751,12 @@ function LibraryPage() {
             ) : view === 'grid' ? (
               <div className="grid grid-cols-2 gap-x-5 gap-y-7 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
                 {savedPlaylists.map((playlist) => (
-                  <PlaylistCard key={playlist.id} playlist={playlist} />
+                  <ShortcutContextMenu
+                    key={playlist.id}
+                    shortcut={onlinePlaylistShortcut(playlist)}
+                  >
+                    <PlaylistCard playlist={playlist} />
+                  </ShortcutContextMenu>
                 ))}
               </div>
             ) : (
@@ -599,25 +765,27 @@ function LibraryPage() {
                 items={savedPlaylists}
                 getId={(playlist) => String(playlist.id)}
                 renderItem={(playlist) => (
-                  <MediaRow
-                    cover={
-                      <ImageWithFallback
-                        src={playlist.coverImgUrl}
-                        alt={playlist.name}
-                        rounded="rounded-[10px]"
-                        className="h-full w-full"
-                      />
-                    }
-                    title={playlist.name}
-                    subtitle={playlist.creator?.nickname}
-                    trailing={i18n._(msg`${playlist.trackCount} 首`)}
-                    onClick={() =>
-                      void navigate({
-                        to: '/songlists/$id',
-                        params: { id: String(playlist.id) },
-                      })
-                    }
-                  />
+                  <ShortcutContextMenu shortcut={onlinePlaylistShortcut(playlist)}>
+                    <MediaRow
+                      cover={
+                        <ImageWithFallback
+                          src={playlist.coverImgUrl}
+                          alt={playlist.name}
+                          rounded="rounded-[10px]"
+                          className="h-full w-full"
+                        />
+                      }
+                      title={playlist.name}
+                      subtitle={playlist.creator?.nickname}
+                      trailing={i18n._(msg`${playlist.trackCount} 首`)}
+                      onClick={() =>
+                        void navigate({
+                          to: '/songlists/$id',
+                          params: { id: String(playlist.id) },
+                        })
+                      }
+                    />
+                  </ShortcutContextMenu>
                 )}
               />
             )}
@@ -629,12 +797,13 @@ function LibraryPage() {
             ) : view === 'grid' ? (
               <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
                 {albums.map(({ album, local }) => (
-                  <AlbumCard
-                    key={album.id}
-                    album={album}
-                    // Signed out, every album is local by definition.
-                    badge={isLogin && local ? <Trans>本地</Trans> : undefined}
-                  />
+                  <ShortcutContextMenu key={album.id} shortcut={albumShortcut(album)}>
+                    <AlbumCard
+                      album={album}
+                      // Signed out, every album is local by definition.
+                      badge={isLogin && local ? <Trans>本地</Trans> : undefined}
+                    />
+                  </ShortcutContextMenu>
                 ))}
               </div>
             ) : (
@@ -643,8 +812,26 @@ function LibraryPage() {
                 items={albums}
                 getId={(entry) => String(entry.album.id)}
                 renderItem={(entry) => (
-                  <AlbumListRow entry={entry} showBadge={isLogin} />
+                  <ShortcutContextMenu shortcut={albumShortcut(entry.album)}>
+                    <AlbumListRow entry={entry} showBadge={isLogin} />
+                  </ShortcutContextMenu>
                 )}
+              />
+            )}
+          </TabsContent>
+
+          <TabsContent value="shortcuts" className="mt-6">
+            {!shortcuts.length ? (
+              <EmptyState
+                title={i18n._(msg`还没有快捷方式`)}
+                description={i18n._(msg`在主页右键歌单或专辑，添加一个快捷方式`)}
+              />
+            ) : (
+              <ReorderableList
+                storageKey={LOCAL_ORDER_KEYS.shortcuts}
+                items={shortcuts}
+                getId={(shortcut) => shortcut.id}
+                renderItem={(shortcut) => <ShortcutRow shortcut={shortcut} />}
               />
             )}
           </TabsContent>

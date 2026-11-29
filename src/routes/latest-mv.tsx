@@ -7,9 +7,9 @@ import { Trans } from '@lingui/react/macro'
 import { Skeleton } from '@pikoloo/darwin-ui'
 import { MvCard } from '../components/cards/MvCard'
 import { EmptyState } from '../components/common/EmptyState'
+import { FilterTabs } from '../components/common/FilterTabs'
 import { Pager } from '../components/common/Pager'
 import { fetchMvList } from '../api'
-import { cn } from '../lib/format'
 import { useDocumentTitle } from '../lib/title'
 import { toast } from '../lib/toast'
 import type { Mv } from '../types'
@@ -168,20 +168,16 @@ function FilterRow({
       <span className="w-8 shrink-0 text-[11px] font-medium text-ink-4 dark:text-white/35">
         {i18n._(label)}
       </span>
-      {/* Borderless chips sit closer; the selected pill still reads clearly. */}
-      <div className="flex flex-wrap gap-1">
-        {options.map((option) => (
-          <button
-            key={option}
-            type="button"
-            onClick={() => onChange(option)}
-            aria-pressed={value === option}
-            className={cn('chip', value === option && 'chip--selected')}
-          >
-            {FILTER_LABELS[option] ? i18n._(FILTER_LABELS[option]) : option}
-          </button>
-        ))}
-      </div>
+      <FilterTabs
+        value={value}
+        ariaLabel={i18n._(label)}
+        className="min-w-0 flex-1"
+        options={options.map((option) => ({
+          value: option,
+          label: FILTER_LABELS[option] ? i18n._(FILTER_LABELS[option]) : option,
+        }))}
+        onChange={onChange}
+      />
     </div>
   )
 }

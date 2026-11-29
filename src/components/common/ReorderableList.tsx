@@ -121,6 +121,8 @@ export function ReorderableList<T>({
   const sessionRef = useRef<DragSession | null>(null)
   const scrollerRef = useRef<HTMLElement | null>(null)
   const rafRef = useRef<number | null>(null)
+  /** Removes the window-level pointer listeners for the active drag. */
+  const windowPointerCleanupRef = useRef<(() => void) | null>(null)
   const settleTimerRef = useRef<number | null>(null)
   /** The next order commit must drop the drag transforms before paint. */
   const resetAfterCommitRef = useRef(false)
@@ -141,8 +143,14 @@ export function ReorderableList<T>({
     [storageKey],
   )
 
+  const cleanupWindowPointer = () => {
+    windowPointerCleanupRef.current?.()
+    windowPointerCleanupRef.current = null
+  }
+
   /** Stop any drag or settle without committing (unmount, list switch). */
   const teardown = () => {
+    cleanupWindowPointer()
     if (rafRef.current !== null) cancelAnimationFrame(rafRef.current)
     rafRef.current = null
     if (settleTimerRef.current !== null) window.clearTimeout(settleTimerRef.current)
@@ -233,11 +241,20 @@ export function ReorderableList<T>({
     const carried = rows[from]
     const center = carried.top + carried.height / 2 + offset
     let to = from
+    // The clamp below allows the carried centre to land exactly on an adjacent
+    // row's centre. Strict comparisons then never cross it, so a row could be
+    // lifted to the very top/bottom without changing position. Compare
+    // inclusively, with a tiny tolerance for fractional layout values.
+    const epsilon = 0.5
     for (let index = from + 1; index < rows.length; index += 1) {
-      if (center > rows[index].top + rows[index].height / 2) to = index
+      if (center >= rows[index].top + rows[index].height / 2 - epsilon) {
+        to = index
+      }
     }
     for (let index = from - 1; index >= 0; index -= 1) {
-      if (center < rows[index].top + rows[index].height / 2) to = index
+      if (center <= rows[index].top + rows[index].height / 2 + epsilon) {
+        to = index
+      }
     }
     session.to = to
     rows.forEach((box, index) => {
@@ -315,6 +332,7 @@ export function ReorderableList<T>({
 
   /** Release the carried row: glide it into its slot, then commit. */
   const finishDrag = (drop: boolean) => {
+    cleanupWindowPointer()
     const session = sessionRef.current
     if (!session) return
     sessionRef.current = null
@@ -372,32 +390,41 @@ export function ReorderableList<T>({
     if (event.button !== 0 || sessionRef.current || settleTimerRef.current !== null) return
     event.preventDefault()
     event.stopPropagation()
-    event.currentTarget.setPointerCapture(event.pointerId)
+    const handle = event.currentTarget
     pendingRef.current = { id, pointerId: event.pointerId, y: event.clientY }
-  }
 
-  const handlePointerMove = (event: ReactPointerEvent<HTMLButtonElement>) => {
-    const pending = pendingRef.current
-    if (pending && !sessionRef.current) {
-      if (Math.abs(event.clientY - pending.y) < DRAG_THRESHOLD) return
-      beginDrag(pending, event.currentTarget)
+    // Listen on window rather than relying on pointer capture. The handle can
+    // move under the pointer while dragging, and losing capture used to leave
+    // the list stuck in its lifted state without committing the new order.
+    const onMove = (nativeEvent: PointerEvent) => {
+      const pending = pendingRef.current
+      if (pending && !sessionRef.current) {
+        if (Math.abs(nativeEvent.clientY - pending.y) < DRAG_THRESHOLD) return
+        beginDrag(pending, handle)
+      }
+      const session = sessionRef.current
+      if (!session || session.pointerId !== nativeEvent.pointerId) return
+      session.lastY = nativeEvent.clientY
+      layout()
     }
-    const session = sessionRef.current
-    if (!session || session.pointerId !== event.pointerId) return
-    session.lastY = event.clientY
-    layout()
-  }
+    const onEnd = (nativeEvent: PointerEvent) => {
+      cleanupWindowPointer()
+      if (sessionRef.current) {
+        finishDrag(nativeEvent.type === 'pointerup')
+        return
+      }
+      // A plain click on the handle: no drag happened.
+      pendingRef.current = null
+    }
 
-  const handlePointerEnd = (event: ReactPointerEvent<HTMLButtonElement>) => {
-    if (sessionRef.current) {
-      finishDrag(event.type === 'pointerup')
-      return
+    windowPointerCleanupRef.current = () => {
+      window.removeEventListener('pointermove', onMove)
+      window.removeEventListener('pointerup', onEnd)
+      window.removeEventListener('pointercancel', onEnd)
     }
-    // A plain click on the handle: no drag happened.
-    pendingRef.current = null
-    if (event.currentTarget.hasPointerCapture(event.pointerId)) {
-      event.currentTarget.releasePointerCapture(event.pointerId)
-    }
+    window.addEventListener('pointermove', onMove)
+    window.addEventListener('pointerup', onEnd)
+    window.addEventListener('pointercancel', onEnd)
   }
 
   // Esc puts the carried row back where it was.
@@ -459,9 +486,6 @@ export function ReorderableList<T>({
                   data-reorder-handle=""
                   aria-label={i18n._(msg`拖动排序，或按 ↑ ↓ 键移动`)}
                   onPointerDown={(event) => handlePointerDown(event, id)}
-                  onPointerMove={handlePointerMove}
-                  onPointerUp={handlePointerEnd}
-                  onPointerCancel={handlePointerEnd}
                   onKeyDown={(event) => handleKeyDown(event, id)}
                   // Long-press text selection / scrolling would fight the drag.
                   className="reorder-handle pressable shrink-0"

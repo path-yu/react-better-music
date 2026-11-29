@@ -59,6 +59,10 @@ import { useUiStore } from '../../store/ui'
 import { usePlayerStore } from '../../store/player'
 import { useSidebarCollapsed } from '../../lib/useSidebarLayout'
 import { useLocalLibraryStore } from '../../store/localLibrary'
+import {
+  useLibraryShortcutStore,
+  type LibraryShortcut,
+} from '../../store/libraryShortcuts'
 import { useSearchStore } from '../../store/search'
 import {
   createPlaylist,
@@ -178,6 +182,15 @@ export function Sidebar() {
   const createdOrder = useLocalOrder(LOCAL_ORDER_KEYS.created)
   const savedOrder = useLocalOrder(LOCAL_ORDER_KEYS.saved)
   const albumOrder = useLocalOrder(LOCAL_ORDER_KEYS.albums)
+  const shortcuts = useLibraryShortcutStore((state) => state.shortcuts)
+  const removeShortcut = useLibraryShortcutStore(
+    (state) => state.removeShortcut,
+  )
+  const shortcutOrder = useLocalOrder(LOCAL_ORDER_KEYS.shortcuts)
+  const orderedShortcuts = useMemo(
+    () => applyLocalOrder(shortcuts, shortcutOrder, (shortcut) => shortcut.id),
+    [shortcuts, shortcutOrder],
+  )
 
   // One list for both sources: account albums first, then local ones that the
   // account does not have. `local` rows keep their Ctrl/Cmd multi-select merge
@@ -233,6 +246,37 @@ export function Sidebar() {
   }
 
   const playlistActive = (id: number) => pathname === `/songlists/${id}`
+
+  const openShortcut = (shortcut: LibraryShortcut) => {
+    if (shortcut.kind === 'local-playlist') {
+      void navigate({
+        to: '/local/playlists/$id',
+        params: { id: shortcut.targetId },
+      })
+      return
+    }
+    if (shortcut.kind === 'album') {
+      void navigate({
+        to: '/albums/$id',
+        params: { id: shortcut.targetId },
+      })
+      return
+    }
+    void navigate({
+      to: '/songlists/$id',
+      params: { id: shortcut.targetId },
+    })
+  }
+
+  const shortcutActive = (shortcut: LibraryShortcut) => {
+    if (shortcut.kind === 'local-playlist') {
+      return pathname === `/local/playlists/${shortcut.targetId}`
+    }
+    if (shortcut.kind === 'album') {
+      return pathname === `/albums/${shortcut.targetId}`
+    }
+    return pathname === `/songlists/${shortcut.targetId}`
+  }
 
   const groupOpen = (group: string) => !collapsedGroups.includes(group)
 
@@ -740,6 +784,45 @@ export function Sidebar() {
             label={<Trans>主页</Trans>}
             onClick={() => void navigate({ to: '/library' })}
           />
+
+          {orderedShortcuts.length ? (
+            <>
+              <GroupHeading
+                label={<Trans>快捷方式</Trans>}
+                open={groupOpen('shortcuts')}
+                onToggle={() => toggleGroup('shortcuts')}
+              />
+              {groupOpen('shortcuts')
+                ? orderedShortcuts.map((shortcut) => (
+                    <RowContextMenu
+                      key={shortcut.id}
+                      items={[
+                        {
+                          key: 'remove-shortcut',
+                          label: <Trans>移除快捷方式</Trans>,
+                          icon: <StarOff className="h-3.5 w-3.5" />,
+                          destructive: true,
+                          onSelect: () => removeShortcut(shortcut.id),
+                        },
+                      ]}
+                    >
+                      <SidebarRow
+                        active={shortcutActive(shortcut)}
+                        icon={
+                          <RowCover
+                            src={shortcut.coverUrl}
+                            alt={shortcut.name}
+                          />
+                        }
+                        label={shortcut.name}
+                        onClick={() => openShortcut(shortcut)}
+                      />
+                    </RowContextMenu>
+                  ))
+                : null}
+            </>
+          ) : null}
+
           {/* Same order and row style signed in or not. */}
           {isLogin ? (
             likedPlaylist ? (

@@ -18,6 +18,8 @@ export const LOCAL_ORDER_KEYS = {
   saved: 'library:order:saved',
   /** Ids are album ids. */
   albums: 'library:order:albums',
+  /** Ids are shortcut ids (`kind:targetId`). */
+  shortcuts: 'library:order:shortcuts',
 } as const
 
 const EMPTY: string[] = []
