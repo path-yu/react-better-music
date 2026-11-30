@@ -28,6 +28,26 @@
  */
 @custom-variant dark (&:where(.dark, .dark *));
 
+/*
+ * darwin-ui's prebuilt utilities are imported before the app's Tailwind layer
+ * (see the import note above). When the app also emits the light half of the
+ * same pair — `.text-zinc-800` is used by FilterTabs and the songlist filters
+ * — that later rule beats darwin-ui's `.dark:text-zinc-300` at identical
+ * specificity, so secondary buttons keep dark text in dark mode. Re-assert
+ * the dark half only on elements that explicitly opted into it.
+ */
+@layer utilities {
+  .dark [class~='dark:text-zinc-100'] {
+    color: var(--color-zinc-100);
+  }
+  .dark [class~='dark:text-zinc-200'] {
+    color: var(--color-zinc-200);
+  }
+  .dark [class~='dark:text-zinc-300'] {
+    color: var(--color-zinc-300);
+  }
+}
+
 /* Registered colours make the Oklab gradient itself interpolate when the
    track changes. Animating `background` alone would jump: gradients are
    images, not interpolable colours. */
