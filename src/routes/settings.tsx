@@ -144,6 +144,12 @@ const SPLEETER_BITRATE_OPTIONS = [
   { value: '320k', label: msg`320 kbps（最高）` },
 ] as const
 
+/**
+ * Temporarily hidden while the classic lyric renderer is disabled. Keep the
+ * toggle markup here so it can be restored without rebuilding the section.
+ */
+const SHOW_APPLE_LYRICS_SETTING = false
+
 function SettingsPage() {
   const { i18n } = useLingui()
   const navigate = useNavigate()
@@ -934,23 +940,25 @@ function SettingsPage() {
             />
           </div>
 
-          <div className="mt-5 flex items-center justify-between gap-4 border-t settings-divider pt-4">
-            <div>
-              <p className="text-[13px] font-medium text-ink-2">
-                <Trans>Apple Music 歌词动效</Trans>
-              </p>
-              <p className="mt-1 text-[11px] leading-relaxed text-ink-3">
-                <Trans>
-                  开启后歌词逐字柔和擦亮、长音发光、弹簧滚动，间奏显示省略点；只有整行时间的歌词按整行高亮。关闭则使用经典逐字填充效果。
-                </Trans>
-              </p>
+          {SHOW_APPLE_LYRICS_SETTING ? (
+            <div className="mt-5 flex items-center justify-between gap-4 border-t settings-divider pt-4">
+              <div>
+                <p className="text-[13px] font-medium text-ink-2">
+                  <Trans>Apple Music 歌词动效</Trans>
+                </p>
+                <p className="mt-1 text-[11px] leading-relaxed text-ink-3">
+                  <Trans>
+                    开启后歌词逐字柔和擦亮、长音发光、弹簧滚动，间奏显示省略点；只有整行时间的歌词按整行高亮。关闭则使用经典逐字填充效果。
+                  </Trans>
+                </p>
+              </div>
+              <ToggleSwitch
+                checked={appleLyricsEffect}
+                onChange={setAppleLyricsEffect}
+                aria-label={i18n._(msg`Apple Music 歌词动效`)}
+              />
             </div>
-            <ToggleSwitch
-              checked={appleLyricsEffect}
-              onChange={setAppleLyricsEffect}
-              aria-label={i18n._(msg`Apple Music 歌词动效`)}
-            />
-          </div>
+          ) : null}
         </section>
 
         {desktop ? (

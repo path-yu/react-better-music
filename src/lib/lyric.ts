@@ -295,6 +295,39 @@ export function buildLyricLines(options: {
   })
 }
 
+function comparableLyricText(value: string) {
+  return value
+    .toLowerCase()
+    .replace(/[\s，。！？、；：,.!?;:'"“”‘’（）()《》…—\-]/g, '')
+}
+
+/**
+ * Compare two lyric timelines by line text, ignoring timing. QQ QRC and
+ * NetEase LRC can use different punctuation/spacing, but a different edition
+ * (live, cover, DJ, remix) usually diverges in the actual sung text.
+ */
+export function lyricLinesAreSimilar(
+  netease: LyricLine[],
+  qq: LyricLine[],
+  threshold = 0.6,
+) {
+  const qqLines = new Set(
+    qq
+      .map((line) => comparableLyricText(line.content))
+      .filter((line) => line.length >= 4),
+  )
+  if (!qqLines.size) return false
+  const primary = netease
+    .map((line) => comparableLyricText(line.content))
+    .filter((line) => line.length >= 4)
+  if (!primary.length) return true
+  let matched = 0
+  for (const line of primary) {
+    if (qqLines.has(line)) matched += 1
+  }
+  return matched / primary.length >= threshold
+}
+
 export function findLyricIndex(lines: LyricLine[], timeMs: number) {
   if (!lines.length) return -1
   let left = 0

@@ -7,12 +7,18 @@ import {
   fetchLyric,
   fetchMatchedSongUrl,
   fetchPersonalFm,
+  fetchQqLyric,
   fetchSongCopyrightRecommendation,
   fetchSongDetail,
   fetchSongUrlInfo,
   fetchVideoSourceUrl,
 } from '../api'
-import { buildLyricLines, isEmptyLyric, type LyricLine } from '../lib/lyric'
+import {
+  buildLyricLines,
+  isEmptyLyric,
+  lyricLinesAreSimilar,
+  type LyricLine,
+} from '../lib/lyric'
 import { copyrightHint } from '../lib/songs'
 import { apiUrl } from '../lib/http'
 import { getAudio, seekElement } from '../lib/audio'
@@ -113,6 +119,8 @@ interface PlayerState {
   refreshCurrentUrl: () => Promise<boolean>
   /** Fetch lyrics for the current track without starting playback. */
   ensureLyrics: () => Promise<void>
+  /** Re-read the current lyric version after the user switches sources. */
+  refreshLyrics: () => void
   /** Replace the current track with a matched provider source (manual picker). */
   switchToOtherSource: (source?: string, force?: boolean) => Promise<void>
   /** Play one specific bilibili / YouTube video for the current song. */
@@ -377,26 +385,101 @@ const NETEASE_MEDIA = /^https?:\/\/[^/]*music\.126\.net\//
  */
 const PROXY_ONLY_MEDIA = /^https?:\/\/[^/]*(bilivideo\.(com|cn)|hdslb\.com)\//
 
+interface LyricFallbackMeta {
+  name: string
+  artist: string
+  duration?: number
+}
+
+const lyricMeta = (song: Song): LyricFallbackMeta => ({
+  name: song.name,
+  artist: song.ar.map((artist) => artist.name).join(' '),
+  duration: song.dt,
+})
+
 /** Deduplicate lyric loads between the current track and neighbour prefetch. */
 const lyricsRequests = new Map<number, Promise<LyricsPatch | null>>()
+/** Don't hit QQ again this session when it has no QRC for the same song. */
+const qqLyricMisses = new Set<number>()
+/** Cap the extra wait so a slow QQ lookup cannot delay playback forever. */
+const QQ_LYRIC_WAIT_MS = 1800
 
-async function loadLyricsPatch(songId: number): Promise<LyricsPatch | null> {
+const sleep = (ms: number) =>
+  new Promise<null>((resolve) => window.setTimeout(() => resolve(null), ms))
+
+/**
+ * NetEase's YRC is the primary source. Some tracks only have line-level LRC;
+ * for those, try QQ's QRC channel and convert it to our YRC syntax.
+ */
+async function addQqWordTimings(
+  songId: number,
+  meta: LyricFallbackMeta | undefined,
+  patch: LyricsPatch,
+): Promise<LyricsPatch> {
+  if (
+    patch.yrc ||
+    patch.qqYrc ||
+    !meta?.name ||
+    !useSettingsStore.getState().wordByWordLyrics ||
+    qqLyricMisses.has(songId)
+  ) {
+    return patch
+  }
+
+  const request = fetchQqLyric(meta.name, meta.artist, meta.duration)
+    .then((qq) => (qq?.yrc ? qq : null))
+    .catch(() => {
+      // A missing endpoint / 404 is not worth retrying for every lyric load.
+      qqLyricMisses.add(songId)
+      return null
+    })
+  const qq = await Promise.race([request, sleep(QQ_LYRIC_WAIT_MS)])
+  if (!qq?.yrc) return patch
+
+  // Keep the NetEase timeline intact. QQ is stored separately; readLyrics()
+  // chooses it automatically only when the text is close enough.
+  const neteaseLines = buildLyricLines({
+    lyric: patch.lyric,
+    tlyric: patch.tlyric,
+    yrc: patch.yrc,
+  })
+  const qqLines = buildLyricLines({ yrc: qq.yrc })
+  const compatible =
+    !neteaseLines.length || lyricLinesAreSimilar(neteaseLines, qqLines)
+  return {
+    ...patch,
+    qqYrc: qq.yrc,
+    qqTlyric: qq.tlyric || '',
+    qqLyricCompatible: compatible,
+    isNotLyric: false,
+  }
+}
+
+async function loadLyricsPatch(
+  songId: number,
+  meta?: LyricFallbackMeta,
+): Promise<LyricsPatch | null> {
   const cached = await getCachedLyricsPatch(songId)
-  if (cached) return cached
+  if (cached) {
+    const upgraded = await addQqWordTimings(songId, meta, cached)
+    if (upgraded !== cached) void saveCachedLyrics(songId, upgraded)
+    return upgraded
+  }
   const running = lyricsRequests.get(songId)
   if (running) return running
 
   const task = fetchLyric(songId)
-    .then((data) => {
+    .then(async (data) => {
       const patch: LyricsPatch = {
         lyric: data.lyric,
         tlyric: data.tlyric,
         yrc: data.yrc,
         isNotLyric: isEmptyLyric(data.lyric) && !data.yrc,
       }
+      const upgraded = await addQqWordTimings(songId, meta, patch)
       // Save as soon as the response arrives, not only when the track starts.
-      void saveCachedLyrics(songId, patch)
-      return patch
+      void saveCachedLyrics(songId, upgraded)
+      return upgraded
     })
     .catch(() => null)
     .finally(() => {
@@ -452,17 +535,23 @@ async function enrichSong(song: Song): Promise<Song> {
   // are already known for the same timeline are reused instead of re-fetched.
   const lyricSongId = source.alternativeSongId ?? song.id
   const knownLyricSongId = song.alternativeSongId ?? song.id
-  const hasKnownLyrics = Boolean(song.lyric || song.yrc || song.isNotLyric)
+  const hasKnownLyrics = Boolean(
+    song.lyric || song.yrc || song.qqYrc || song.isNotLyric,
+  )
+  const fallbackMeta = source.alternativeSong
+    ? lyricMeta(source.alternativeSong)
+    : lyricMeta(song)
   let lyricPatch: LyricsPatch | null =
     hasKnownLyrics && lyricSongId === knownLyricSongId
       ? null
-      : await loadLyricsPatch(lyricSongId)
+      : await loadLyricsPatch(lyricSongId, fallbackMeta)
   if (
     lyricPatch?.isNotLyric &&
     source.alternativeSongId &&
     source.alternativeSongId !== song.id
   ) {
-    lyricPatch = (await loadLyricsPatch(song.id)) ?? lyricPatch
+    lyricPatch =
+      (await loadLyricsPatch(song.id, lyricMeta(song))) ?? lyricPatch
   }
   if (lyricPatch && !lyricPatch.isNotLyric && !buildLyricLines(lyricPatch).length) {
     lyricPatch = { ...lyricPatch, isNotLyric: true }
@@ -495,6 +584,16 @@ async function enrichSong(song: Song): Promise<Song> {
 
 function readLyrics(song?: Song) {
   if (!song) return []
+  const version = useSettingsStore.getState().lyricVersion
+  const useQq =
+    Boolean(song.qqYrc) &&
+    (version === 'qq' || (version === 'auto' && song.qqLyricCompatible))
+  if (useQq) {
+    return buildLyricLines({
+      yrc: song.qqYrc,
+      tlyric: song.qqTlyric,
+    })
+  }
   if (song.lyric || song.yrc) {
     return buildLyricLines({
       lyric: song.lyric,
@@ -842,8 +941,8 @@ export const usePlayerStore = create<PlayerState>()(
         // patch the queue so switching does not show the lyric spinner. The
         // helper checks IndexedDB first, so a previously heard track is instant.
         for (const { index: neighborIndex, song } of uniqueNeighbors) {
-          if (song.lyric || song.yrc || song.isNotLyric) continue
-          void loadLyricsPatch(song.id).then((patch) => {
+          if (song.lyric || song.yrc || song.qqYrc || song.isNotLyric) continue
+          void loadLyricsPatch(song.id, lyricMeta(song)).then((patch) => {
             if (!patch) return
             const active = get().queue[neighborIndex]
             if (!active || active.id !== song.id) return
@@ -908,11 +1007,14 @@ export const usePlayerStore = create<PlayerState>()(
       const resolveLyrics = async (index: number, song: Song, requestId: number) => {
         // Recommended editions have their own duration and lyric timeline.
         const lyricsSongId = song.alternativeSongId ?? song.id
-        if (song.lyric || song.yrc || song.isNotLyric) {
+        if (song.lyric || song.yrc || song.qqYrc || song.isNotLyric) {
           void saveCachedLyrics(lyricsSongId, {
             lyric: song.lyric ?? '',
             tlyric: song.tlyric ?? '',
             yrc: song.yrc ?? '',
+            qqYrc: song.qqYrc ?? '',
+            qqTlyric: song.qqTlyric ?? '',
+            qqLyricCompatible: Boolean(song.qqLyricCompatible),
             isNotLyric: Boolean(song.isNotLyric),
           })
           set({ lyricLines: readLyrics(song), lyricLoading: false })
@@ -921,7 +1023,7 @@ export const usePlayerStore = create<PlayerState>()(
         try {
           // Neighbour prefetch may already have filled the queue, or the
           // persistent cache may have lyrics from an earlier session.
-          const patch = await loadLyricsPatch(lyricsSongId)
+          const patch = await loadLyricsPatch(lyricsSongId, lyricMeta(song))
           if (get().loadRequestId !== requestId) return
           if (!patch) {
             set({ lyricLoading: false })
@@ -1035,7 +1137,7 @@ export const usePlayerStore = create<PlayerState>()(
         // them synchronously so switching to a known track never flashes the
         // lyric loading state.
         const hasKnownLyrics = Boolean(
-          song.lyric || song.yrc || song.isNotLyric,
+          song.lyric || song.yrc || song.qqYrc || song.isNotLyric,
         )
         // Clear stale lyrics/source so a different song never shows the
         // previous track's data while its own source is still resolving.
@@ -1802,19 +1904,29 @@ export const usePlayerStore = create<PlayerState>()(
           }
         },
 
+        refreshLyrics() {
+          const state = get()
+          const song = state.queue[state.currentIndex]
+          if (!song) return
+          set({ lyricLines: readLyrics(song) })
+        },
+
         async ensureLyrics() {
           const state = get()
           const song = state.queue[state.currentIndex]
           if (!song) return
           // Already resolved (including "no lyrics") — persist it and hydrate
           // the view without another network or cache read.
-          if (song.lyric || song.yrc || song.isNotLyric) {
+          if (song.lyric || song.yrc || song.qqYrc || song.isNotLyric) {
             // A recommended edition's lyrics belong to its own song id, never
             // to the original track, or switching back would read them again.
             void saveCachedLyrics(song.alternativeSongId ?? song.id, {
               lyric: song.lyric ?? '',
               tlyric: song.tlyric ?? '',
               yrc: song.yrc ?? '',
+              qqYrc: song.qqYrc ?? '',
+              qqTlyric: song.qqTlyric ?? '',
+              qqLyricCompatible: Boolean(song.qqLyricCompatible),
               isNotLyric: Boolean(song.isNotLyric),
             })
             if (!state.lyricLines.length) {
@@ -1829,7 +1941,7 @@ export const usePlayerStore = create<PlayerState>()(
           set({ lyricLoading: true })
           try {
             const lyricsSongId = song.alternativeSongId ?? song.id
-            const patch = await loadLyricsPatch(lyricsSongId)
+            const patch = await loadLyricsPatch(lyricsSongId, lyricMeta(song))
             // A track switch (or a newer load) owns the state now.
             if (get().loadRequestId !== requestId) return
             const active = get().queue[get().currentIndex]

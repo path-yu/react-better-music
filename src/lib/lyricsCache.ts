@@ -12,13 +12,23 @@ export interface CachedLyrics {
   lyric: string
   tlyric: string
   yrc: string
+  /** QQ QRC already converted to YRC; kept even when NetEase wins by default. */
+  qqYrc?: string
+  qqTlyric?: string
+  qqLyricCompatible?: boolean
   isNotLyric: boolean
   savedAt: number
 }
 
 export type LyricsPatch = Pick<
   Song,
-  'lyric' | 'tlyric' | 'yrc' | 'isNotLyric'
+  | 'lyric'
+  | 'tlyric'
+  | 'yrc'
+  | 'qqYrc'
+  | 'qqTlyric'
+  | 'qqLyricCompatible'
+  | 'isNotLyric'
 >
 
 const DB_NAME = 'react-music-lyrics'
@@ -73,6 +83,9 @@ function toPatch(record: CachedLyrics): LyricsPatch {
     lyric: record.lyric,
     tlyric: record.tlyric,
     yrc: record.yrc,
+    qqYrc: record.qqYrc,
+    qqTlyric: record.qqTlyric,
+    qqLyricCompatible: record.qqLyricCompatible,
     isNotLyric: record.isNotLyric,
   }
 }
@@ -125,6 +138,9 @@ export async function saveCachedLyrics(
       lyric: patch.lyric ?? '',
       tlyric: patch.tlyric ?? '',
       yrc: patch.yrc ?? '',
+      qqYrc: patch.qqYrc ?? '',
+      qqTlyric: patch.qqTlyric ?? '',
+      qqLyricCompatible: Boolean(patch.qqLyricCompatible),
       isNotLyric: Boolean(patch.isNotLyric),
       savedAt: Date.now(),
     }

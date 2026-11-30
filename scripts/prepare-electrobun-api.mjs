@@ -79,6 +79,7 @@ const DESKTOP_MODULE_FILES = new Set([
   'playlist_tracks.js',
   'playlist_update.js',
   'playmode_intelligence_list.js',
+  'qq_lyric.js',
   'recommend_category_configs.js',
   'recommend_category_songs.js',
   'recommend_category_set.js',

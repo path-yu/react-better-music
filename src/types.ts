@@ -119,6 +119,11 @@ export interface Song {
   lyric?: string
   tlyric?: string
   yrc?: string
+  /** QQ QRC converted to YRC, kept alongside the NetEase line lyrics. */
+  qqYrc?: string
+  qqTlyric?: string
+  /** QQ lyrics are close enough to the NetEase version for automatic use. */
+  qqLyricCompatible?: boolean
   isNotLyric?: boolean
   like?: boolean
 }

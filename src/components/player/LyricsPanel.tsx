@@ -150,7 +150,9 @@ const AppleLyricsPanel = memo(function AppleLyricsPanel({
     const track = trackRef.current
     if (!hasLines || !viewport || !track) return
     const engine = new LyricScrollEngine(viewport, track, {
-      align: compact ? 0.4 : 0.35,
+      // Match the classic renderer and keep the focused line on the viewport's
+      // centre line. The old 35% anchor made the Apple animation look top-heavy.
+      align: 0.5,
     })
     engineRef.current = engine
     engine.setTimeline(timeline)

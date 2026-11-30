@@ -43,6 +43,8 @@ const USER_SCROLL_IDLE_MS = 3000
 /** Lines this close to the anchor get their own compositor layer. */
 const LAYER_RADIUS = 8
 const DRAG_THRESHOLD_PX = 6
+/** Fraction of the viewport over which lines fade into the top/bottom edge. */
+const EDGE_FADE_RATIO = 0.18
 
 class Spring {
   position: number
@@ -112,6 +114,8 @@ interface ItemNode {
   pendingY: number | null
   pendingAt: number
   transform: string
+  /** Last edge-fade opacity written to the element. */
+  edgeOpacity: number
   /** Cached word spans; null until the line is first lit. */
   words: WordNode[] | null
   lit: boolean
@@ -239,6 +243,7 @@ export class LyricScrollEngine {
         pendingY: null,
         pendingAt: 0,
         transform: '',
+        edgeOpacity: 1,
         words: null,
         lit: false,
         dots: null,
@@ -553,6 +558,23 @@ export class LyricScrollEngine {
       if (transform !== item.transform) {
         item.transform = transform
         item.el.style.transform = transform
+      }
+
+      // Fade a line as its centre approaches either viewport edge. The static
+      // CSS mask handles the same idea, but transformed lyric rows can land on
+      // their own compositor layer; this per-line value keeps the fade smooth
+      // in WebView2/Chromium as well.
+      const fade = this.viewportHeight * EDGE_FADE_RATIO
+      const centre = item.top + item.height / 2 + item.y.position
+      const top = clamp01(centre / fade)
+      const bottom = clamp01((this.viewportHeight - centre) / fade)
+      const smooth = (value: number) => value * value * (3 - 2 * value)
+      const edgeOpacity =
+        Math.round(Math.min(1, smooth(top), smooth(bottom)) * 1000) / 1000
+      if (edgeOpacity !== item.edgeOpacity) {
+        item.edgeOpacity = edgeOpacity
+        item.el.style.opacity =
+          edgeOpacity < 0.999 ? String(edgeOpacity) : ''
       }
     }
   }

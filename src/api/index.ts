@@ -642,6 +642,35 @@ export async function fetchQqSongMatches(
   return res.data?.songs ?? []
 }
 
+export interface QqLyricResult {
+  matched?: {
+    songid: number
+    songmid?: string
+    name: string
+    singers: string
+    duration: number
+  }
+  /** QRC converted to the YRC syntax consumed by `buildLyricLines`. */
+  yrc: string
+  /** QQ's plaintext translation LRC, when available. */
+  tlyric?: string
+}
+
+/** Fallback word-timed lyrics from QQ Music's QRC channel. */
+export async function fetchQqLyric(
+  name: string,
+  artist: string,
+  duration?: number,
+  signal?: AbortSignal,
+): Promise<QqLyricResult | null> {
+  const res = await get<{ data?: QqLyricResult }>(
+    '/qq/lyric',
+    { name, artist, duration },
+    signal,
+  )
+  return res.data ?? null
+}
+
 /** Resolve the audio stream of one chosen candidate. */
 export async function fetchVideoSourceUrl(
   source: VideoSource,

@@ -28,6 +28,9 @@ export const CACHE_MAX_MB_OPTIONS = [100, 200, 300, 500, 1000, 2048]
 
 export type LyricDisplayMode = 'both' | 'original' | 'translation'
 export type LyricFontSize = 'small' | 'medium' | 'large'
+
+/** Which lyric timeline to show when both NetEase and QQ data exist. */
+export type LyricVersion = 'auto' | 'netease' | 'qq'
 export type NowPlayingMode = 'audio' | 'video'
 export type LyricStageStyle = 'flow' | 'partita' | 'tilt'
 export type NowPlayingTransition =
@@ -131,6 +134,8 @@ interface SettingsState {
   lyricDisplayMode: LyricDisplayMode
   /** Reading size of desktop lyric lines. */
   lyricFontSize: LyricFontSize
+  /** Auto prefers QQ only when its text matches NetEase closely. */
+  lyricVersion: LyricVersion
   /**
    * Karaoke word-by-word animation; off falls back to whole-line
    * highlighting. In the Apple Music style view only lyrics with real
@@ -193,6 +198,7 @@ interface SettingsState {
   setPlayLevel: (value: PlayLevel) => void
   setLyricDisplayMode: (value: LyricDisplayMode) => void
   setLyricFontSize: (value: LyricFontSize) => void
+  setLyricVersion: (value: LyricVersion) => void
   setWordByWordLyrics: (value: boolean) => void
   setAppleLyricsEffect: (value: boolean) => void
   setBackdropStyle: (value: BackdropStyle) => void
@@ -232,6 +238,7 @@ export const useSettingsStore = create<SettingsState>()(
       playLevel: 'exhigh',
       lyricDisplayMode: 'both',
       lyricFontSize: 'medium',
+      lyricVersion: 'auto',
       wordByWordLyrics: true,
       // Existing installs get this too: persisted state merges over defaults.
       appleLyricsEffect: true,
@@ -273,6 +280,7 @@ export const useSettingsStore = create<SettingsState>()(
       setPlayLevel: (playLevel) => set({ playLevel }),
       setLyricDisplayMode: (lyricDisplayMode) => set({ lyricDisplayMode }),
       setLyricFontSize: (lyricFontSize) => set({ lyricFontSize }),
+      setLyricVersion: (lyricVersion) => set({ lyricVersion }),
       setWordByWordLyrics: (wordByWordLyrics) => set({ wordByWordLyrics }),
       setAppleLyricsEffect: (appleLyricsEffect) => set({ appleLyricsEffect }),
       setBackdropStyle: (backdropStyle) => set({ backdropStyle }),
@@ -346,7 +354,14 @@ export const useSettingsStore = create<SettingsState>()(
     }),
     {
       name: 'react-music-settings',
-      version: 11,
+      version: 13,
+      // The classic renderer is temporarily disabled. Force the Apple path on
+      // every hydration, including already-migrated local state.
+      merge: (persisted, current) => ({
+        ...current,
+        ...(persisted as Partial<SettingsState>),
+        appleLyricsEffect: true,
+      }),
       // v1 stored a boolean translation switch; keep "off" users in original mode.
       migrate: (persisted, version) => {
         const previous = persisted as Partial<SettingsState> & {
@@ -429,17 +444,28 @@ export const useSettingsStore = create<SettingsState>()(
                 crossfadeSeconds: 4,
               }
             : withBackdrop
+        // v12 temporarily removes the classic lyric option; force every
+        // persisted install onto the Apple Music lyric renderer.
+        const withAppleLyrics =
+          version < 12
+            ? { ...withCrossfade, appleLyricsEffect: true }
+            : withCrossfade
+        // v13 adds the NetEase/QQ lyric-version preference.
+        const withLyricVersion =
+          version < 13
+            ? { ...withAppleLyrics, lyricVersion: 'auto' as LyricVersion }
+            : withAppleLyrics
         // v5 removes Lossless/Hi-Res. Keep existing installs on a valid level
         // instead of leaving a stale value that the quality picker cannot show.
         if (
           version < 5 &&
           !PLAY_QUALITY_OPTIONS.some(
-            (option) => option.value === withCrossfade.playLevel,
+            (option) => option.value === withLyricVersion.playLevel,
           )
         ) {
-          return { ...withCrossfade, playLevel: 'exhigh' as PlayLevel }
+          return { ...withLyricVersion, playLevel: 'exhigh' as PlayLevel }
         }
-        return withCrossfade
+        return withLyricVersion
       },
     },
   ),

@@ -186,6 +186,9 @@ export function MorePlaybackOptions({
   )
   const lyricFontSize = useSettingsStore((state) => state.lyricFontSize)
   const setLyricFontSize = useSettingsStore((state) => state.setLyricFontSize)
+  const lyricVersion = useSettingsStore((state) => state.lyricVersion)
+  const setLyricVersion = useSettingsStore((state) => state.setLyricVersion)
+  const refreshLyrics = usePlayerStore((state) => state.refreshLyrics)
   const wordByWordLyrics = useSettingsStore((state) => state.wordByWordLyrics)
   const setWordByWordLyrics = useSettingsStore(
     (state) => state.setWordByWordLyrics,
@@ -603,6 +606,22 @@ export function MorePlaybackOptions({
         checked={wordByWordLyrics}
         onToggle={() => setWordByWordLyrics(!wordByWordLyrics)}
       />
+      {currentSong?.qqYrc ? (
+        <MenuChoice
+          icon={<Languages />}
+          label={i18n._(msg`歌词版本`)}
+          value={lyricVersion}
+          options={[
+            { value: 'auto', label: msg`自动` },
+            { value: 'netease', label: msg`网易云` },
+            { value: 'qq', label: msg`QQ 逐字` },
+          ]}
+          onChange={(value) => {
+            setLyricVersion(value)
+            refreshLyrics()
+          }}
+        />
+      ) : null}
       {LYRIC_DISPLAY_OPTIONS.length ? (
         <MenuChoice
           icon={<Languages />}
