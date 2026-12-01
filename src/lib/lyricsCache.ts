@@ -35,7 +35,9 @@ const DB_NAME = 'react-music-lyrics'
 const DB_VERSION = 2
 /** v2: older builds could store a recommended edition's lyrics under the
  *  original song id, so those records are ignored and refetched once. */
-const LYRICS_CACHE_VERSION = 2
+// v3 clears lyrics cached under a recommended edition before original-first
+// selection; older entries could otherwise keep showing the wrong version.
+const LYRICS_CACHE_VERSION = 3
 const STORE = 'lyrics'
 /** Enough for a long queue history without growing WebView storage without bound. */
 const MAX_ENTRIES = 400

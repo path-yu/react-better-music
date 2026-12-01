@@ -19,7 +19,7 @@ const normalize = (value) =>
 
 const artistParts = (value) =>
   String(value ?? '')
-    .split(/[/;、,&]/)
+    .split(/[/;、,&\s]+/)
     .map(normalize)
     .filter(Boolean)
 
@@ -87,7 +87,7 @@ async function searchSongs(keyword) {
           flag_qc: 0,
           platform: 'yqq.json',
           catZhida: 1,
-          n: 10,
+          n: 30,
           p: 1,
         },
         headers: { 'User-Agent': UA, Referer: referer },
@@ -223,7 +223,31 @@ module.exports = async (query) => {
   }
 
   try {
-    const songs = await searchSongs(`${name} ${artist}`.trim())
+    // QQ's search can omit the original when too many artist names are in the
+    // query (e.g. "你走以后 王恩信Est 二胖u（王訫）" returned only covers).
+    // Search title-only and title+first-artist as well, then merge candidates.
+    const artists = String(artist ?? '')
+      .split(/[/;、,&]+/)
+      .map((item) => item.trim())
+      .filter(Boolean)
+    const firstArtist = artists[0]?.split(/\s+/)[0] ?? ''
+    const queries = [
+      `${name} ${artist}`.trim(),
+      `${name} ${firstArtist}`.trim(),
+      `${firstArtist} ${name}`.trim(),
+      name,
+    ]
+    const merged = new Map()
+    const uniqueQueries = [...new Set(queries)].filter(Boolean)
+    const batches = await Promise.all(
+      uniqueQueries.map((keyword) =>
+        searchSongs(keyword).catch(() => []),
+      ),
+    )
+    for (const batch of batches) {
+      for (const song of batch) merged.set(song.songid, song)
+    }
+    const songs = [...merged.values()]
     let best = null
     let bestScore = -Infinity
     for (const song of songs) {

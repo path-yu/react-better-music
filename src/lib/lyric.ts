@@ -306,26 +306,57 @@ function comparableLyricText(value: string) {
  * NetEase LRC can use different punctuation/spacing, but a different edition
  * (live, cover, DJ, remix) usually diverges in the actual sung text.
  */
+function meaningfulLyricText(lines: LyricLine[]) {
+  return lines
+    .map((line) => comparableLyricText(line.content))
+    .filter(
+      (line) =>
+        line.length >= 2 &&
+        !/^(作词|作曲|编曲|制作|词|曲|演唱|原唱|混音|录音|和声|监制|出品|发行|op|sp)/.test(
+          line,
+        ),
+    )
+}
+
+function trigramContainment(a: string, b: string) {
+  if (a === b) return 1
+  if (a.length < 3 || b.length < 3) return 0
+  const grams = (value: string) => {
+    const set = new Set<string>()
+    for (let i = 0; i <= value.length - 3; i += 1) {
+      set.add(value.slice(i, i + 3))
+    }
+    return set
+  }
+  const left = grams(a)
+  const right = grams(b)
+  if (!left.size || !right.size) return 0
+  let overlap = 0
+  for (const gram of left) if (right.has(gram)) overlap += 1
+  return overlap / Math.min(left.size, right.size)
+}
+
 export function lyricLinesAreSimilar(
   netease: LyricLine[],
   qq: LyricLine[],
   threshold = 0.6,
 ) {
-  const qqLines = new Set(
-    qq
-      .map((line) => comparableLyricText(line.content))
-      .filter((line) => line.length >= 4),
-  )
-  if (!qqLines.size) return false
-  const primary = netease
-    .map((line) => comparableLyricText(line.content))
-    .filter((line) => line.length >= 4)
-  if (!primary.length) return true
+  const qqTexts = meaningfulLyricText(qq)
+  if (!qqTexts.length) return false
+  const neteaseTexts = meaningfulLyricText(netease)
+  if (!neteaseTexts.length) return true
+
+  // Different providers often split the same sentence into different lines.
+  // Compare concatenated text first; fall back to line-set matching for large
+  // line-level differences.
+  const neteaseFull = neteaseTexts.join('')
+  const qqFull = qqTexts.join('')
+  if (trigramContainment(neteaseFull, qqFull) >= threshold) return true
+
+  const qqLines = new Set(qqTexts)
   let matched = 0
-  for (const line of primary) {
-    if (qqLines.has(line)) matched += 1
-  }
-  return matched / primary.length >= threshold
+  for (const line of neteaseTexts) if (qqLines.has(line)) matched += 1
+  return matched / neteaseTexts.length >= threshold
 }
 
 export function findLyricIndex(lines: LyricLine[], timeMs: number) {

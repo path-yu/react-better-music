@@ -15,6 +15,7 @@ import {
   Moon,
   PictureInPicture2,
   Radio,
+  RefreshCw,
   Subtitles,
   WholeWord,
 } from 'lucide-react'
@@ -189,6 +190,7 @@ export function MorePlaybackOptions({
   const lyricVersion = useSettingsStore((state) => state.lyricVersion)
   const setLyricVersion = useSettingsStore((state) => state.setLyricVersion)
   const refreshLyrics = usePlayerStore((state) => state.refreshLyrics)
+  const reloadLyrics = usePlayerStore((state) => state.reloadLyrics)
   const wordByWordLyrics = useSettingsStore((state) => state.wordByWordLyrics)
   const setWordByWordLyrics = useSettingsStore(
     (state) => state.setWordByWordLyrics,
@@ -622,6 +624,19 @@ export function MorePlaybackOptions({
           }}
         />
       ) : null}
+      <button
+        type="button"
+        role="menuitem"
+        onClick={() => void reloadLyrics()}
+        className="menu-item"
+      >
+        <span className="menu-item__icon">
+          <RefreshCw />
+        </span>
+        <span className="menu-item__label">
+          <Trans>重新加载歌词</Trans>
+        </span>
+      </button>
       {LYRIC_DISPLAY_OPTIONS.length ? (
         <MenuChoice
           icon={<Languages />}

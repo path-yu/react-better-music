@@ -665,7 +665,7 @@ export async function fetchQqLyric(
 ): Promise<QqLyricResult | null> {
   const res = await get<{ data?: QqLyricResult }>(
     '/qq/lyric',
-    { name, artist, duration },
+    { name, artist, duration, timestamp: Date.now() },
     signal,
   )
   return res.data ?? null
