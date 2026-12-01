@@ -33,12 +33,12 @@ export function PlaylistCard({ playlist, priority }: PlaylistCardProps) {
           priority={priority}
           className="h-full w-full transform-gpu transition-transform duration-[650ms] ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.035] motion-reduce:transform-none"
         />
-        <div className="absolute right-1.5 top-1.5 flex items-center gap-1 rounded-full bg-black/35 px-1.5 py-0.5 text-[11px] text-white backdrop-blur-sm">
+        <div className="absolute right-2 top-2 flex items-center gap-1 rounded-full bg-black/[0.38] px-2 py-[3px] text-[11px] text-white backdrop-blur-[8px]">
           <Play className="h-3 w-3 fill-current" />
           {formatNumber(playlist.playCount)}
         </div>
       </div>
-      <p className="line-clamp-2 text-[13px] font-medium leading-[1.35] text-ink-1 transition-colors duration-300 group-hover:text-accent">
+      <p className="line-clamp-2 h-10 text-[13px] font-medium leading-5 text-ink-1 transition-colors duration-300 group-hover:text-accent">
         {playlist.name}
       </p>
       {playlist.creator?.nickname ? (

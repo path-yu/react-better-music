@@ -30,12 +30,16 @@ export function UnblockFilterButton({
       disabled={disabled}
       title={i18n._(msg`只显示无版权或其它版本可播的歌曲`)}
       onClick={onToggle}
+      // The shared base rule paints every border zinc; inline transparent
+      // keeps the disabled chip borderless without changing its width.
+      style={disabled ? { borderColor: 'transparent' } : undefined}
       className={cn(
         'pressable flex h-8 shrink-0 items-center gap-1.5 rounded-full border px-3 text-[12px] transition-colors',
-        active
-          ? 'border-accent/40 bg-accent/10 text-accent'
-          : 'border-black/8 bg-white/60 text-ink-3 hover:bg-black/4 hover:text-ink-2 dark:border-white/10 dark:bg-white/6 dark:text-white/60 dark:hover:bg-white/10',
-        disabled && 'cursor-default opacity-40',
+        disabled
+          ? 'cursor-default border-transparent bg-transparent text-ink-4 opacity-60 hover:bg-transparent hover:text-ink-4 dark:bg-transparent dark:text-white/40 dark:hover:bg-transparent dark:hover:text-white/40'
+          : active
+            ? 'border-accent/40 bg-accent/10 text-accent'
+            : 'border-black/8 bg-white/60 text-ink-3 hover:bg-black/4 hover:text-ink-2 dark:border-white/10 dark:bg-white/6 dark:text-white/60 dark:hover:bg-white/10',
       )}
     >
       <ListFilter className="h-3.5 w-3.5" />

@@ -90,7 +90,6 @@ type ArtSnapshot = {
   style: PlayerStyle
   playing: boolean
   position: number
-  liked: boolean
   albumAvailable: boolean
   glowRgb?: string
 }
@@ -910,7 +909,6 @@ export function NowPlaying() {
         playing,
         // Only read when the song changes (outgoing card), never reactively.
         position: selectOverlayTime(usePlayerStore.getState()),
-        liked,
         albumAvailable: Boolean(currentSong.al.id),
         glowRgb: palette.colors[0]
           ? (() => {
@@ -1467,6 +1465,7 @@ export function NowPlaying() {
             <div
               className={cn(
                 'max-w-[var(--np-art-size)] text-center',
+                playerStyle === 'vinyl' && 'np-track-info--vinyl',
                 !mobileSongView && 'max-md:hidden',
               )}
             >
@@ -1484,7 +1483,7 @@ export function NowPlaying() {
                     title={i18n._(msg`切换到视频播放`)}
                     aria-pressed={mvMode}
                     onClick={() => void toggleMvMode()}
-                    className="np-mv-badge  shrink-0 rounded-[6px] border-0 bg-transparent px-1.5 py-0.5 text-[11px] font-semibold tracking-wide text-accent transition-colors hover:bg-white/10"
+                    className="np-mv-badge shrink-0 px-2 py-0.5 text-[11px] font-semibold tracking-wide"
                   >
                     {videoBadgeLabel}
                   </button>
@@ -1495,7 +1494,7 @@ export function NowPlaying() {
                     aria-label={i18n._(msg`播放源视频`)}
                     title={i18n._(msg`播放源视频`)}
                     onClick={() => setSourceVideoOpen(true)}
-                    className="np-mv-badge shrink-0 rounded-[6px] border-0 bg-transparent px-1.5 py-0.5 text-[11px] font-semibold tracking-wide text-accent transition-colors hover:bg-white/10"
+                    className="np-mv-badge shrink-0 px-2 py-0.5 text-[11px] font-semibold tracking-wide"
                   >
                     <Trans>源视频</Trans>
                   </button>
@@ -1559,7 +1558,6 @@ export function NowPlaying() {
                     {...outgoingArt.snapshot}
                     playing={false}
                     onOpenAlbum={() => undefined}
-                    onToggleLike={() => undefined}
                   />
                 </div>
               ) : null}
@@ -1577,7 +1575,6 @@ export function NowPlaying() {
                   style={playerStyle}
                   playing={playing}
                   holdPosition={holdArtworkPosition}
-                  liked={liked}
                   albumAvailable={albumAvailable}
                   glowRgb={
                     palette.colors[0]
@@ -1588,7 +1585,6 @@ export function NowPlaying() {
                       : undefined
                   }
                   onOpenAlbum={openAlbum}
-                  onToggleLike={toggleLike}
                 />
               </div>
             </div>

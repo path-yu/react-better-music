@@ -8,7 +8,7 @@ import {
   type ReactNode,
   type WheelEvent as ReactWheelEvent,
 } from 'react'
-import { Disc3, Heart } from 'lucide-react'
+import { Disc3 } from 'lucide-react'
 import { msg } from '@lingui/core/macro'
 import { useLingui } from '@lingui/react'
 import { Trans } from '@lingui/react/macro'
@@ -506,11 +506,9 @@ function PlayerArtworkBase({
   playing,
   position,
   holdPosition = false,
-  liked,
   albumAvailable,
   glowRgb,
   onOpenAlbum,
-  onToggleLike,
 }: {
   song: Song
   style: PlayerStyle
@@ -518,11 +516,9 @@ function PlayerArtworkBase({
   position: number
   /** Keep the last vinyl pose while a stem source is handing off. */
   holdPosition?: boolean
-  liked: boolean
   albumAvailable: boolean
   glowRgb?: string
   onOpenAlbum: () => void
-  onToggleLike: () => void
 }) {
   const { i18n } = useLingui()
   const reducedMotion = usePrefersReducedMotion()
@@ -735,19 +731,6 @@ function PlayerArtworkBase({
         </button>
       )}
       </ArtworkFrame>
-
-      <button
-        type="button"
-        aria-label={liked ? i18n._(msg`取消喜欢`) : i18n._(msg`喜欢`)}
-        aria-pressed={liked}
-        title={liked ? i18n._(msg`取消喜欢`) : i18n._(msg`喜欢`)}
-        onClick={onToggleLike}
-        className="pressable absolute right-3 top-3 z-10 flex h-8 w-8 items-center justify-center rounded-full bg-black/35 text-white/80 shadow-[0_4px_14px_rgba(0,0,0,0.28)] backdrop-blur-md transition-colors hover:bg-black/50 hover:text-white max-md:hidden"
-      >
-        <Heart
-          className={cn('h-4 w-4', liked && 'fill-love text-love')}
-        />
-      </button>
     </div>
   )
 }
@@ -762,7 +745,6 @@ export const PlayerArtwork = memo(
     previous.playing === next.playing &&
     previous.position === next.position &&
     previous.holdPosition === next.holdPosition &&
-    previous.liked === next.liked &&
     previous.albumAvailable === next.albumAvailable &&
     previous.glowRgb === next.glowRgb,
 )

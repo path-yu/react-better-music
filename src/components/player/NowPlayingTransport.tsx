@@ -281,7 +281,7 @@ export function NowPlayingTransport({
     >
       {/* Nine buttons no longer fit the artwork-width row on narrow screens, so
           the gaps tighten there; desktop keeps the roomier spacing. */}
-      <div className="order-2 flex w-full items-center justify-center gap-4 max-md:gap-2">
+      <div className="order-2 flex w-full items-center justify-center gap-4 max-lg:gap-2">
         {/* On mobile the floating player bar hides its "like" button, so this
             row is its only entry point; it sits next to heart mode instead of
             in the top chrome. */}
@@ -293,7 +293,7 @@ export function NowPlayingTransport({
             aria-pressed={liked}
             onClick={onToggleLike}
             className={cn(
-              'pressable flex h-7 w-7 items-center justify-center transition-colors md:hidden',
+              'pressable flex h-7 w-7 items-center justify-center transition-colors',
               liked ? 'text-love' : 'text-white/45 hover:text-white/80',
             )}
           >
@@ -543,12 +543,14 @@ export function NowPlayingTransport({
             <Volume2 className="h-3.5 w-3.5" />
           )}
         </span>
-        <ProgressSlider
-          value={volume}
-          onChange={setVolume}
-          immersive
-          ariaLabel={i18n._(msg`音量`)}
-        />
+        <div className="min-w-0 flex-1">
+          <ProgressSlider
+            value={volume}
+            onChange={setVolume}
+            immersive
+            ariaLabel={i18n._(msg`音量`)}
+          />
+        </div>
       </div>
 
       <Dialog open={installPromptOpen} onOpenChange={setInstallPromptOpen}>

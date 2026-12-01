@@ -10,7 +10,7 @@ import { createFileRoute, Link, useNavigate } from '@tanstack/react-router'
 import { msg } from '@lingui/core/macro'
 import { useLingui } from '@lingui/react'
 import { Trans } from '@lingui/react/macro'
-import { ChevronRight, Play } from 'lucide-react'
+import { ChevronRight, LogIn, Play } from 'lucide-react'
 import { Button, Skeleton } from '@pikoloo/darwin-ui'
 import { PlaylistCard } from '../components/cards/PlaylistCard'
 import { ImageWithFallback } from '../components/common/ImageWithFallback'
@@ -23,6 +23,7 @@ import {
   fetchToplists,
 } from '../api'
 import { usePlayerStore } from '../store/player'
+import { useUiStore } from '../store/ui'
 import { useUserStore } from '../store/user'
 import {
   FALLBACK_PALETTE,
@@ -138,13 +139,13 @@ function DailyArtists({ songs }: { songs: Song[] }) {
   )
 }
 
-function DailyHomeCard({ songs, now }: { songs: Song[]; now: Date }) {
+function DailyHomeCard({ songs }: { songs: Song[] }) {
   const { i18n } = useLingui()
   const navigate = useNavigate()
   const initQueue = usePlayerStore((state) => state.initQueue)
   const isLogin = useUserStore((state) => state.isLogin)
+  const openLogin = useUiStore((state) => state.openLogin)
   const [palette, setPalette] = useState<Palette>(FALLBACK_PALETTE)
-  const day = now.getDate()
   const cover = resizedImageUrl(songs[0]?.al.picUrl, '640y640')
   const colors = palette.colors.length ? palette.colors : FALLBACK_PALETTE.colors
 
@@ -167,8 +168,22 @@ function DailyHomeCard({ songs, now }: { songs: Song[]; now: Date }) {
 
   const play = (event: React.MouseEvent<HTMLButtonElement>) => {
     event.stopPropagation()
+    // Guests used to get the public fallback list without any explanation;
+    // send them to the login flow the eyebrow already promises instead.
+    if (!isLogin) {
+      openLogin()
+      return
+    }
     if (songs.length) void initQueue(songs, 0, 'daily-home')
   }
+
+  // Diffuse frosted wash sampled from the front cover. A single 105° linear
+  // gradient read as a flat coloured slab against the white page.
+  const cardBackground = [
+    `radial-gradient(120% 145% at 16% 12%, ${withAlpha(colors[0], 0.9)} 0%, ${withAlpha(colors[0], 0.15)} 52%, ${withAlpha(colors[0], 0)} 72%)`,
+    `radial-gradient(105% 135% at 82% 30%, ${withAlpha(colors[1], 0.92)} 0%, ${withAlpha(colors[1], 0.2)} 55%, ${withAlpha(colors[1], 0)} 74%)`,
+    `linear-gradient(112deg, ${withAlpha(colors[2], 0.96)} 0%, ${withAlpha(colors[1], 0.9)} 48%, ${withAlpha(colors[0], 0.8)} 100%)`,
+  ].join(', ')
 
   return (
     <div
@@ -180,9 +195,12 @@ function DailyHomeCard({ songs, now }: { songs: Song[]; now: Date }) {
         if (event.target !== event.currentTarget) return
         if (event.key === 'Enter') opensDaily()
       }}
-      className="group relative mt-5 flex h-[212px] w-full cursor-pointer overflow-hidden rounded-[22px] text-white shadow-[0_14px_34px_-14px_rgba(0,0,0,0.35)]"
+      className="group relative mt-5 flex h-[212px] w-full cursor-pointer overflow-hidden rounded-[22px] text-white"
       style={{
-        background: `linear-gradient(105deg, ${withAlpha(colors[0], 0.96)}, ${withAlpha(colors[1], 0.88)} 58%, ${withAlpha(colors[2], 0.82)})`,
+        background: cardBackground,
+        // A coloured halo, not only a black drop shadow: it lets the cover
+        // colour bleed into the white page instead of ending at a hard edge.
+        boxShadow: `0 36px 80px -34px ${withAlpha(colors[0], 0.6)}, 0 8px 50px 6px ${withAlpha(colors[0], 0.18)}, 0 16px 36px -18px rgba(0,0,0,0.34)`,
       }}
     >
       {cover ? (
@@ -190,18 +208,16 @@ function DailyHomeCard({ songs, now }: { songs: Song[]; now: Date }) {
           src={cover}
           alt=""
           aria-hidden="true"
-          className="absolute inset-0 h-full w-full scale-110 object-cover opacity-20 blur-[34px]"
+          className="absolute inset-0 h-full w-full scale-125 object-cover opacity-30 blur-[46px] saturate-150"
         />
       ) : null}
-      <div className="absolute inset-0 bg-gradient-to-r from-black/45 via-black/10 to-black/25" />
-      {/* Sits between the text and the cover stack: at right-[250px] the
-          stacked covers cut the date in half. */}
-      <span
-        aria-hidden="true"
-        className="pointer-events-none absolute -bottom-14 right-[360px] hidden text-[210px] font-extrabold leading-none tracking-[-18px] text-white/[0.055] xl:block"
-      >
-        {day}
-      </span>
+      <div
+        className="absolute inset-0"
+        style={{
+          background:
+            'radial-gradient(120% 150% at 12% 18%, rgba(0,0,0,0.42) 0%, rgba(0,0,0,0.08) 55%, rgba(0,0,0,0.34) 100%)',
+        }}
+      />
 
       <div className="relative z-10 flex min-w-0 flex-1 flex-col justify-center px-8">
         <p className="truncate text-[12px] font-semibold text-white/65">
@@ -224,8 +240,12 @@ function DailyHomeCard({ songs, now }: { songs: Song[]; now: Date }) {
             onClick={play}
             className="h-[38px] rounded-full px-5 text-[13px]"
           >
-            <Play className="h-3.5 w-3.5 fill-current" />
-            <Trans>播放</Trans>
+            {isLogin ? (
+              <Play className="h-3.5 w-3.5 fill-current" />
+            ) : (
+              <LogIn className="h-3.5 w-3.5" />
+            )}
+            {isLogin ? <Trans>播放</Trans> : <Trans>登录解锁推荐</Trans>}
           </Button>
         </div>
       </div>
@@ -431,7 +451,7 @@ function DiscoveryPage() {
       ) : songLoading ? (
         <Skeleton className="mt-5 h-[212px] w-full rounded-[22px]" />
       ) : (
-        <DailyHomeCard songs={songs} now={now} />
+        <DailyHomeCard songs={songs} />
       )}
 
       <HomeSection title={i18n._(msg`今日为你推荐`)}>
