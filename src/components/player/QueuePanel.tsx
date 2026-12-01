@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react'
+import { useNavigate } from '@tanstack/react-router'
 import { msg } from '@lingui/core/macro'
 import { useLingui } from '@lingui/react'
 import { Trans } from '@lingui/react/macro'
@@ -14,12 +15,15 @@ import { cn } from '../../lib/format'
 import { availabilityTag } from '../../lib/songs'
 import { isDesktopShell } from '../../lib/desktop'
 import { desktopPlatform } from '../../lib/desktopWindow'
+import { QUEUE_SOURCE_LABELS } from '../../lib/queueSource'
 
 const ROW_HEIGHT = 56
 
 export function QueuePanel() {
   const { i18n } = useLingui()
+  const navigate = useNavigate()
   const show = usePlayerStore((state) => state.showQueue)
+  const queueSource = usePlayerStore((state) => state.queueSource)
   const immersive = usePlayerStore((state) => state.showNowPlaying)
   const queue = usePlayerStore((state) => state.queue)
   const currentIndex = usePlayerStore((state) => state.currentIndex)
@@ -134,6 +138,73 @@ export function QueuePanel() {
     void playAt(index)
   }
 
+  const openSource = () => {
+    if (!queueSource) return
+    toggleQueue(false)
+    const { kind, id } = queueSource
+    if (kind === 'playlist' || kind === 'toplist') {
+      if (id !== undefined) {
+        void navigate({ to: '/songlists/$id', params: { id: String(id) } })
+      }
+      return
+    }
+    if (kind === 'local-playlist') {
+      if (id !== undefined) {
+        void navigate({
+          to: '/local/playlists/$id',
+          params: { id: String(id) },
+        })
+      }
+      return
+    }
+    if (kind === 'album') {
+      if (id !== undefined) {
+        void navigate({ to: '/albums/$id', params: { id: String(id) } })
+      }
+      return
+    }
+    if (kind === 'artist') {
+      if (id !== undefined) {
+        void navigate({ to: '/artist/$id', params: { id: String(id) } })
+      }
+      return
+    }
+    if (kind === 'recent') {
+      void navigate({ to: '/recent' })
+      return
+    }
+    if (kind === 'favorites') {
+      void navigate({ to: '/local/favorites' })
+      return
+    }
+    if (kind === 'daily') {
+      void navigate({ to: '/daily' })
+      return
+    }
+    if (kind === 'latest') {
+      void navigate({ to: '/latest-music' })
+      return
+    }
+    if (kind === 'search' && typeof id === 'string') {
+      void navigate({ to: '/search', search: { keyword: id, tab: 'songs' } })
+    }
+  }
+
+  const sourceClickable = Boolean(
+    queueSource &&
+      (queueSource.kind === 'recent' ||
+        queueSource.kind === 'favorites' ||
+        queueSource.kind === 'daily' ||
+        queueSource.kind === 'latest' ||
+        queueSource.kind === 'search' ||
+        ((queueSource.kind === 'playlist' ||
+          queueSource.kind === 'toplist' ||
+          queueSource.kind === 'local-playlist' ||
+          queueSource.kind === 'album' ||
+          queueSource.kind === 'artist') &&
+          queueSource.id !== undefined)),
+  )
+
   return (
     <div
       className={cn(
@@ -182,26 +253,54 @@ export function QueuePanel() {
             immersive ? 'border-b-0' : 'border-b border-black/8',
           )}
         >
-          <div className="flex items-center gap-2">
-            <ListMusic
-              className={cn('h-4 w-4', immersive ? 'text-white/70' : 'text-accent')}
-            />
-            <p
-              className={cn(
-                'text-[13px] font-semibold',
-                immersive ? 'text-white/85' : 'text-ink-1',
-              )}
-            >
-              <Trans>播放列表</Trans>
-            </p>
-            <span
-              className={cn(
-                'text-[11px]',
-                immersive ? 'text-white/40' : 'text-ink-4',
-              )}
-            >
-              <Trans>{queue.length} 首</Trans>
-            </span>
+          <div className="min-w-0">
+            <div className="flex items-center gap-2">
+              <ListMusic
+                className={cn(
+                  'h-4 w-4 shrink-0',
+                  immersive ? 'text-white/70' : 'text-accent',
+                )}
+              />
+              <p
+                className={cn(
+                  'text-[13px] font-semibold',
+                  immersive ? 'text-white/85' : 'text-ink-1',
+                )}
+              >
+                <Trans>播放列表</Trans>
+              </p>
+              <span
+                className={cn(
+                  'shrink-0 text-[11px]',
+                  immersive ? 'text-white/40' : 'text-ink-4',
+                )}
+              >
+                <Trans>{queue.length} 首</Trans>
+              </span>
+            </div>
+            {queueSource ? (
+              <button
+                type="button"
+                disabled={!sourceClickable}
+                onClick={openSource}
+                title={queueSource.subtitle ?? queueSource.name}
+                className={cn(
+                  'mt-1 flex max-w-full items-center gap-1 truncate pl-6 text-left text-[10.5px]',
+                  sourceClickable
+                    ? immersive
+                      ? 'cursor-pointer text-white/50 hover:text-white/80'
+                      : 'cursor-pointer text-ink-4 hover:text-ink-2'
+                    : 'cursor-default',
+                  immersive ? 'text-white/45' : 'text-ink-4',
+                )}
+              >
+                <span className="shrink-0">
+                  {i18n._(QUEUE_SOURCE_LABELS[queueSource.kind])}
+                </span>
+                <span className="shrink-0 opacity-60">·</span>
+                <span className="truncate">{queueSource.name}</span>
+              </button>
+            ) : null}
           </div>
           <div className="flex items-center gap-1">
             <Button

@@ -100,7 +100,16 @@ function RecentSongsPage() {
           </p>
         </div>
         <div className="page-header__actions">
-          <PlayAllButton songs={filteredSongs} playlistId="recent-songs" />
+          <PlayAllButton
+            songs={filteredSongs}
+            playlistId="recent-songs"
+            source={{
+              key: 'recent-songs',
+              kind: 'recent',
+              name: i18n._(msg`最近播放`),
+              coverUrl: filteredSongs[0]?.al.picUrl,
+            }}
+          />
           {isLogin ? (
             <button
               type="button"
@@ -147,6 +156,12 @@ function RecentSongsPage() {
             <SongTable
               songs={filteredSongs}
               playlistId="recent-songs"
+              source={{
+                key: 'recent-songs',
+                kind: 'recent',
+                name: i18n._(msg`最近播放`),
+                coverUrl: filteredSongs[0]?.al.picUrl,
+              }}
               emptyText={i18n._(
                 keyword.trim() ? msg`没有匹配的歌曲` : msg`还没有播放记录`,
               )}
@@ -175,6 +190,12 @@ function RecentSongsPage() {
           <SongTable
             songs={filteredSongs}
             playlistId="recent-songs"
+            source={{
+              key: 'recent-songs',
+              kind: 'recent',
+              name: i18n._(msg`最近播放`),
+              coverUrl: filteredSongs[0]?.al.picUrl,
+            }}
             loading={loading}
             emptyText={i18n._(
               keyword.trim() ? msg`没有匹配的歌曲` : msg`还没有播放记录`,

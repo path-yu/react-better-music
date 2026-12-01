@@ -22,6 +22,7 @@ import {
 import { copyrightHint } from '../lib/songs'
 import { apiUrl } from '../lib/http'
 import { getAudio, seekElement } from '../lib/audio'
+import { preloadCover } from '../lib/coverPreload'
 import {
   cacheSourceOf,
   getCachedAudio,
@@ -52,7 +53,7 @@ import { useLocalLibraryStore } from './localLibrary'
 import { useVideoPlaybackStore } from './videoPlayback'
 import { useUiStore } from './ui'
 import { PLAY_MODE_CYCLE, PLAY_MODE_LABELS } from '../lib/playMode'
-import type { Song } from '../types'
+import type { QueueSource, Song } from '../types'
 
 /** `order` stops after the last track; `loop` wraps around to the first. */
 export type PlayMode = 'order' | 'loop' | 'random' | 'singleLoop'
@@ -63,6 +64,8 @@ interface PlayerState {
   /** Direction of the most recent queue step, used by the artwork slide. */
   lastStepDirection: 1 | -1
   playlistId: string
+  /** Where the queue was started: a playlist, album, daily list, etc. */
+  queueSource: QueueSource | null
   playing: boolean
   mode: PlayMode
   volume: number
@@ -93,7 +96,12 @@ interface PlayerState {
   switchingSource: boolean
   /** Position to restore after swapping the current track's source. */
   resumeAt: number | null
-  initQueue: (songs: Song[], index: number, playlistId: string) => Promise<void>
+  initQueue: (
+    songs: Song[],
+    index: number,
+    playlistId: string,
+    source?: QueueSource | null,
+  ) => Promise<void>
   playAt: (index: number) => Promise<boolean>
   playSong: (song: Song) => Promise<void>
   /** Queue this song right after the current track (deduplicating/moving it). */
@@ -582,6 +590,13 @@ async function enrichSong(song: Song): Promise<Song> {
   }
 }
 
+/** Warm the current cover and its neighbours before the artwork mounts. */
+function preloadQueueCovers(queue: Song[], index: number) {
+  for (const offset of [-1, 0, 1]) {
+    preloadCover(queue[index + offset]?.al.picUrl)
+  }
+}
+
 function readLyrics(song?: Song) {
   if (!song) return []
   const version = useSettingsStore.getState().lyricVersion
@@ -762,7 +777,7 @@ function hasFreshUrl(song: Song) {
 
 type PersistedPlayerState = Pick<
   PlayerState,
-  'queue' | 'currentIndex' | 'playlistId' | 'mode' | 'volume'
+  'queue' | 'currentIndex' | 'playlistId' | 'queueSource' | 'mode' | 'volume'
 >
 
 const MAX_PERSISTED_QUEUE = 1000
@@ -1559,6 +1574,7 @@ export const usePlayerStore = create<PlayerState>()(
         currentIndex: 0,
         lastStepDirection: 1,
         playlistId: '',
+        queueSource: null,
         playing: false,
         mode: 'loop',
         volume: 80,
@@ -1583,7 +1599,7 @@ export const usePlayerStore = create<PlayerState>()(
         switchingSource: false,
         resumeAt: null,
 
-        async initQueue(songs, index, playlistId) {
+        async initQueue(songs, index, playlistId, source) {
           if (!songs.length) {
             toast.warning(i18n._(msg`该列表暂无可播放歌曲`))
             return
@@ -1592,10 +1608,17 @@ export const usePlayerStore = create<PlayerState>()(
           const targetIndex = target
             ? Math.max(0, songs.findIndex((song) => song.id === target.id))
             : 0
+          const queueSource =
+            source === undefined
+              ? playlistId
+                ? { key: playlistId, kind: 'other' as const, name: playlistId }
+                : null
+              : source
           set((state) => ({
             queue: [...songs],
             currentIndex: targetIndex,
             playlistId,
+            queueSource,
             playing: true,
             currentTime: 0,
             buffered: 0,
@@ -1607,6 +1630,7 @@ export const usePlayerStore = create<PlayerState>()(
             lyricLoading: true,
             playToken: state.playToken + 1,
           }))
+          preloadQueueCovers(songs, targetIndex)
           if (get().mode === 'random') {
             ensureShuffleOrder(get().queue, targetIndex)
           }
@@ -1634,6 +1658,7 @@ export const usePlayerStore = create<PlayerState>()(
             lyricLoading: true,
             playToken: state.playToken + 1,
           }))
+          preloadQueueCovers(queue, index)
           const ok = await loadAt(index)
           if (!ok) set({ playing: false })
           if (ok) maybeRefillHeart()
@@ -1650,14 +1675,33 @@ export const usePlayerStore = create<PlayerState>()(
           const insertIndex = queue.length ? get().currentIndex + 1 : 0
           const nextQueue = [...queue]
           nextQueue.splice(insertIndex, 0, song)
-          set({ queue: nextQueue })
+          set({
+            queue: nextQueue,
+            ...(queue.length
+              ? {}
+              : {
+                  queueSource: {
+                    key: `single-${song.id}`,
+                    kind: 'single' as const,
+                    id: song.id,
+                    name: song.name,
+                    coverUrl: song.al.picUrl,
+                  },
+                }),
+          })
           await get().playAt(insertIndex)
         },
 
         async playNext(song) {
           const state = get()
           if (!state.queue.length) {
-            await state.initQueue([song], 0, '')
+            await state.initQueue([song], 0, '', {
+              key: `single-${song.id}`,
+              kind: 'single',
+              id: song.id,
+              name: song.name,
+              coverUrl: song.al.picUrl,
+            })
             return true
           }
           if (state.queue[state.currentIndex]?.id === song.id) return false
@@ -1850,6 +1894,7 @@ export const usePlayerStore = create<PlayerState>()(
             sourceReloadToken: 0,
             sourceTransition: 'none',
             playlistId: '',
+            queueSource: null,
             lyricLines: [],
             lyricLoading: false,
             resumeAt: null,
@@ -2289,6 +2334,7 @@ export const usePlayerStore = create<PlayerState>()(
               )
             : 0,
           playlistId: state.playlistId,
+          queueSource: state.queueSource,
           mode: state.mode,
           volume: state.volume,
         }

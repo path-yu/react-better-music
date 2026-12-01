@@ -274,7 +274,17 @@ function AlbumDetailPage() {
           ) : null}
 
           <div className="mt-5 flex flex-wrap items-center gap-2">
-            <PlayAllButton songs={songs} playlistId={`album-${album.id}`} />
+            <PlayAllButton
+              songs={songs}
+              playlistId={`album-${album.id}`}
+              source={{
+                key: `album-${album.id}`,
+                kind: 'album',
+                id: album.id,
+                name: album.name,
+                coverUrl: album.picUrl ?? album.blurPicUrl,
+              }}
+            />
             <Button
               variant="secondary"
               size="sm"
@@ -338,6 +348,13 @@ function AlbumDetailPage() {
         <SongTable
           songs={filteredSongs}
           playlistId={`album-${album.id}`}
+          source={{
+            key: `album-${album.id}`,
+            kind: 'album',
+            id: album.id,
+            name: album.name,
+            coverUrl: album.picUrl ?? album.blurPicUrl,
+          }}
           stickyTop={57}
           hideAlbum
           emptyText={

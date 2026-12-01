@@ -5,11 +5,12 @@ import { Button } from '@pikoloo/darwin-ui'
 import { usePlayerStore } from '../../store/player'
 import { toast } from '../../lib/toast'
 import { cn } from '../../lib/format'
-import type { Song } from '../../types'
+import type { QueueSource, Song } from '../../types'
 
 interface PlayAllButtonProps {
   songs: Song[]
   playlistId: string
+  source?: QueueSource
   label?: string
   /**
    * `tinted`: a light accent pill the height of the tab group, for toolbars
@@ -18,7 +19,13 @@ interface PlayAllButtonProps {
   tone?: 'solid' | 'tinted'
 }
 
-export function PlayAllButton({ songs, playlistId, label, tone = 'solid' }: PlayAllButtonProps) {
+export function PlayAllButton({
+  songs,
+  playlistId,
+  source,
+  label,
+  tone = 'solid',
+}: PlayAllButtonProps) {
   const { i18n } = useLingui()
   const text = label ?? i18n._(msg`播放全部`)
   const initQueue = usePlayerStore((state) => state.initQueue)
@@ -29,7 +36,7 @@ export function PlayAllButton({ songs, playlistId, label, tone = 'solid' }: Play
       toast.warning(i18n._(msg`暂无可播放歌曲`))
       return
     }
-    void initQueue(songs, 0, playlistId)
+    void initQueue(songs, 0, playlistId, source)
   }
 
   if (tone === 'tinted') {

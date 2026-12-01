@@ -69,7 +69,14 @@ function useChartPlayback() {
         toast.warning(i18n._(msg`暂无可播放歌曲`))
         return
       }
-      await usePlayerStore.getState().initQueue(songs, 0, String(list.id))
+      await usePlayerStore.getState().initQueue(songs, 0, String(list.id), {
+        key: String(list.id),
+        kind: 'toplist',
+        id: list.id,
+        name: list.name,
+        coverUrl: list.coverImgUrl,
+        subtitle: i18n._(msg`排行榜`),
+      })
     } catch {
       toast.error(i18n._(msg`歌单加载失败`))
     } finally {

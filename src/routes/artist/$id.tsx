@@ -818,6 +818,13 @@ function ArtistPage() {
               <PlayAllButton
                 songs={songs}
                 playlistId={playlistId}
+                source={{
+                  key: playlistId,
+                  kind: 'artist',
+                  id: profile.id,
+                  name: profile.name,
+                  coverUrl: profile.picUrl,
+                }}
                 label={i18n._(msg`播放热门歌曲`)}
               />
               <Button
@@ -847,6 +854,13 @@ function ArtistPage() {
           <SongTable
             songs={songs}
             playlistId={playlistId}
+            source={{
+              key: playlistId,
+              kind: 'artist',
+              id: profile.id,
+              name: profile.name,
+              coverUrl: profile.picUrl,
+            }}
             // Every row is this artist: no 歌手 column, only featured artists.
             pageArtistId={profile.id}
             emptyText={i18n._(msg`暂无热门单曲`)}
@@ -923,6 +937,13 @@ function ArtistPage() {
               <SongTable
                 songs={filteredAllSongs}
                 playlistId={`artist-albums-${id}`}
+                source={{
+                  key: `artist-albums-${id}`,
+                  kind: 'artist',
+                  id: profile.id,
+                  name: profile.name,
+                  coverUrl: profile.picUrl,
+                }}
                 // Every row is this artist: no 歌手 column.
                 pageArtistId={profile.id}
                 loading={expandingAll && !filteredAllSongs.length}

@@ -28,7 +28,18 @@ function LocalFavoritesPage() {
       <PageHeader
         title={<Trans>我喜欢的音乐</Trans>}
         description={<Trans>保存在安装目录的本地收藏，不需要登录</Trans>}
-        actions={<PlayAllButton songs={favorites} playlistId="local-favorites" />}
+        actions={
+          <PlayAllButton
+            songs={favorites}
+            playlistId="local-favorites"
+            source={{
+              key: 'local-favorites',
+              kind: 'favorites',
+              name: i18n._(msg`我喜欢的音乐`),
+              coverUrl: favorites[0]?.al.picUrl,
+            }}
+          />
+        }
       />
 
       <div className="mt-5">
@@ -36,6 +47,12 @@ function LocalFavoritesPage() {
           <SongTable
             songs={favorites}
             playlistId="local-favorites"
+            source={{
+              key: 'local-favorites',
+              kind: 'favorites',
+              name: i18n._(msg`我喜欢的音乐`),
+              coverUrl: favorites[0]?.al.picUrl,
+            }}
             emptyText={i18n._(msg`还没有喜欢的歌曲`)}
           />
         ) : (

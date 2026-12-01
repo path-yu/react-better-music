@@ -47,6 +47,8 @@ import { NowPlayingTransport } from './NowPlayingTransport'
 import { SourceResultsPanel } from './SourceResultsPanel'
 import { SourceVideoModal } from './SourceVideoModal'
 import { stepTab, useSwipeNavigation } from '../../lib/useSwipeNavigation'
+import { QUEUE_SOURCE_LABELS } from '../../lib/queueSource'
+import { preloadCover } from '../../lib/coverPreload'
 import { useScrollEdgeHints } from '../../lib/useScrollEdgeHints'
 import { CommentSection, useCommentTotal } from '../comments/CommentSection'
 import { SongContextMenu } from '../songs/SongContextMenu'
@@ -126,6 +128,7 @@ export function NowPlaying() {
   const pathname = useRouterState({ select: (state) => state.location.pathname })
   const show = usePlayerStore((state) => state.showNowPlaying)
   const queue = usePlayerStore((state) => state.queue)
+  const queueSource = usePlayerStore((state) => state.queueSource)
   const currentIndex = usePlayerStore((state) => state.currentIndex)
   const lastStepDirection = usePlayerStore(
     (state) => state.lastStepDirection,
@@ -789,14 +792,8 @@ export function NowPlaying() {
     let active = true
     const timer = window.setTimeout(() => {
       if (!active) return
-      const preload = (url?: string | null) => {
-        if (!url) return
-        const image = new Image()
-        image.decoding = 'async'
-        image.src = url
-      }
-      preload(resizedImageUrl(artwork, '320y320'))
-      preload(ambientSource)
+      preloadCover(artwork)
+      preloadCover(ambientSource, ['640y640'])
       void extractPalette(ambientSource).then((nextPalette) => {
         if (active) setPalette(nextPalette)
       })
@@ -853,21 +850,17 @@ export function NowPlaying() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [show, currentSong?.id, mvId])
 
-  // Preload the next track's cover while the current one plays.
-  const nextArtwork = queue[currentIndex + 1]?.al.picUrl
+  // Preload both neighbours, not only the next track: previous/next buttons
+  // can move in either direction and the artwork should never flash dark.
+  const nearbyCovers = queue
+    .slice(Math.max(0, currentIndex - 2), currentIndex + 3)
+    .map((song) => song.al.picUrl ?? '')
+    .filter(Boolean)
+    .join('|')
   useEffect(() => {
-    if (!nextArtwork) return
-    const urls = [
-      resizedImageUrl(nextArtwork, '320y320'),
-      resizedImageUrl(nextArtwork, '640y640'),
-    ]
-    for (const url of urls) {
-      if (!url) continue
-      const image = new Image()
-      image.decoding = 'async'
-      image.src = url
-    }
-  }, [nextArtwork])
+    if (!nearbyCovers) return
+    for (const cover of nearbyCovers.split('|')) preloadCover(cover)
+  }, [nearbyCovers])
 
   useEffect(() => {
     if (!show) return
@@ -922,7 +915,7 @@ export function NowPlaying() {
   // Song changes slide the artwork horizontally, in the same direction as the
   // reference cover transition: next enters from the right, previous from the
   // left; the outgoing card leaves on the opposite side.
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (!currentSong) return
     const previous = artSnapshotRef.current
     const previousId = lastArtSongRef.current
@@ -1546,6 +1539,7 @@ export function NowPlaying() {
             >
               {outgoingArt ? (
                 <div
+                  key={outgoingArt.snapshot.song.id}
                   aria-hidden="true"
                   className={cn(
                     'now-art-layer now-art-layer--outgoing',
@@ -1659,6 +1653,15 @@ export function NowPlaying() {
                 ) : null
               ) : panel === 'queue' ? (
                 <div className="relative flex h-full min-h-0 flex-col">
+                  {queueSource ? (
+                    <div className="flex min-w-0 items-center gap-1 px-2 pt-2 text-[10.5px] text-white/45">
+                      <span className="shrink-0">
+                        {i18n._(QUEUE_SOURCE_LABELS[queueSource.kind])}
+                      </span>
+                      <span className="shrink-0 opacity-60">·</span>
+                      <span className="truncate">{queueSource.name}</span>
+                    </div>
+                  ) : null}
                   <div className="flex shrink-0 items-center gap-2 px-2 pb-2 pt-2">
                     <div className="relative min-w-0 flex-1">
                       <Search className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-white/35" />

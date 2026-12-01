@@ -86,6 +86,32 @@ export interface SongPrivilege {
   flag?: number
 }
 
+export type QueueSourceKind =
+  | 'playlist'
+  | 'local-playlist'
+  | 'album'
+  | 'artist'
+  | 'toplist'
+  | 'daily'
+  | 'search'
+  | 'recent'
+  | 'favorites'
+  | 'latest'
+  | 'cache'
+  | 'single'
+  | 'user'
+  | 'other'
+
+/** Human-readable origin of the current playback queue. */
+export interface QueueSource {
+  key: string
+  kind: QueueSourceKind
+  id?: string | number
+  name: string
+  coverUrl?: string
+  subtitle?: string
+}
+
 export interface Song {
   id: number
   name: string

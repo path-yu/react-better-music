@@ -13,6 +13,7 @@ import { msg } from '@lingui/core/macro'
 import { useLingui } from '@lingui/react'
 import { Trans } from '@lingui/react/macro'
 import { ImageWithFallback } from '../common/ImageWithFallback'
+import { resizedImageUrl } from '../../lib/image'
 import { cn, formatArtists } from '../../lib/format'
 import { getAudio } from '../../lib/audio'
 import { usePlayerStore } from '../../store/player'
@@ -509,6 +510,7 @@ function PlayerArtworkBase({
   albumAvailable,
   glowRgb,
   onOpenAlbum,
+  freezeCover = false,
 }: {
   song: Song
   style: PlayerStyle
@@ -519,6 +521,8 @@ function PlayerArtworkBase({
   albumAvailable: boolean
   glowRgb?: string
   onOpenAlbum: () => void
+  /** Outgoing transition layer: use a static image, never a loading state. */
+  freezeCover?: boolean
 }) {
   const { i18n } = useLingui()
   const reducedMotion = usePrefersReducedMotion()
@@ -550,22 +554,43 @@ function PlayerArtworkBase({
   const labelOffset = (0.5 - labelDiameter / 2) * 100
   const leftReel = cassetteReel(1 - progress)
   const rightReel = cassetteReel(progress)
-  const cover = (
+  const staticCover = (size: string, rounded: string) => {
+    const src = resizedImageUrl(song.al.picUrl, size)
+    return (
+      <div className={cn('h-full w-full overflow-hidden bg-transparent', rounded)}>
+        {src ? (
+          <img
+            src={src}
+            alt={song.name}
+            draggable={false}
+            className="h-full w-full object-cover"
+          />
+        ) : null}
+      </div>
+    )
+  }
+  const cover = freezeCover ? (
+    staticCover('640y640', 'rounded-full')
+  ) : (
     <ImageWithFallback
       src={song.al.picUrl}
       alt={song.name}
       rounded="rounded-full"
-      className="h-full w-full"
+      className="h-full w-full bg-transparent dark:bg-transparent"
       resize="640y640"
+      instant
     />
   )
-  const tapeCover = (
+  const tapeCover = freezeCover ? (
+    staticCover('320y320', 'rounded-[6px]')
+  ) : (
     <ImageWithFallback
       src={song.al.picUrl}
       alt={song.name}
       rounded="rounded-[6px]"
-      className="h-full w-full"
+      className="h-full w-full bg-transparent dark:bg-transparent"
       resize="320y320"
+      instant
     />
   )
   const albumLabel = albumAvailable
@@ -720,13 +745,18 @@ function PlayerArtworkBase({
           aria-label={albumLabel}
           className="album-cover group relative block h-full w-full cursor-pointer disabled:cursor-default"
         >
-          <ImageWithFallback
-            src={song.al.picUrl}
-            alt={song.name}
-            rounded="rounded-[14px]"
-            className="h-full w-full"
-            resize="640y640"
-          />
+          {freezeCover ? (
+            staticCover('640y640', 'rounded-[14px]')
+          ) : (
+            <ImageWithFallback
+              src={song.al.picUrl}
+              alt={song.name}
+              rounded="rounded-[14px]"
+              className="h-full w-full bg-transparent dark:bg-transparent"
+              resize="640y640"
+              instant
+            />
+          )}
           <ArtworkHint />
         </button>
       )}
@@ -746,7 +776,8 @@ export const PlayerArtwork = memo(
     previous.position === next.position &&
     previous.holdPosition === next.holdPosition &&
     previous.albumAvailable === next.albumAvailable &&
-    previous.glowRgb === next.glowRgb,
+    previous.glowRgb === next.glowRgb &&
+    previous.freezeCover === next.freezeCover,
 )
 
 function ArtworkHint() {

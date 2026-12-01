@@ -524,7 +524,18 @@ function PlaylistDetailPage() {
           ) : null}
 
           <div className="mt-5 flex flex-wrap items-center gap-2">
-            <PlayAllButton songs={songs} playlistId={String(detail.id)} />
+            <PlayAllButton
+              songs={songs}
+              playlistId={String(detail.id)}
+              source={{
+                key: String(detail.id),
+                kind: 'playlist',
+                id: detail.id,
+                name: detail.name,
+                coverUrl: detail.coverImgUrl,
+                subtitle: detail.creator?.nickname,
+              }}
+            />
             {/* Icon-only: with five buttons the row wrapped "分享" onto a
                 second line at ~1024px windows. */}
             <Button
@@ -620,6 +631,14 @@ function PlaylistDetailPage() {
           <SongTable
             songs={filteredSongs}
             playlistId={String(detail.id)}
+            source={{
+              key: String(detail.id),
+              kind: 'playlist',
+              id: detail.id,
+              name: detail.name,
+              coverUrl: detail.coverImgUrl,
+              subtitle: detail.creator?.nickname,
+            }}
             onRemoveFromPlaylist={
               canEditPlaylist
                 ? async (song) => {

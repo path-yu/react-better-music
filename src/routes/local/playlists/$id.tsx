@@ -186,7 +186,17 @@ function LocalPlaylistPage() {
           </p>
         </div>
         <div className="page-header__actions">
-          <PlayAllButton songs={playlist.songs} playlistId={`local-${playlist.id}`} />
+          <PlayAllButton
+            songs={playlist.songs}
+            playlistId={`local-${playlist.id}`}
+            source={{
+              key: `local-${playlist.id}`,
+              kind: 'local-playlist',
+              id: playlist.id,
+              name: playlist.name,
+              coverUrl: playlist.coverUrl,
+            }}
+          />
           <button
             type="button"
             onClick={requestDelete}
@@ -203,6 +213,13 @@ function LocalPlaylistPage() {
         <SongTable
           songs={playlist.songs}
           playlistId={`local-${playlist.id}`}
+          source={{
+            key: `local-${playlist.id}`,
+            kind: 'local-playlist',
+            id: playlist.id,
+            name: playlist.name,
+            coverUrl: playlist.coverUrl,
+          }}
           emptyText={i18n._(msg`这个歌单还没有歌曲`)}
           onRemoveSong={(song) => void removeSong(playlist.id, song.id)}
           onRemoveFromPlaylist={async (song) => {

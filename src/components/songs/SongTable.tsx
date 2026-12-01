@@ -25,11 +25,13 @@ import { useLocalLibraryStore } from '../../store/localLibrary'
 import { formatDuration } from '../../lib/format'
 import { cn } from '../../lib/format'
 import { availabilityTag } from '../../lib/songs'
-import type { Song } from '../../types'
+import type { QueueSource, Song } from '../../types'
 
 interface SongTableProps {
   songs: Song[]
   playlistId: string
+  /** Origin shown in the playback queue (playlist, album, recent, …). */
+  source?: QueueSource
   loading?: boolean
   emptyText?: string
   className?: string
@@ -285,6 +287,7 @@ const SongRow = memo(function SongRow({
 export function SongTable({
   songs,
   playlistId,
+  source,
   loading = false,
   emptyText,
   className,
@@ -333,6 +336,8 @@ export function SongTable({
   songsRef.current = songs
   const playlistIdRef = useRef(playlistId)
   playlistIdRef.current = playlistId
+  const sourceRef = useRef(source)
+  sourceRef.current = source
 
   const handlePlay = useCallback((index: number) => {
     const player = usePlayerStore.getState()
@@ -342,7 +347,12 @@ export function SongTable({
       void player.togglePlay()
       return
     }
-    void player.initQueue(songsRef.current, index, playlistIdRef.current)
+    void player.initQueue(
+      songsRef.current,
+      index,
+      playlistIdRef.current,
+      sourceRef.current,
+    )
   }, [])
 
   const handleLike = useCallback((song: Song, liked: boolean) => {

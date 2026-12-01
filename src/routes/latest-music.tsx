@@ -57,7 +57,23 @@ function LatestMusicPage() {
         eyebrow={<Trans>发现音乐</Trans>}
         title={<Trans>最新音乐</Trans>}
         description={<Trans>每日更新的华语与全球新歌速递</Trans>}
-        actions={<PlayAllButton songs={songs} playlistId={`top-song-${type}`} />}
+        actions={
+          <PlayAllButton
+            songs={songs}
+            playlistId={`top-song-${type}`}
+            source={{
+              key: `top-song-${type}`,
+              kind: 'latest',
+              id: type,
+              name: i18n._(msg`最新音乐`),
+              subtitle: i18n._(
+                TYPES.find((item) => item.value === type)?.label ??
+                  msg`最新音乐`,
+              ),
+              coverUrl: songs[0]?.al.picUrl,
+            }}
+          />
+        }
       />
 
       <div className="sticky top-0 z-20 mt-4 flex items-center border-b border-[var(--app-border)] sticky-bar py-2 page-bleed">
@@ -76,6 +92,16 @@ function LatestMusicPage() {
         <SongTable
           songs={songs}
           playlistId={`top-song-${type}`}
+          source={{
+            key: `top-song-${type}`,
+            kind: 'latest',
+            id: type,
+            name: i18n._(msg`最新音乐`),
+            subtitle: i18n._(
+              TYPES.find((item) => item.value === type)?.label ?? msg`最新音乐`,
+            ),
+            coverUrl: songs[0]?.al.picUrl,
+          }}
           loading={loading}
           emptyText={i18n._(msg`暂无新歌`)}
           stickyTop={57}

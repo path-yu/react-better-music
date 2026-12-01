@@ -781,6 +781,14 @@ function SearchPage() {
               <PlayAllButton
                 songs={songs}
                 playlistId={`search-${keyword}-${page}`}
+                source={{
+                  key: `search-${keyword}`,
+                  kind: 'search',
+                  id: keyword,
+                  name: keyword || i18n._(msg`搜索`),
+                  subtitle: i18n._(msg`第 ${page} 页`),
+                  coverUrl: songs[0]?.al.picUrl,
+                }}
                 label={i18n._(msg`播放本页`)}
                 tone="tinted"
               />
@@ -862,6 +870,14 @@ function SearchPage() {
                     stickyTop={57}
                     songs={deepSongList}
                     playlistId={`search-deep-${keyword}`}
+                    source={{
+                      key: `search-deep-${keyword}`,
+                      kind: 'search',
+                      id: keyword,
+                      name: keyword || i18n._(msg`搜索`),
+                      subtitle: i18n._(msg`深度搜索`),
+                      coverUrl: deepSongList[0]?.al.picUrl,
+                    }}
                     emptyText={i18n._(msg`没有找到相关单曲`)}
                   />
                 </section>
@@ -871,6 +887,14 @@ function SearchPage() {
                 stickyTop={57}
                 songs={tableSongs}
                 playlistId={`search-${keyword}-${page}`}
+                source={{
+                  key: `search-${keyword}`,
+                  kind: 'search',
+                  id: keyword,
+                  name: keyword || i18n._(msg`搜索`),
+                  subtitle: i18n._(msg`第 ${page} 页`),
+                  coverUrl: tableSongs[0]?.al.picUrl,
+                }}
                 loading={loading}
                 emptyText={i18n._(msg`没有找到相关单曲`)}
               />

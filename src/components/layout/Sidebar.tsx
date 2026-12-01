@@ -85,7 +85,13 @@ import { invalidateApiCache } from '../../lib/http'
 import { composePlaylistCover } from '../../lib/playlistCover'
 import { cn } from '../../lib/format'
 import { toast } from '../../lib/toast'
-import type { ArtistSummary, Playlist, Song, UserProfile } from '../../types'
+import type {
+  ArtistSummary,
+  Playlist,
+  QueueSource,
+  Song,
+  UserProfile,
+} from '../../types'
 import { LOCAL_ORDER_KEYS, applyLocalOrder, useLocalOrder } from '../../lib/localOrder'
 
 const primaryNav = [
@@ -326,7 +332,11 @@ export function Sidebar() {
     }
   }
 
-  const playSongs = async (key: string, load: () => Promise<Song[]> | Song[]) => {
+  const playSongs = async (
+    key: string,
+    load: () => Promise<Song[]> | Song[],
+    source?: QueueSource,
+  ) => {
     if (loadingKey) return
     setLoadingKey(key)
     try {
@@ -335,7 +345,7 @@ export function Sidebar() {
         toast.warning(i18n._(msg`暂无可播放歌曲`))
         return
       }
-      void usePlayerStore.getState().initQueue(songs, 0, key)
+      void usePlayerStore.getState().initQueue(songs, 0, key, source)
     } catch {
       toast.error(i18n._(msg`歌单加载失败`))
     } finally {
@@ -528,7 +538,15 @@ export function Sidebar() {
   })
 
   const localMenu = (playlist: LocalPlaylist): SidebarMenuAction[] => [
-    playItem(() => void playSongs(`local-${playlist.id}`, () => playlist.songs)),
+    playItem(() =>
+      void playSongs(`local-${playlist.id}`, () => playlist.songs, {
+        key: `local-${playlist.id}`,
+        kind: 'local-playlist',
+        id: playlist.id,
+        name: playlist.name,
+        coverUrl: playlist.coverUrl,
+      }),
+    ),
     {
       key: 'rename',
       label: <Trans>重命名</Trans>,
@@ -830,8 +848,16 @@ export function Sidebar() {
                 items={[
                   playItem(
                     () =>
-                      void playSongs(String(likedPlaylist.id), () =>
-                        loadOnlineSongs(likedPlaylist),
+                      void playSongs(
+                        String(likedPlaylist.id),
+                        () => loadOnlineSongs(likedPlaylist),
+                        {
+                          key: String(likedPlaylist.id),
+                          kind: 'favorites',
+                          id: likedPlaylist.id,
+                          name: i18n._(msg`我喜欢的音乐`),
+                          coverUrl: likedPlaylist.coverImgUrl,
+                        },
                       ),
                   ),
                 ]}
@@ -850,7 +876,12 @@ export function Sidebar() {
             <RowContextMenu
               items={[
                 playItem(() =>
-                  void playSongs('local-favorites', () => localFavorites),
+                  void playSongs('local-favorites', () => localFavorites, {
+                    key: 'local-favorites',
+                    kind: 'favorites',
+                    name: i18n._(msg`我喜欢的音乐`),
+                    coverUrl: localFavorites[0]?.al.picUrl,
+                  }),
                 ),
               ]}
             >
@@ -900,10 +931,19 @@ export function Sidebar() {
                           items={[
                             playItem(
                               () =>
-                                void playSongs(String(playlist.id), () =>
-                                  playlist.songs?.length
-                                    ? playlist.songs
-                                    : loadOnlineSongs(playlist),
+                                void playSongs(
+                                  String(playlist.id),
+                                  () =>
+                                    playlist.songs?.length
+                                      ? playlist.songs
+                                      : loadOnlineSongs(playlist),
+                                  {
+                                    key: String(playlist.id),
+                                    kind: 'playlist',
+                                    id: playlist.id,
+                                    name: playlist.name,
+                                    coverUrl: playlist.coverImgUrl,
+                                  },
                                 ),
                             ),
                             {
@@ -1080,8 +1120,16 @@ export function Sidebar() {
                       items={[
                         playItem(
                           () =>
-                            void playSongs(String(playlist.id), () =>
-                              loadOnlineSongs(playlist),
+                            void playSongs(
+                              String(playlist.id),
+                              () => loadOnlineSongs(playlist),
+                              {
+                                key: String(playlist.id),
+                                kind: 'playlist',
+                                id: playlist.id,
+                                name: playlist.name,
+                                coverUrl: playlist.coverImgUrl,
+                              },
                             ),
                         ),
                         {
@@ -1138,8 +1186,16 @@ export function Sidebar() {
                           items={[
                             playItem(
                               () =>
-                                void playSongs(String(playlist.id), () =>
-                                  loadOnlineSongs(playlist),
+                                void playSongs(
+                                  String(playlist.id),
+                                  () => loadOnlineSongs(playlist),
+                                  {
+                                    key: String(playlist.id),
+                                    kind: 'playlist',
+                                    id: playlist.id,
+                                    name: playlist.name,
+                                    coverUrl: playlist.coverImgUrl,
+                                  },
                                 ),
                             ),
                             {

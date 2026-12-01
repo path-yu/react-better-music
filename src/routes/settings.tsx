@@ -644,7 +644,12 @@ function SettingsPage() {
         dt: item.duration ?? 0,
         fee: 0,
       }))
-    await usePlayerStore.getState().initQueue(songs, 0, 'cached-audio')
+    await usePlayerStore.getState().initQueue(songs, 0, 'cached-audio', {
+      key: 'cached-audio',
+      kind: 'cache',
+      name: i18n._(msg`本地缓存`),
+      coverUrl: songs[0]?.al.picUrl,
+    })
     toast.success(i18n._(msg`开始播放缓存音乐`))
   }
 

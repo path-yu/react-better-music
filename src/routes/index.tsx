@@ -174,7 +174,15 @@ function DailyHomeCard({ songs }: { songs: Song[] }) {
       openLogin()
       return
     }
-    if (songs.length) void initQueue(songs, 0, 'daily-home')
+    if (songs.length) {
+      void initQueue(songs, 0, 'daily-home', {
+        key: 'daily-home',
+        kind: 'daily',
+        name: i18n._(msg`每日推荐`),
+        subtitle: i18n._(msg`首页每日推荐`),
+        coverUrl: songs[0]?.al.picUrl,
+      })
+    }
   }
 
   // Diffuse frosted wash sampled from the front cover. A single 105° linear

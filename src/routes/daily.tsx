@@ -172,12 +172,29 @@ function DailyPage() {
     if (firstTag) void applyStyle(categoryId, firstTag.tagId)
   }
 
+  const styleTagName = styleTags.find((tag) => tag.tagId === styleTagId)?.tagName
+  const dailySource = {
+    key: mode === 'style' ? `daily-style-${styleTagId ?? 'all'}` : `daily-${dateKey}`,
+    kind: 'daily' as const,
+    id: mode === 'style' ? (styleTagId ?? undefined) : dateKey,
+    name:
+      mode === 'style'
+        ? i18n._(msg`风格日推`)
+        : i18n._(msg`每日推荐`),
+    subtitle:
+      mode === 'style'
+        ? [activeCategory?.categoryName, styleTagName].filter(Boolean).join(' · ')
+        : `${monthName} · ${weekday}`,
+    coverUrl: displaySongs[0]?.al.picUrl,
+  }
+
   const playAll = () => {
     if (!displaySongs.length) return
     void initQueue(
       displaySongs,
       0,
       mode === 'style' ? `daily-style-${styleTagId ?? 'all'}` : `daily-${dateKey}`,
+      dailySource,
     )
   }
 
@@ -189,6 +206,7 @@ function DailyPage() {
       mode === 'style'
         ? `daily-style-${styleTagId ?? 'all'}-shuffle`
         : `daily-${dateKey}-shuffle`,
+      dailySource,
     )
   }
 
@@ -364,6 +382,7 @@ function DailyPage() {
         ) : (
           <SongTable
             songs={displaySongs}
+            source={dailySource}
             playlistId={
               mode === 'style'
                 ? `daily-style-${styleTagId ?? 'all'}`
