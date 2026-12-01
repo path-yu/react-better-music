@@ -1347,13 +1347,14 @@ export function Sidebar() {
       </div>
 
       {/* Pinned under the scrolling list so it never drifts to the middle or
-          the bottom of a long playlist list. */}
+          the bottom of a long playlist list. A floating card (instead of a
+          full-width bordered row) keeps it clear of the player bar edge. */}
       {!isLogin ? (
-        <div className="flex-none border-t border-[var(--app-border)] p-2">
+        <div className="flex-none px-2.5 pb-2.5 pt-1.5">
           <button
             type="button"
             onClick={openLogin}
-            className="group flex h-9 w-full items-center gap-2.5 rounded-[10px] px-2.5 text-left text-[12px] text-ink-2 transition-colors hover:bg-black/4 hover:text-ink-1 max-md:h-10"
+            className="group flex h-9 w-full items-center gap-2.5 rounded-[11px] bg-black/[0.035] px-2.5 text-left text-[12px] text-ink-2 transition-colors hover:bg-black/[0.055] hover:text-ink-1 dark:bg-white/[0.06] dark:hover:bg-white/[0.09] max-md:h-10"
           >
             <UserRound className="h-4 w-4 shrink-0 text-accent" strokeWidth={1.75} />
             <span className="min-w-0 flex-1 truncate">

@@ -73,7 +73,7 @@ export function PlayAllButton({ songs, playlistId, label, tone = 'solid' }: Play
       <Button
         variant="secondary"
         size="sm"
-        className="pressable rounded-full px-3 text-[12px]"
+        className="pressable h-8 w-8 rounded-[10px] p-0 text-[12px]"
         onClick={() => addToQueue(songs)}
         title={i18n._(msg`添加全部到播放列表`)}
       >

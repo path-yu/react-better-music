@@ -89,7 +89,7 @@ msgstr "{0} 歌单没有歌曲"
 
 #. placeholder {0}: names.join('、')
 #. placeholder {1}: songs.length
-#: src/routes/index.tsx:135
+#: src/routes/index.tsx:136
 msgid "{0} 等 {1} 首"
 msgstr "{0} 等 {1} 首"
 
@@ -139,7 +139,7 @@ msgstr "{0} 首歌曲"
 
 #. placeholder {0}: now.getMonth() + 1
 #. placeholder {1}: now.getDate()
-#: src/routes/index.tsx:418
+#: src/routes/index.tsx:438
 msgid "{0}月{1}日"
 msgstr "{0}月{1}日"
 
@@ -427,7 +427,7 @@ msgstr "上一页"
 
 #: src/components/player/ImmersivePlayerBar.tsx:253
 #: src/components/player/NowPlayingTransport.tsx:420
-#: src/components/player/PlayerBar.tsx:1995
+#: src/components/player/PlayerBar.tsx:2040
 msgid "上一首"
 msgstr "上一首"
 
@@ -445,7 +445,7 @@ msgstr "下一页"
 
 #: src/components/player/ImmersivePlayerBar.tsx:278
 #: src/components/player/NowPlayingTransport.tsx:457
-#: src/components/player/PlayerBar.tsx:2032
+#: src/components/player/PlayerBar.tsx:2077
 msgid "下一首"
 msgstr "下一首"
 
@@ -453,7 +453,7 @@ msgstr "下一首"
 msgid "下一首播放"
 msgstr "下一首播放"
 
-#: src/routes/index.tsx:117
+#: src/routes/index.tsx:118
 msgid "下午好"
 msgstr "下午好"
 
@@ -557,7 +557,7 @@ msgstr "个人信息设置"
 msgid "个人资料已更新"
 msgstr "个人资料已更新"
 
-#: src/routes/index.tsx:116
+#: src/routes/index.tsx:117
 msgid "中午好"
 msgstr "中午好"
 
@@ -627,11 +627,11 @@ msgid "今天已经签到过了"
 msgstr "今天已经签到过了"
 
 #. placeholder {0}: songs.length
-#: src/routes/index.tsx:132
+#: src/routes/index.tsx:133
 msgid "今日 {0} 首"
 msgstr "今日 {0} 首"
 
-#: src/routes/index.tsx:437
+#: src/routes/index.tsx:457
 msgid "今日为你推荐"
 msgstr "今日为你推荐"
 
@@ -913,7 +913,7 @@ msgstr "关闭导航"
 
 #: src/components/player/ImmersivePlayerBar.tsx:234
 #: src/components/player/NowPlayingTransport.tsx:305
-#: src/components/player/PlayerBar.tsx:1975
+#: src/components/player/PlayerBar.tsx:2006
 msgid "关闭心动模式"
 msgstr "关闭心动模式"
 
@@ -925,11 +925,11 @@ msgstr "关闭播放列表"
 msgid "关闭播放页、播放列表、侧栏或搜索建议"
 msgstr "关闭播放页、播放列表、侧栏或搜索建议"
 
-#: src/components/player/PlayerBar.tsx:1916
+#: src/components/player/PlayerBar.tsx:1947
 msgid "其他版本"
 msgstr "其他版本"
 
-#: src/components/player/PlayerBar.tsx:1923
+#: src/components/player/PlayerBar.tsx:1954
 #: src/components/player/SourcePicker.tsx:44
 msgid "其他音源"
 msgstr "其他音源"
@@ -1091,7 +1091,7 @@ msgid "列表视图"
 msgstr "列表视图"
 
 #: src/components/layout/Sidebar.tsx:654
-#: src/components/layout/Sidebar.tsx:1432
+#: src/components/layout/Sidebar.tsx:1433
 #: src/routes/library.tsx:685
 msgid "创建"
 msgstr "创建"
@@ -1116,13 +1116,13 @@ msgstr "创建歌单失败"
 msgid "创建的歌单"
 msgstr "创建的歌单"
 
-#: src/components/layout/Sidebar.tsx:1382
+#: src/components/layout/Sidebar.tsx:1383
 #: src/routes/local/playlists/$id.tsx:245
 msgid "删除"
 msgstr "删除"
 
 #: src/components/layout/Sidebar.tsx:540
-#: src/components/layout/Sidebar.tsx:1371
+#: src/components/layout/Sidebar.tsx:1372
 #: src/routes/local/playlists/$id.tsx:193
 #: src/routes/local/playlists/$id.tsx:194
 #: src/routes/local/playlists/$id.tsx:219
@@ -1255,7 +1255,7 @@ msgstr "发现新版本 {0}"
 
 #: src/components/layout/Sidebar.tsx:93
 #: src/components/layout/TitleBar.tsx:28
-#: src/routes/index.tsx:358
+#: src/routes/index.tsx:378
 #: src/routes/latest-music.tsx:57
 #: src/routes/latest-mv.tsx:101
 #: src/routes/songlists/index.tsx:255
@@ -1270,8 +1270,8 @@ msgstr "发生未知错误"
 
 #: src/components/comments/CommentSection.tsx:882
 #: src/components/layout/Sidebar.tsx:647
-#: src/components/layout/Sidebar.tsx:1379
-#: src/components/layout/Sidebar.tsx:1422
+#: src/components/layout/Sidebar.tsx:1380
+#: src/components/layout/Sidebar.tsx:1423
 #: src/components/layout/YtDlpDialog.tsx:56
 #: src/components/playlists/ImportPlaylistDialog.tsx:584
 #: src/components/playlists/ImportPlaylistDialog.tsx:640
@@ -1305,8 +1305,8 @@ msgstr "取消关注失败"
 #: src/components/player/NowPlayingTransport.tsx:292
 #: src/components/player/PlayerArtwork.tsx:741
 #: src/components/player/PlayerArtwork.tsx:743
-#: src/components/player/PlayerBar.tsx:1945
-#: src/components/player/PlayerBar.tsx:1947
+#: src/components/player/PlayerBar.tsx:1976
+#: src/components/player/PlayerBar.tsx:1978
 #: src/components/songs/SongContextMenu.tsx:426
 #: src/components/songs/SongTable.tsx:262
 msgid "取消喜欢"
@@ -1331,7 +1331,7 @@ msgstr "取消收藏失败"
 msgid "取消选择"
 msgstr "取消选择"
 
-#: src/components/player/PlayerBar.tsx:2088
+#: src/components/player/PlayerBar.tsx:2135
 msgid "取消静音"
 msgstr "取消静音"
 
@@ -1374,7 +1374,7 @@ msgstr "吃掉这个队列"
 msgid "合并 {0} 张专辑为新歌单"
 msgstr "合并 {0} 张专辑为新歌单"
 
-#: src/components/layout/Sidebar.tsx:1397
+#: src/components/layout/Sidebar.tsx:1398
 msgid "合并为新歌单"
 msgstr "合并为新歌单"
 
@@ -1424,8 +1424,8 @@ msgstr "哔哩哔哩"
 #: src/components/player/NowPlayingTransport.tsx:292
 #: src/components/player/PlayerArtwork.tsx:741
 #: src/components/player/PlayerArtwork.tsx:743
-#: src/components/player/PlayerBar.tsx:1945
-#: src/components/player/PlayerBar.tsx:1947
+#: src/components/player/PlayerBar.tsx:1976
+#: src/components/player/PlayerBar.tsx:1978
 #: src/components/songs/SongContextMenu.tsx:426
 #: src/components/songs/SongTable.tsx:262
 msgid "喜欢"
@@ -1516,7 +1516,7 @@ msgstr "外观"
 msgid "夜晚"
 msgstr "夜晚"
 
-#: src/routes/index.tsx:114
+#: src/routes/index.tsx:115
 msgid "夜深了"
 msgstr "夜深了"
 
@@ -1591,7 +1591,7 @@ msgstr "完整榜单"
 msgid "官方榜"
 msgstr "官方榜"
 
-#: src/routes/index.tsx:467
+#: src/routes/index.tsx:487
 msgid "官方榜单"
 msgstr "官方榜单"
 
@@ -1658,7 +1658,7 @@ msgid "封面更新成功"
 msgstr "封面更新成功"
 
 #. placeholder {0}: mergeAlbums?.length ?? 0
-#: src/components/layout/Sidebar.tsx:1400
+#: src/components/layout/Sidebar.tsx:1401
 msgid "将 {0} 张专辑的歌曲合并到一个新的本地歌单。"
 msgstr "将 {0} 张专辑的歌曲合并到一个新的本地歌单。"
 
@@ -2016,7 +2016,7 @@ msgstr "当前仅可试听 {0} 秒，登录或开通会员后可播放完整版"
 msgid "当前仅可试听 {trialEnd} 秒，登录或开通会员后可播放完整版"
 msgstr "当前仅可试听 {trialEnd} 秒，登录或开通会员后可播放完整版"
 
-#: src/components/player/PlayerBar.tsx:1914
+#: src/components/player/PlayerBar.tsx:1945
 msgid "当前使用网易云推荐的其他可播放版本"
 msgstr "当前使用网易云推荐的其他可播放版本"
 
@@ -2074,8 +2074,8 @@ msgstr "律动效果"
 #: src/components/player/ImmersivePlayerBar.tsx:236
 #: src/components/player/NowPlayingTransport.tsx:305
 #: src/components/player/NowPlayingTransport.tsx:306
-#: src/components/player/PlayerBar.tsx:1976
-#: src/components/player/PlayerBar.tsx:1978
+#: src/components/player/PlayerBar.tsx:2007
+#: src/components/player/PlayerBar.tsx:2009
 msgid "心动模式"
 msgstr "心动模式"
 
@@ -2169,13 +2169,13 @@ msgstr "打开专辑 {0}"
 msgid "打开导航"
 msgstr "打开导航"
 
-#: src/components/player/PlayerBar.tsx:1819
-#: src/components/player/PlayerBar.tsx:1861
-#: src/components/player/PlayerBar.tsx:1885
+#: src/components/player/PlayerBar.tsx:1850
+#: src/components/player/PlayerBar.tsx:1892
+#: src/components/player/PlayerBar.tsx:1916
 msgid "打开播放页"
 msgstr "打开播放页"
 
-#: src/routes/index.tsx:177
+#: src/routes/index.tsx:192
 msgid "打开每日推荐"
 msgstr "打开每日推荐"
 
@@ -2261,14 +2261,14 @@ msgstr "控制小蛇去吃封面：正在追的那张就是正在播放的歌（
 
 #: src/components/layout/Sidebar.tsx:95
 #: src/components/layout/TitleBar.tsx:21
-#: src/routes/index.tsx:488
+#: src/routes/index.tsx:508
 #: src/routes/songlists/index.tsx:100
 #: src/routes/songlists/index.tsx:258
 msgid "推荐歌单"
 msgstr "推荐歌单"
 
-#: src/routes/index.tsx:440
-#: src/routes/index.tsx:491
+#: src/routes/index.tsx:460
+#: src/routes/index.tsx:511
 msgid "推荐歌单加载失败"
 msgstr "推荐歌单加载失败"
 
@@ -2353,11 +2353,11 @@ msgstr "搜索音乐、歌单、专辑、歌手、用户、MV 或视频"
 #: src/components/player/ImmersivePlayerBar.tsx:262
 #: src/components/player/NowPlayingTransport.tsx:432
 #: src/components/player/NowPlayingTransport.tsx:439
-#: src/components/player/PlayerBar.tsx:2007
-#: src/components/player/PlayerBar.tsx:2014
+#: src/components/player/PlayerBar.tsx:2052
+#: src/components/player/PlayerBar.tsx:2059
 #: src/components/settings/SettingsNav.tsx:16
 #: src/components/songs/SongTable.tsx:154
-#: src/routes/index.tsx:228
+#: src/routes/index.tsx:248
 #: src/routes/settings.tsx:862
 msgid "播放"
 msgstr "播放"
@@ -2391,8 +2391,8 @@ msgstr "播放全部"
 #: src/components/player/ImmersivePlayerBar.tsx:303
 #: src/components/player/NowPlayingTransport.tsx:482
 #: src/components/player/NowPlayingTransport.tsx:483
-#: src/components/player/PlayerBar.tsx:2071
-#: src/components/player/PlayerBar.tsx:2073
+#: src/components/player/PlayerBar.tsx:2118
+#: src/components/player/PlayerBar.tsx:2120
 #: src/components/player/QueuePanel.tsx:159
 #: src/components/player/QueuePanel.tsx:195
 msgid "播放列表"
@@ -2601,7 +2601,7 @@ msgstr "收起列表"
 
 #: src/components/player/ImmersivePlayerBar.tsx:195
 #: src/components/player/NowPlaying.tsx:2051
-#: src/components/player/PlayerBar.tsx:1828
+#: src/components/player/PlayerBar.tsx:1859
 msgid "收起播放页"
 msgstr "收起播放页"
 
@@ -2702,7 +2702,7 @@ msgstr "日本"
 msgid "日语"
 msgstr "日语"
 
-#: src/routes/index.tsx:115
+#: src/routes/index.tsx:116
 msgid "早上好"
 msgstr "早上好"
 
@@ -2722,7 +2722,7 @@ msgstr "昵称不能为空"
 msgid "显示方式"
 msgstr "显示方式"
 
-#: src/routes/index.tsx:118
+#: src/routes/index.tsx:119
 msgid "晚上好"
 msgstr "晚上好"
 
@@ -2776,8 +2776,8 @@ msgstr "智能播放暂不可用，请先登录"
 #: src/components/player/ImmersivePlayerBar.tsx:262
 #: src/components/player/NowPlayingTransport.tsx:431
 #: src/components/player/NowPlayingTransport.tsx:438
-#: src/components/player/PlayerBar.tsx:2006
-#: src/components/player/PlayerBar.tsx:2013
+#: src/components/player/PlayerBar.tsx:2051
+#: src/components/player/PlayerBar.tsx:2058
 #: src/components/songs/SongTable.tsx:154
 #: src/routes/toplist.tsx:91
 msgid "暂停"
@@ -2808,8 +2808,8 @@ msgstr "暂无可播放歌曲"
 msgid "暂无可用歌单"
 msgstr "暂无可用歌单"
 
-#: src/routes/index.tsx:463
-#: src/routes/index.tsx:514
+#: src/routes/index.tsx:483
+#: src/routes/index.tsx:534
 msgid "暂无推荐歌单"
 msgstr "暂无推荐歌单"
 
@@ -2889,8 +2889,8 @@ msgstr "更多"
 #: src/components/player/ImmersivePlayerBar.tsx:419
 #: src/components/player/NowPlayingTransport.tsx:494
 #: src/components/player/NowPlayingTransport.tsx:495
-#: src/components/player/PlayerBar.tsx:2146
-#: src/components/player/PlayerBar.tsx:2147
+#: src/components/player/PlayerBar.tsx:2193
+#: src/components/player/PlayerBar.tsx:2194
 msgid "更多播放选项"
 msgstr "更多播放选项"
 
@@ -3055,7 +3055,7 @@ msgstr "查看专辑"
 msgid "查看专辑：{0}"
 msgstr "查看专辑：{0}"
 
-#: src/routes/index.tsx:282
+#: src/routes/index.tsx:302
 msgid "查看全部"
 msgstr "查看全部"
 
@@ -3116,6 +3116,8 @@ msgid "桌面服务请求失败 ({0})"
 msgstr "桌面服务请求失败 ({0})"
 
 #: src/components/player/MorePlaybackOptions.tsx:647
+#: src/components/player/PlayerBar.tsx:2086
+#: src/components/player/PlayerBar.tsx:2087
 msgid "桌面歌词"
 msgstr "桌面歌词"
 
@@ -3124,6 +3126,7 @@ msgid "桌面歌词：Ctrl / ⌘ + Shift + L 显示或隐藏，窗口始终置�
 msgstr "桌面歌词：Ctrl / ⌘ + Shift + L 显示或隐藏，窗口始终置顶，可拖动到任意位置。"
 
 #: src/components/player/MorePlaybackOptions.tsx:302
+#: src/components/player/PlayerBar.tsx:364
 msgid "桌面歌词窗口暂不可用"
 msgstr "桌面歌词窗口暂不可用"
 
@@ -3144,7 +3147,7 @@ msgstr "检测 yt-dlp 失败"
 msgid "检索方式：歌曲名+歌手名，或歌曲名+专辑名（模糊匹配）"
 msgstr "检索方式：歌曲名+歌手名，或歌曲名+专辑名（模糊匹配）"
 
-#: src/routes/index.tsx:470
+#: src/routes/index.tsx:490
 #: src/routes/toplist.tsx:301
 #: src/routes/toplist.tsx:343
 msgid "榜单加载失败"
@@ -3209,9 +3212,9 @@ msgid "歌单名不能为空"
 msgstr "歌单名不能为空"
 
 #: src/components/layout/Sidebar.tsx:635
-#: src/components/layout/Sidebar.tsx:1409
 #: src/components/layout/Sidebar.tsx:1410
-#: src/components/layout/Sidebar.tsx:1629
+#: src/components/layout/Sidebar.tsx:1411
+#: src/components/layout/Sidebar.tsx:1630
 #: src/components/playlists/ImportPlaylistDialog.tsx:546
 msgid "歌单名称"
 msgstr "歌单名称"
@@ -3275,7 +3278,7 @@ msgstr "歌曲列表"
 msgid "歌曲加载失败"
 msgstr "歌曲加载失败"
 
-#: src/components/player/PlayerBar.tsx:1133
+#: src/components/player/PlayerBar.tsx:1164
 msgid "歌曲加载超时，请重新播放"
 msgstr "歌曲加载超时，请重新播放"
 
@@ -3366,12 +3369,12 @@ msgid "正在加载相似歌曲…"
 msgstr "正在加载相似歌曲…"
 
 #: src/components/player/NowPlayingTransport.tsx:436
-#: src/components/player/PlayerBar.tsx:2009
+#: src/components/player/PlayerBar.tsx:2054
 msgid "正在加载音源"
 msgstr "正在加载音源"
 
 #: src/components/player/NowPlaying.tsx:1536
-#: src/components/player/PlayerBar.tsx:1931
+#: src/components/player/PlayerBar.tsx:1962
 msgid "正在加载音源…"
 msgstr "正在加载音源…"
 
@@ -3463,7 +3466,7 @@ msgid "正在生成伴奏，预计约 {seconds} 秒"
 msgstr "正在生成伴奏，预计约 {seconds} 秒"
 
 #: src/components/player/NowPlayingTransport.tsx:435
-#: src/components/player/PlayerBar.tsx:2011
+#: src/components/player/PlayerBar.tsx:2056
 msgid "正在缓冲"
 msgstr "正在缓冲"
 
@@ -3534,7 +3537,7 @@ msgstr "正在连接 GitHub 获取最新版本信息，通常需要几秒…"
 #~ msgid "正在连接 GitHub 获取更新清单，通常需要几秒…"
 #~ msgstr "正在连接 GitHub 获取更新清单，通常需要几秒…"
 
-#: src/routes/index.tsx:209
+#: src/routes/index.tsx:225
 msgid "每天 6:00 更新"
 msgstr "每天 6:00 更新"
 
@@ -3542,12 +3545,12 @@ msgstr "每天 6:00 更新"
 #: src/routes/daily.tsx:44
 #: src/routes/daily.tsx:242
 #: src/routes/daily.tsx:282
-#: src/routes/index.tsx:215
+#: src/routes/index.tsx:231
 msgid "每日推荐"
 msgstr "每日推荐"
 
 #: src/routes/daily.tsx:346
-#: src/routes/index.tsx:427
+#: src/routes/index.tsx:447
 msgid "每日推荐加载失败"
 msgstr "每日推荐加载失败"
 
@@ -3889,11 +3892,11 @@ msgstr "登录"
 msgid "登录二维码"
 msgstr "登录二维码"
 
-#: src/components/layout/Sidebar.tsx:1360
+#: src/components/layout/Sidebar.tsx:1361
 msgid "登录同步网易云歌单"
 msgstr "登录同步网易云歌单"
 
-#: src/routes/index.tsx:211
+#: src/routes/index.tsx:227
 msgid "登录后为你专属生成"
 msgstr "登录后为你专属生成"
 
@@ -3924,6 +3927,10 @@ msgstr "登录成功"
 #: src/store/user.ts:215
 msgid "登录状态已失效，请重新登录"
 msgstr "登录状态已失效，请重新登录"
+
+#: src/routes/index.tsx:248
+msgid "登录解锁推荐"
+msgstr "登录解锁推荐"
 
 #: src/components/player/NowPlaying.tsx:1282
 msgid "相似"
@@ -3982,7 +3989,7 @@ msgid "石墨灰"
 msgstr "石墨灰"
 
 #. placeholder {0}: deleting?.name ?? ''
-#: src/components/layout/Sidebar.tsx:1374
+#: src/components/layout/Sidebar.tsx:1375
 msgid "确定删除「{0}」吗？此操作无法撤销。"
 msgstr "确定删除「{0}」吗？此操作无法撤销。"
 
@@ -4353,11 +4360,11 @@ msgid "评论成功"
 msgstr "评论成功"
 
 #: src/components/player/NowPlaying.tsx:1477
-#: src/components/player/PlayerBar.tsx:1908
+#: src/components/player/PlayerBar.tsx:1939
 msgid "试听"
 msgstr "试听"
 
-#: src/components/player/PlayerBar.tsx:1488
+#: src/components/player/PlayerBar.tsx:1519
 msgid "试听结束，登录或开通会员可播放完整版"
 msgstr "试听结束，登录或开通会员可播放完整版"
 
@@ -4378,7 +4385,7 @@ msgstr "该歌曲无法收藏到在线歌单，请改存本地歌单"
 msgid "该歌曲暂不可用"
 msgstr "该歌曲暂不可用"
 
-#: src/components/player/PlayerBar.tsx:1921
+#: src/components/player/PlayerBar.tsx:1952
 msgid "该歌曲没有官方音源，当前使用匹配到的其他音源"
 msgstr "该歌曲没有官方音源，当前使用匹配到的其他音源"
 
@@ -4439,7 +4446,7 @@ msgstr "请先登录"
 msgid "请先登录后再试"
 msgstr "请先登录后再试"
 
-#: src/routes/index.tsx:90
+#: src/routes/index.tsx:91
 msgid "请检查网络或本地 API 服务"
 msgstr "请检查网络或本地 API 服务"
 
@@ -4688,7 +4695,7 @@ msgstr "进度条显示剩余时间"
 msgid "连续 {skipped} 首歌曲无法播放，已停止播放"
 msgstr "连续 {skipped} 首歌曲无法播放，已停止播放"
 
-#: src/components/player/PlayerBar.tsx:1757
+#: src/components/player/PlayerBar.tsx:1788
 msgid "连续多首歌曲无法播放，已暂停播放"
 msgstr "连续多首歌曲无法播放，已暂停播放"
 
@@ -4717,7 +4724,7 @@ msgstr "退出登录"
 msgid "选择 {0}"
 msgstr "选择 {0}"
 
-#: src/components/player/PlayerBar.tsx:1388
+#: src/components/player/PlayerBar.tsx:1419
 msgid "选择一首歌曲开始播放"
 msgstr "选择一首歌曲开始播放"
 
@@ -4825,7 +4832,7 @@ msgstr "重置配对"
 #: src/components/common/EmptyState.tsx:56
 #: src/routes/__root.tsx:94
 #: src/routes/artist/$id.tsx:919
-#: src/routes/index.tsx:98
+#: src/routes/index.tsx:99
 #: src/routes/search.tsx:837
 #: src/routes/video/$id.tsx:153
 msgid "重试"
@@ -4878,7 +4885,7 @@ msgstr "需要安装 yt-dlp"
 msgid "需要本机安装 yt-dlp"
 msgstr "需要本机安装 yt-dlp"
 
-#: src/components/player/PlayerBar.tsx:2088
+#: src/components/player/PlayerBar.tsx:2135
 msgid "静音"
 msgstr "静音"
 
@@ -4886,7 +4893,7 @@ msgstr "静音"
 msgid "静音 / 取消静音"
 msgstr "静音 / 取消静音"
 
-#: src/components/player/PlayerBar.tsx:2089
+#: src/components/player/PlayerBar.tsx:2136
 msgid "静音（M）"
 msgstr "静音（M）"
 
@@ -4919,8 +4926,8 @@ msgstr "音轨下载失败 ({0})"
 
 #: src/components/player/ImmersivePlayerBar.tsx:380
 #: src/components/player/NowPlayingTransport.tsx:550
-#: src/components/player/PlayerBar.tsx:2101
-#: src/components/player/PlayerBar.tsx:2117
+#: src/components/player/PlayerBar.tsx:2148
+#: src/components/player/PlayerBar.tsx:2164
 #: src/components/player/VolumeSlider.tsx:81
 msgid "音量"
 msgstr "音量"
@@ -4939,7 +4946,7 @@ msgid "音量 +5 / -5"
 msgstr "音量 +5 / -5"
 
 #: src/components/player/ImmersivePlayerBar.tsx:381
-#: src/components/player/PlayerBar.tsx:2118
+#: src/components/player/PlayerBar.tsx:2165
 msgid "音量（Alt + ↑ / ↓）"
 msgstr "音量（Alt + ↑ / ↓）"
 

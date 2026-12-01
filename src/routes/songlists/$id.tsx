@@ -532,7 +532,7 @@ function PlaylistDetailPage() {
               size="sm"
               aria-label={i18n._(msg`刷新`)}
               title={i18n._(msg`刷新`)}
-              className="rounded-full px-2.5 text-[12px]"
+              className="h-8 w-8 rounded-[10px] p-0 text-[12px]"
               onClick={() => {
                 // Detail/track responses are cached for five minutes.
                 invalidateApiCache([
@@ -547,7 +547,7 @@ function PlaylistDetailPage() {
             <Button
               variant="secondary"
               size="sm"
-              className="rounded-full px-3.5 text-[12px]"
+              className="ml-1 rounded-full px-3.5 text-[12px]"
               loading={subscribing}
               disabled={isOwner}
               onClick={() => void handleSubscribe()}
@@ -609,7 +609,7 @@ function PlaylistDetailPage() {
                 value={keyword}
                 onChange={setKeyword}
                 placeholder={i18n._(msg`搜索歌单歌曲`)}
-                wrapperClassName="w-[190px] shrink-0 max-sm:w-full"
+                wrapperClassName="w-[220px] shrink-0 rounded-full transition-shadow focus-within:shadow-[0_0_0_3px_rgba(0,0,0,0.035)] dark:focus-within:shadow-[0_0_0_3px_rgba(255,255,255,0.06)] max-sm:w-full"
                 className="rounded-full text-[12px]"
               />
             </div>
@@ -637,6 +637,7 @@ function PlaylistDetailPage() {
                 : undefined
             }
             stickyTop={57}
+            className="song-table--playlist"
             emptyText={
               keyword
                 ? i18n._(msg`没有匹配的歌曲`)

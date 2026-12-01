@@ -31,6 +31,14 @@ export const Route = createFileRoute('/toplist')({
 })
 
 /**
+ * Survives route remounts for this session. The HTTP read cache stops the
+ * request, but a remount still started with `loading = true` and replayed the
+ * skeleton; keeping the last list lets a revisit render immediately while the
+ * request revalidates in the background.
+ */
+let toplistCache: Toplist[] | null = null
+
+/**
  * Play / pause a whole chart from its cover. Charts are at most a few hundred
  * tracks, so this loads them all, like the detail page's 播放全部.
  */
@@ -280,8 +288,8 @@ function ToplistPage() {
   const { i18n } = useLingui()
   const navigate = useNavigate()
   const playback = useChartPlayback()
-  const [lists, setLists] = useState<Toplist[]>([])
-  const [loading, setLoading] = useState(true)
+  const [lists, setLists] = useState<Toplist[]>(() => toplistCache ?? [])
+  const [loading, setLoading] = useState(() => toplistCache === null)
   const [failed, setFailed] = useState(false)
   const [attempt, setAttempt] = useState(0)
 
@@ -289,16 +297,22 @@ function ToplistPage() {
 
   useEffect(() => {
     const controller = new AbortController()
-    setLoading(true)
+    // A revisit keeps the previous list on screen; only the first load (or a
+    // retry after a failure) shows the skeleton.
+    if (!toplistCache) setLoading(true)
     setFailed(false)
     fetchToplists(controller.signal)
       .then((next) => {
-        if (!controller.signal.aborted) setLists(next)
+        if (controller.signal.aborted) return
+        toplistCache = next
+        setLists(next)
       })
       .catch(() => {
         if (controller.signal.aborted) return
-        setFailed(true)
-        toast.error(i18n._(msg`榜单加载失败`))
+        if (!toplistCache) {
+          setFailed(true)
+          toast.error(i18n._(msg`榜单加载失败`))
+        }
       })
       .finally(() => {
         if (!controller.signal.aborted) setLoading(false)

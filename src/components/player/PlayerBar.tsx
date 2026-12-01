@@ -54,6 +54,11 @@ import {
   formatRemaining,
 } from '../../lib/format'
 import { resizedImageUrl } from '../../lib/image'
+import { isDesktopShell } from '../../lib/desktop'
+import {
+  getDesktopLyricsVisible,
+  setDesktopLyricsVisible,
+} from '../../lib/desktopBridge'
 import { PLAY_MODE_LABELS } from '../../lib/playMode'
 import { usePlayerMenuTint } from '../../lib/menuSurface'
 import { useSettingsStore } from '../../store/settings'
@@ -332,6 +337,32 @@ export function PlayerBar() {
     x: number
     y: number
   } | null>(null)
+  const desktopShell = isDesktopShell()
+  const [desktopLyricsOpen, setDesktopLyricsOpen] = useState(false)
+
+  useEffect(() => {
+    if (!desktopShell) return
+    let active = true
+    const sync = () => {
+      void getDesktopLyricsVisible()
+        .then(({ visible }) => {
+          if (active) setDesktopLyricsOpen(visible)
+        })
+        .catch(() => undefined)
+    }
+    sync()
+    window.addEventListener('focus', sync)
+    return () => {
+      active = false
+      window.removeEventListener('focus', sync)
+    }
+  }, [desktopShell])
+
+  const toggleDesktopLyrics = () => {
+    void setDesktopLyricsVisible('toggle')
+      .then(({ visible }) => setDesktopLyricsOpen(visible))
+      .catch(() => toast.error(i18n._(msg`桌面歌词窗口暂不可用`)))
+  }
 
   // Pointer position is needed when the detail overlay disappears without the
   // user moving: hover/title tooltips are not re-evaluated under a stationary
@@ -1992,9 +2023,23 @@ export function PlayerBar() {
           </button>
           <button
             type="button"
+            title={i18n._(PLAY_MODE_LABELS[mode])}
+            aria-label={i18n._(PLAY_MODE_LABELS[mode])}
+            onClick={cycleMode}
+            className={cn(
+              'pressable flex h-8 w-8 items-center justify-center transition-colors max-md:h-10 max-md:w-10',
+              mode === 'order'
+                ? 'text-ink-4 hover:text-ink-2'
+                : 'text-ink-2 hover:text-ink-1',
+            )}
+          >
+            {modeIcon}
+          </button>
+          <button
+            type="button"
             aria-label={i18n._(msg`上一首`)}
             onClick={() => void prev()}
-            className="pressable flex h-8 w-8 items-center justify-center text-ink-2 hover:text-ink-1 max-md:h-10 max-md:w-10"
+            className="pressable flex h-8 w-8 items-center justify-center text-ink-3 hover:text-ink-1 max-md:h-10 max-md:w-10"
           >
             <SkipBack className="h-5 w-5 fill-current" />
           </button>
@@ -2031,25 +2076,27 @@ export function PlayerBar() {
             type="button"
             aria-label={i18n._(msg`下一首`)}
             onClick={() => void next()}
-            className="pressable flex h-8 w-8 items-center justify-center text-ink-2 hover:text-ink-1 max-md:h-10 max-md:w-10"
+            className="pressable flex h-8 w-8 items-center justify-center text-ink-3 hover:text-ink-1 max-md:h-10 max-md:w-10"
           >
             <SkipForward className="h-5 w-5 fill-current" />
           </button>
-          <button
-            type="button"
-            title={
-              i18n._(PLAY_MODE_LABELS[mode])
-            }
-            onClick={cycleMode}
-            className={cn(
-              'pressable flex h-8 w-8 items-center justify-center transition-colors max-md:h-10 max-md:w-10',
-              mode === 'order'
-                ? 'text-ink-4 hover:text-ink-2'
-                : 'text-ink-2 hover:text-ink-1',
-            )}
-          >
-            {modeIcon}
-          </button>
+          {desktopShell ? (
+            <button
+              type="button"
+              title={i18n._(msg`桌面歌词`)}
+              aria-label={i18n._(msg`桌面歌词`)}
+              aria-pressed={desktopLyricsOpen}
+              onClick={toggleDesktopLyrics}
+              className={cn(
+                'pressable flex h-8 w-8 items-center justify-center rounded-full text-[12px] font-semibold transition-colors max-md:hidden',
+                desktopLyricsOpen
+                  ? 'bg-accent/10 text-accent'
+                  : 'text-ink-4 hover:bg-black/5 hover:text-ink-2',
+              )}
+            >
+              词
+            </button>
+          ) : null}
         </div>
 
         {!videoActive ? (

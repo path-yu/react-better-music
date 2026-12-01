@@ -208,6 +208,9 @@ const READ_CACHE_RULES: ReadCacheRule[] = [
   { prefix: '/recommend/songs', ttl: 60_000 },
   { prefix: '/top/song', ttl: 2 * 60_000 },
   { prefix: '/top/playlist', ttl: 2 * 60_000 },
+  // The leaderboard page is entered often; without this each mount refetched
+  // every chart and replayed the skeleton.
+  { prefix: '/toplist/detail', ttl: 5 * 60_000 },
   { prefix: '/playlist/highquality/tags', ttl: 10 * 60_000 },
   { prefix: '/playlist/detail', ttl: 5 * 60_000 },
   { prefix: '/playlist/track/all', ttl: 5 * 60_000 },

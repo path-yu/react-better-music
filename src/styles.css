@@ -369,6 +369,7 @@ input[type='search']::-webkit-search-decoration {
       .seek-slider__track,
       .seek-slider__buffer,
       .seek-slider__fill,
+      .lyric-interlude__dot,
       .volume-slider__thumb,
       .mv-video-shell .media-time-slider .media-slider-thumb,
       .mv-video-shell .media-time-slider .media-slider-track,
@@ -799,10 +800,25 @@ html.desktop .app-window {
 }
 
 .np-mv-badge {
-  color: white;
-  border: 1px solid rgba(255, 255, 255);
-  /* ios圆角 */
-  corner-shape: squircle;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  /* border: 1px solid rgba(255, 255, 255, 0.16); */
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.12);
+  color: rgba(255, 255, 255, 0.85);
+  -webkit-backdrop-filter: blur(10px) saturate(140%);
+  backdrop-filter: blur(10px) saturate(140%);
+  transition:
+    background-color 160ms ease,
+    border-color 160ms ease,
+    color 160ms ease;
+}
+
+.np-mv-badge:hover {
+  background: rgba(255, 255, 255, 0.2);
+  border-color: rgba(255, 255, 255, 0.24);
+  color: #fff;
 }
 
 .np-video-player .video-controls-content,
@@ -1006,8 +1022,30 @@ html.desktop .app-window {
 .player-glass {
   flex: none;
   background: var(--app-player);
-  backdrop-filter: saturate(180%) blur(26px);
+  backdrop-filter: saturate(180%) blur(20px);
   border-top: 1px solid var(--app-border);
+}
+
+/*
+ * Float the bar over the scroll area so covers pass under the glass instead of
+ * stopping at a solid strip. The content keeps the same usable height through
+ * bottom padding, and `:has` avoids leaving a gap when there is no queue.
+ */
+.main-column > .player-glass {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 30;
+  background: color-mix(in srgb, var(--app-content) 85%, transparent);
+}
+
+.dark .main-column > .player-glass {
+  background: color-mix(in srgb, var(--app-content) 88%, transparent);
+}
+
+.main-column:has(> .player-glass) > .apple-content {
+  padding-bottom: 76px;
 }
 
 /* The external bar stays mounted and untouched behind NowPlaying. Do not hide
@@ -1335,6 +1373,19 @@ html.desktop .app-window {
   max-width: 100%;
 }
 
+/*
+ * The vinyl platter is centred at 44.5% of the square (`.retro-record`), not
+ * at the square's geometric centre. Reserve an 11% right pad so the title's
+ * centre lands on the deck axis without pushing the block outside the artwork.
+ */
+@media (min-width: 768px) {
+  .np-track-info--vinyl {
+    width: var(--np-art-size);
+    max-width: var(--np-art-size);
+    padding-right: calc(var(--np-art-size) * 0.11);
+  }
+}
+
 /* macOS-style artwork: rounded square, layered shadow, and the glass edge with
    a diagonal specular highlight Apple uses on cover art. */
 .album-cover {
@@ -1549,6 +1600,26 @@ html.desktop .app-window {
 @container song-table (min-width: 1240px) {
   .song-grid {
     grid-template-columns: 26px minmax(0, 1fr) minmax(0, 300px) minmax(0, 300px) 100px;
+  }
+}
+
+/*
+ * Playlist detail: long titles plus featured artists need a more even split
+ * than the generic table. The # and duration columns stay fixed so the row
+ * controls never drift; 42:24:24 leaves artist/album readable before the
+ * ellipsis. 92px (not 68) keeps room for remove + like + duration.
+ */
+@media (min-width: 1100px) {
+  .song-table--playlist .song-grid {
+    grid-template-columns:
+      44px minmax(0, 42fr) minmax(0, 24fr) minmax(0, 24fr) 92px;
+  }
+}
+
+@container song-table (min-width: 1240px) {
+  .song-table--playlist .song-grid {
+    grid-template-columns:
+      44px minmax(0, 42fr) minmax(0, 24fr) minmax(0, 24fr) 92px;
   }
 }
 
@@ -3360,9 +3431,27 @@ a.song-tag--outline:focus-visible {
 .lyric-interlude__dot {
   width: 0.32em;
   height: 0.32em;
-  border-radius: 9999px;
-  background: var(--lyric-active);
+  border-radius: 50%;
+  /* The global superellipse rule would turn this small dot into a square. */
+  corner-shape: round;
+  background: #ffffffeb;
   opacity: 0.22;
+}
+
+/* A barely-there breath while the break is playing; the engine still owns the
+   per-dot fill and the group scale, so only opacity animates here. */
+.lyric-interlude.is-active .lyric-interlude__dots {
+  animation: lyric-dot-breathe 2.8s ease-in-out infinite;
+}
+
+@keyframes lyric-dot-breathe {
+  0%,
+  100% {
+    opacity: 0.78;
+  }
+  50% {
+    opacity: 1;
+  }
 }
 
 .lyrics-viewport--compact .lyric-interlude {
@@ -3379,6 +3468,10 @@ a.song-tag--outline:focus-visible {
   .lyric-char,
   .lyric-interlude {
     transition: none;
+  }
+
+  .lyric-interlude.is-active .lyric-interlude__dots {
+    animation: none;
   }
 }
 
@@ -4439,7 +4532,8 @@ a.song-tag--outline:focus-visible {
     background: #ffffff;
   }
 
-  .player-glass {
+  .player-glass,
+  .main-column > .player-glass {
     background: #fafafc;
   }
 
@@ -4451,7 +4545,8 @@ a.song-tag--outline:focus-visible {
     background: #1e1e20;
   }
 
-  .dark .player-glass {
+  .dark .player-glass,
+  .dark .main-column > .player-glass {
     background: #18181a;
   }
 
