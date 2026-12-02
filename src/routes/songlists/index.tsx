@@ -346,7 +346,7 @@ function SonglistsPage() {
           <div
             ref={tagScrollerRef}
             role="tablist"
-            className="tag-scroller inline-flex h-10 min-w-0 flex-1 items-center justify-center gap-0.5 overflow-x-auto rounded-xl border border-black/10 bg-black/5 p-1 text-zinc-800 backdrop-blur-sm [scrollbar-width:none] dark:border-white/10 dark:bg-white/5 dark:text-zinc-200 [&::-webkit-scrollbar]:hidden"
+            className="tag-scroller inline-flex h-10 min-w-0 flex-1 items-center justify-start gap-0.5 overflow-x-auto rounded-xl border border-black/10 bg-black/5 p-1 text-zinc-800 backdrop-blur-sm [scrollbar-width:none] dark:border-white/10 dark:bg-white/5 dark:text-zinc-200 [&::-webkit-scrollbar]:hidden"
           >
             {tags.map((tag) => {
               const selected = activeTag === tag

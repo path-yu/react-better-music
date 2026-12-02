@@ -302,7 +302,7 @@ export function SearchBox({
           }
         }}
         wrapperClassName="w-full"
-        className="app-search-input electrobun-webkit-app-region-no-drag rounded-full border border-[var(--app-border-strong)] bg-transparent pl-9 pr-9 [&::-webkit-search-cancel-button]:hidden [&::-webkit-search-decoration]:hidden"
+        className="rounded-full text-[12px] [&::-webkit-search-cancel-button]:hidden [&::-webkit-search-decoration]:hidden"
       />
 
       {open && (

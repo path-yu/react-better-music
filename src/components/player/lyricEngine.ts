@@ -138,10 +138,6 @@ function lineOpacity(away: number) {
   return away === 0 ? 1 : Math.max(0.3, 0.55 - away * 0.06)
 }
 
-function lineBlur(away: number) {
-  return away === 0 ? 0 : Math.min(2.8, 0.9 + away * 0.42)
-}
-
 export interface LyricEngineOptions {
   /** Where the current line sits, as a fraction of the viewport height. */
   align: number
@@ -329,7 +325,7 @@ export class LyricScrollEngine {
     return this.lineItems[Math.max(0, state.anchorLine)]
   }
 
-  /** Line index used to measure blur/opacity distance. */
+  /** Line index used to measure the opacity distance. */
   private focusLine(state: LyricFrameState) {
     if (state.interlude >= 0) {
       return this.timeline.interludes[state.interlude]?.beforeLine ?? -1
@@ -353,10 +349,7 @@ export class LyricScrollEngine {
       item.el.classList.toggle('is-active', isLit)
       // Before the first line nothing is defocused yet.
       const away = isLit ? 0 : focus < 0 ? 1 : Math.max(1, Math.abs(item.index - focus))
-      const blur = focus < 0 ? 0 : lineBlur(away)
       item.el.style.setProperty('--lyric-opacity', String(lineOpacity(away)))
-      item.el.style.setProperty('--lyric-blur', `${blur.toFixed(2)}px`)
-      item.el.classList.toggle('is-blurred', blur > 0)
     }
     for (const item of this.interludeItems) {
       if (!item) continue

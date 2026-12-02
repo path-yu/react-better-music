@@ -220,10 +220,10 @@ export const ClassicLyricsPanel = memo(function ClassicLyricsPanel({
         {lines.map((line, index) => {
           const active = index === activeIndex
           const away = activeIndex < 0 ? 0 : Math.abs(index - activeIndex)
-          // Apple's context lines sit at a dim tertiary white and are defocused;
-          // only the line being sung stays sharp.
+          // Apple's context lines sit at a dim tertiary white; only the line
+          // being sung reaches full opacity. Keep the text sharp — blurring
+          // distant lines reads like a dirty overlay, not depth.
           const opacity = active ? 1 : Math.max(0.3, 0.55 - away * 0.06)
-          const blur = active || activeIndex < 0 ? 0 : Math.min(2.8, 0.9 + away * 0.42)
           const hasWords = wordByWordLyrics && Boolean(line.words?.length)
           const translationOnly = displayMode === 'translation' && Boolean(line.translate)
           const text = translationOnly ? line.translate! : line.content
@@ -234,11 +234,9 @@ export const ClassicLyricsPanel = memo(function ClassicLyricsPanel({
           const className = cn(
             'lyric-line block w-full text-left',
             active && 'is-active',
-            blur > 0 && 'is-blurred',
           )
           const style = {
             '--lyric-opacity': opacity,
-            '--lyric-blur': `${blur.toFixed(2)}px`,
           } as CSSProperties
           const setLineRef = (node: HTMLElement | null) => {
             lineRefs.current[index] = node

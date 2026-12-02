@@ -24,6 +24,7 @@ import {
   Trash2,
   UserRound,
 } from 'lucide-react'
+import { ContextMenu } from '@pikoloo/darwin-ui'
 import { addSongToPlaylist, fetchRelatedVideos } from '../../api'
 import { resizedImageUrl } from '../../lib/image'
 import { canCollectOnline } from '../../lib/songs'
@@ -47,6 +48,10 @@ interface SongContextMenuProps {
   menuStyle?: CSSProperties
   /** The immersive player is dark even when the app theme is light. */
   dark?: boolean
+  /** Rendered inside darwin-ui's ContextMenu.Content instead of a portal. */
+  inline?: boolean
+  /** The Apple Music backdrop uses its own deep translucent glass. */
+  appleSurface?: boolean
 }
 
 type MenuMode = 'root' | 'playlists' | 'local-playlists'
@@ -64,6 +69,8 @@ export function SongContextMenu({
   onRemoveFromPlaylist,
   menuStyle,
   dark,
+  inline = false,
+  appleSurface = false,
 }: SongContextMenuProps) {
   const { i18n } = useLingui()
   const navigate = useNavigate()
@@ -326,11 +333,15 @@ export function SongContextMenu({
   const hasAlbum = Boolean(song.al.id)
   const inPlaylistMode = mode === 'playlists' || mode === 'local-playlists'
   const menuWidth = inPlaylistMode ? 240 : 220
+  // The immersive queue keeps the old tinted surface; the table/sidebar menus
+  // stay on darwin's neutral glass.
+  const styledInline = inline && Boolean(menuStyle)
 
   // Open at the pointer, then keep the measured menu inside the window. The
   // old height was estimated from item counts and drifted off-screen.
   const [position, setPosition] = useState({ left: x, top: y })
   useLayoutEffect(() => {
+    if (inline) return
     const menu = menuRef.current
     if (!menu) return
     const rect = menu.getBoundingClientRect()
@@ -338,7 +349,15 @@ export function SongContextMenu({
       left: Math.max(8, Math.min(x, window.innerWidth - rect.width - 8)),
       top: Math.max(8, Math.min(y, window.innerHeight - rect.height - 8)),
     })
-  }, [x, y, mode, loadingPlaylists, playlists.length, localPlaylists.length])
+  }, [
+    inline,
+    x,
+    y,
+    mode,
+    loadingPlaylists,
+    playlists.length,
+    localPlaylists.length,
+  ])
 
   const icon = (node: ReactNode) => (
     <span className="menu-item__icon" aria-hidden="true">
@@ -363,21 +382,33 @@ export function SongContextMenu({
     </>
   )
 
-  return createPortal(
-    <div className={dark ? 'dark' : undefined}>
+  const panel = (
       <div
         ref={menuRef}
         role="menu"
         aria-label={i18n._(msg`歌曲操作`)}
         className={cn(
-          'song-context-menu menu-list fixed z-[1000] max-h-[calc(100vh-16px)] overflow-y-auto p-1 [scrollbar-width:none]',
+          'menu-list [scrollbar-width:none]',
+          styledInline
+            ? 'relative max-h-[min(480px,calc(100vh-96px))] overflow-y-auto p-1'
+            : inline
+              ? 'relative max-h-[min(480px,calc(100vh-96px))] overflow-y-auto p-0'
+              : 'song-context-menu fixed z-[1000] max-h-[calc(100vh-16px)] overflow-y-auto p-1',
           // On the song page: the same tinted dark surface as the player's
           // "more" menu, instead of a grey sheet with its own border.
-          dark
-            ? 'menu-surface'
-            : 'rounded-[14px] border border-black/10 bg-white/90 shadow-[0_14px_40px_rgba(0,0,0,0.22)] backdrop-blur-2xl',
+          (styledInline || !inline) &&
+            (dark
+              ? 'menu-surface'
+              : 'rounded-[14px] border border-black/10 bg-white/90 shadow-[0_14px_40px_rgba(0,0,0,0.22)] backdrop-blur-2xl'),
+          appleSurface && 'apple-menu-surface',
         )}
-        style={{ ...position, width: menuWidth, ...menuStyle }}
+        style={
+          inline
+            ? styledInline
+              ? { width: menuWidth, ...menuStyle }
+              : undefined
+            : { ...position, width: menuWidth, ...menuStyle }
+        }
         onContextMenu={(event) => event.preventDefault()}
       >
         {mode === 'root' ? (
@@ -584,8 +615,67 @@ export function SongContextMenu({
             </div>
           </>
         )}
-      </div>
-    </div>,
+    </div>
+  )
+
+  if (inline) return panel
+
+  return createPortal(
+    <div className={dark ? 'dark' : undefined}>{panel}</div>,
     document.body,
+  )
+}
+
+/**
+ * Darwin context-menu wrapper for a song table row. Rows are virtualized, so
+ * each visible row owns its trigger/content instead of one shared portal at
+ * the table root.
+ */
+export function SongRowContextMenu({
+  song,
+  liked,
+  onRemoveFromPlaylist,
+  dark = false,
+  menuStyle,
+  appleSurface = false,
+  children,
+}: {
+  song: Song
+  liked: boolean
+  onRemoveFromPlaylist?: () => void | Promise<void>
+  /** The immersive player stays dark even when the app theme is light. */
+  dark?: boolean
+  /** Tinted gradient for the song-detail queue; omit for darwin's neutral glass. */
+  menuStyle?: CSSProperties
+  /** Apple backdrop replaces the tint with its deep translucent glass. */
+  appleSurface?: boolean
+  children: ReactNode
+}) {
+  const [open, setOpen] = useState(false)
+  return (
+    <ContextMenu open={open} onOpenChange={setOpen}>
+      <ContextMenu.Trigger asChild>{children}</ContextMenu.Trigger>
+      <ContextMenu.Content
+        glass
+        className={cn(
+          'min-w-[210px]',
+          dark && 'dark',
+          menuStyle ? 'context-menu-shell' : 'song-menu-surface',
+        )}
+      >
+        <SongContextMenu
+          inline
+          song={song}
+          liked={liked}
+          x={0}
+          y={0}
+          onClose={() => setOpen(false)}
+          onRemoveFromPlaylist={onRemoveFromPlaylist}
+          dark={dark}
+          menuStyle={menuStyle}
+          appleSurface={appleSurface}
+        />
+      </ContextMenu.Content>
+    </ContextMenu>
   )
 }

@@ -292,29 +292,6 @@ svg.lucide.h-6 {
 svg.lucide.brand-mark {
   stroke-width: 1.9;
 }
-/* Header search field: keep the field itself transparent so it blends with the
-   glass header. Only the border/ring carries the palette accent. */
-.app-search-input,
-.app-search-input:hover,
-.app-search-input:focus,
-.app-search-input:focus-visible {
-  background-color: transparent !important;
-  box-shadow: none !important;
-}
-
-.app-search-input:hover,
-.app-search-input:focus {
-  border-color: rgb(var(--apple-blue-rgb) / 0.5) !important;
-}
-
-/* Darwin's Input.Search hardcodes a blue focus ring (`focus:ring-blue-500`).
-   Override the ring token as well as the border so the active outline follows
-   the selected palette. */
-.app-search-input:focus,
-.app-search-input:focus-visible {
-  --tw-ring-color: rgb(var(--apple-blue-rgb) / 0.6) !important;
-}
-
 /* Search fields render the icon with w-full/h-full; size it from the token. */
 svg.lucide-search {
   width: 14px;
@@ -1694,7 +1671,6 @@ html.desktop .app-window {
 
 .np-transition-slide-up {
   transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1);
-  will-change: transform;
 }
 
 .np-transition-scale {
@@ -1702,7 +1678,6 @@ html.desktop .app-window {
   transition:
     transform 0.3s cubic-bezier(0.22, 1, 0.36, 1),
     opacity 0.24s ease;
-  will-change: transform, opacity;
 }
 
 .np-transition-none,
@@ -1733,7 +1708,9 @@ html.desktop .app-window {
 }
 
 .np-transition-scale.np-open {
-  transform: scale(1);
+  /* No transform once settled: a persistent scale(1) layer can leave the
+     overlay's text rasterised at the entrance scale and make it look soft. */
+  transform: none;
 }
 
 .np-transition-scale.np-closed {
@@ -1741,7 +1718,7 @@ html.desktop .app-window {
 }
 
 .np-transition-slide-up.np-open {
-  transform: translateY(0);
+  transform: none;
 }
 
 .np-transition-slide-up.np-closed {
@@ -1751,17 +1728,17 @@ html.desktop .app-window {
 /* Explicit entrance animations. Unlike transitions, these always start from
    the selected mode's keyframes, even directly after changing the setting. */
 .np-enter-fade {
-  animation: np-overlay-fade 0.24s ease-out both;
+  /* backwards, not both: the final keyframe must not leave an animation
+     layer on the whole overlay after the text becomes readable. */
+  animation: np-overlay-fade 0.24s ease-out backwards;
 }
 
 .np-enter-slide-up {
-  animation: np-overlay-slide-up 0.36s cubic-bezier(0.22, 1, 0.36, 1) both;
-  will-change: transform;
+  animation: np-overlay-slide-up 0.36s cubic-bezier(0.22, 1, 0.36, 1) backwards;
 }
 
 .np-enter-scale {
-  animation: np-overlay-scale 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
-  will-change: transform, opacity;
+  animation: np-overlay-scale 0.28s cubic-bezier(0.22, 1, 0.36, 1) backwards;
 }
 
 @keyframes np-overlay-fade {
@@ -1881,17 +1858,6 @@ html.desktop .app-window {
   display: none;
 }
 
-/* Desktop window chrome: the tab row leaves with the pointer, matching the
-   reference's reveal(e, pointerIn) fade. */
-.np-tabs-reveal {
-  transition: opacity 200ms ease;
-}
-
-.np-tabs-reveal.is-hidden {
-  opacity: 0;
-  pointer-events: none;
-}
-
 /* Mirrors MyGO's tab row: 28px high, 6px gap, individual pills without a
    surrounding track. The active pill is a translucent white fill. */
 .np-tabs {
@@ -1951,11 +1917,14 @@ html.desktop .app-window {
   align-items: center;
   padding: 0 14px;
   border-radius: 999px;
-  color: rgba(255, 255, 255, 0.55);
+  color: rgba(255, 255, 255, 0.68);
   font-size: 13px;
   font-weight: 600;
   line-height: 1;
   white-space: nowrap;
+  /* A tight shadow keeps the small labels crisp over the bright, moving
+     artwork wash; a large glow would make them look blurred. */
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
   transition:
     color 0.16s ease,
     background-color 0.16s ease;
@@ -1963,7 +1932,7 @@ html.desktop .app-window {
 
 .np-tab:hover {
   background: rgba(255, 255, 255, 0.06);
-  color: rgba(255, 255, 255, 0.86);
+  color: rgba(255, 255, 255, 0.92);
 }
 
 .np-tab.is-active {
@@ -2081,6 +2050,51 @@ html.desktop .app-window {
   --menu-track-strong: rgba(255, 255, 255, 0.22);
   --menu-thumb: rgba(255, 255, 255, 0.22);
   --menu-thumb-shadow: inset 0 0 0 0.5px rgba(255, 255, 255, 0.14);
+}
+
+/* darwin-ui emits its light ContextMenu surface after its own dark variant in
+   the app bundle's utility layer. Re-assert the dark surface for the always-
+   dark immersive queue (.dark on the content) and for the app's dark theme
+   (.dark on <html>) so the song menus do not turn white. */
+.song-menu-surface.dark,
+.dark .song-menu-surface {
+  background-color: rgba(28, 28, 30, 0.94);
+  border-color: rgba(255, 255, 255, 0.12);
+  color: rgba(255, 255, 255, 0.88);
+}
+
+/* Apple Music backdrop: the song context menu and the "more playback"
+   popover use the native deep translucent glass instead of the cover-tinted
+   gradient. Other backdrops keep the existing surfaces. */
+.apple-menu-surface {
+  background-color: rgba(34, 34, 38, 0.72) !important;
+  background-image: none !important;
+  border: 0 !important;
+  box-shadow:
+    0 16px 40px rgba(0, 0, 0, 0.32),
+    inset 0 1px 0 rgba(255, 255, 255, 0.06) !important;
+  -webkit-backdrop-filter: blur(22px) saturate(140%);
+  backdrop-filter: blur(22px) saturate(140%);
+}
+
+.apple-menu-surface .menu-separator {
+  height: 1px;
+  margin: 4px 10px;
+  background: rgba(255, 255, 255, 0.08);
+}
+
+/* The song-detail queue keeps its old tinted gradient surface. darwin's
+   ContextMenu.Content is only a positioning shell there; the panel inside
+   paints the surface, and the table/sidebar menus keep their neutral glass. */
+.context-menu-shell {
+  min-width: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+  overflow: visible !important;
 }
 
 .menu-item {
@@ -3458,11 +3472,6 @@ a.song-tag--outline:focus-visible {
   font-size: 12.5px;
 }
 
-/* Browsing with the wheel / finger: every line in focus, like Apple Music. */
-.lyrics-viewport.is-user-scrolling .lyric-line.is-blurred {
-  filter: none;
-}
-
 @media (prefers-reduced-motion: reduce) {
   .lyric-word,
   .lyric-char,
@@ -3484,7 +3493,6 @@ a.song-tag--outline:focus-visible {
 
 .lyrics-viewport--classic .lyric-line {
   transition:
-    filter 0.34s cubic-bezier(0.16, 1, 0.3, 1),
     transform 0.34s cubic-bezier(0.16, 1, 0.3, 1),
     background-color 0.18s ease-out;
 }
@@ -3512,8 +3520,8 @@ a.song-tag--outline:focus-visible {
   filter: none;
 }
 
-/* Apple Music style: every line shares one colour, depth comes from opacity and
-   a gaussian blur that grows with the distance from the active line. */
+/* Apple Music style: every line shares one colour; depth comes from opacity
+   only, so the text stays sharp behind a busy animated backdrop. */
 /* One weight for every line: only opacity changes, so switching lines never
    reflows the list (Apple Music keeps the lyrics bolder than plain body text). */
 .lyric-line {
@@ -3524,9 +3532,7 @@ a.song-tag--outline:focus-visible {
   transform-origin: left center;
   /* transform (position + 0.97/1 scale) is driven by spring physics in
      lyricEngine.ts; a CSS transition here would fight it. */
-  transition:
-    filter 0.34s cubic-bezier(0.16, 1, 0.3, 1),
-    background-color 0.18s ease-out;
+  transition: background-color 0.18s ease-out;
 }
 
 /* The native lyric rows are buttons with a 10×12 px inset and a 12 px
@@ -3547,19 +3553,10 @@ a.song-tag--outline:focus-visible {
   text-shadow: 0 0 20px rgba(255, 255, 255, 0.2);
 }
 
-/* Apple Music defocuses every context line so the sung one reads as in focus. */
-.lyric-line.is-blurred {
-  filter: blur(var(--lyric-blur, 0px));
-}
-
 /* Hovering a faded line lifts it to the reference renderer's 55% opacity. */
 .lyric-line:not(.is-active):hover .lyric-line__text,
 .lyric-line:not(.is-active):hover .lyric-line__translate {
   opacity: 0.55;
-}
-
-.lyric-line.is-blurred:hover {
-  filter: none;
 }
 
 /* Our lyrics column is narrower than Apple's 40vw stage. Keep the desktop

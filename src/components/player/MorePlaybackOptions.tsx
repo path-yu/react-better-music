@@ -68,6 +68,8 @@ interface MorePlaybackOptionsProps {
   /** Opens the related-video picker (detail page only). */
   onOpenRelatedVideos?: () => void
   videoLoading?: boolean
+  /** The Apple Music backdrop gets its own deep translucent menu surface. */
+  appleBackdrop?: boolean
 }
 
 /**
@@ -170,6 +172,7 @@ export function MorePlaybackOptions({
   onClose,
   onOpenRelatedVideos,
   videoLoading = false,
+  appleBackdrop = false,
 }: MorePlaybackOptionsProps) {
   const { i18n } = useLingui()
   const desktopShell = isDesktopShell()
@@ -326,6 +329,7 @@ export function MorePlaybackOptions({
     <PlayerMenuContent
       immersive={immersive}
       tint={tint}
+      appleBackdrop={appleBackdrop}
       side="top"
       className="menu-list max-h-[min(80vh,560px)] w-[min(264px,calc(100vw-24px))] overflow-y-auto [scrollbar-width:thin]"
     >

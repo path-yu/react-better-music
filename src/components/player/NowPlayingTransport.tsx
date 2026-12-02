@@ -65,6 +65,7 @@ export function NowPlayingTransport({
   videoLoading = false,
   liked = false,
   onToggleLike,
+  appleBackdrop = false,
 }: {
   className?: string
   onOpenRelatedVideos?: () => void
@@ -72,6 +73,7 @@ export function NowPlayingTransport({
   /** Rendered as a compact icon next to the heart-mode toggle on narrow screens. */
   liked?: boolean
   onToggleLike?: () => void
+  appleBackdrop?: boolean
 }) {
   const { i18n } = useLingui()
   const navigate = useNavigate()
@@ -500,6 +502,7 @@ export function NowPlayingTransport({
           </PopoverTrigger>
           <MorePlaybackOptions
             immersive
+            appleBackdrop={appleBackdrop}
             onClose={() => setMoreOpen(false)}
             onOpenRelatedVideos={onOpenRelatedVideos}
             videoLoading={videoLoading}

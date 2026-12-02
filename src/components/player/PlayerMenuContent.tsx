@@ -11,6 +11,8 @@ interface PlayerMenuContentProps {
   side?: 'top' | 'bottom' | 'left' | 'right'
   align?: 'start' | 'center' | 'end'
   sideOffset?: number
+  /** Apple Music backdrop uses the deep translucent menu glass. */
+  appleBackdrop?: boolean
 }
 
 /**
@@ -26,6 +28,7 @@ export function PlayerMenuContent({
   side = 'top',
   align = 'end',
   sideOffset = 10,
+  appleBackdrop = false,
 }: PlayerMenuContentProps) {
   if (!immersive) {
     // Keep Darwin's original glass popover outside the song detail overlay.
@@ -55,7 +58,11 @@ export function PlayerMenuContent({
         'player-menu-popover border-0 bg-transparent p-0 shadow-none',
       )}
     >
-      <MenuSurface active tint={tint} className="p-1">
+      <MenuSurface
+        active
+        tint={tint}
+        className={cn('p-1', appleBackdrop && 'apple-menu-surface')}
+      >
         <div className="dark">{children}</div>
       </MenuSurface>
     </PopoverContent>

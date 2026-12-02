@@ -27,10 +27,7 @@ import {
 import { ImageWithFallback } from '../common/ImageWithFallback'
 import { ArtistLinks } from '../common/ArtistLinks'
 import { ViewToggle } from '../common/ViewToggle'
-import {
-  cachePlayerMenuTint,
-  menuSurfaceStyle,
-} from '../../lib/menuSurface'
+import { cachePlayerMenuTint, menuSurfaceStyle } from '../../lib/menuSurface'
 import { LyricsPanel } from './LyricsPanel'
 import { EAT_QUEUE_MIN_SONGS, EatThisQueue } from './EatThisQueue'
 import { useQueueReorder } from './useQueueReorder'
@@ -51,11 +48,9 @@ import { QUEUE_SOURCE_LABELS } from '../../lib/queueSource'
 import { preloadCover } from '../../lib/coverPreload'
 import { useScrollEdgeHints } from '../../lib/useScrollEdgeHints'
 import { CommentSection, useCommentTotal } from '../comments/CommentSection'
-import { SongContextMenu } from '../songs/SongContextMenu'
+import { SongRowContextMenu } from '../songs/SongContextMenu'
 import { fetchMvUrl, fetchRelatedVideos, fetchSongDetail } from '../../api'
 import { useDelayedBusy } from '../../lib/useDelayedBusy'
-import { isDesktopShell } from '../../lib/desktop'
-import { isTauriApp } from '../../lib/platform'
 import { selectOverlayTime, usePlayerStore } from '../../store/player'
 import { useUserStore } from '../../store/user'
 import { useLocalLibraryStore } from '../../store/localLibrary'
@@ -203,7 +198,6 @@ export function NowPlaying() {
   useEffect(() => {
     if (!show) setEatOpen(false)
   }, [show])
-  const [tabsVisible, setTabsVisible] = useState(true)
   /** Mobile only: the cover view ("歌曲" tab) instead of one of the panels. */
   const [mobileSongView, setMobileSongView] = useState(true)
   const [swipeArea, setSwipeArea] = useState<HTMLDivElement | null>(null)
@@ -216,11 +210,6 @@ export function NowPlaying() {
   const artSnapshotRef = useRef<ArtSnapshot | null>(null)
   const lastArtSongRef = useRef(currentSong?.id)
   const artExitTimerRef = useRef(0)
-  const [queueContext, setQueueContext] = useState<{
-    song: Song
-    x: number
-    y: number
-  } | null>(null)
   const queueScrollRef = useRef<HTMLDivElement>(null)
   const queueListRef = useRef<HTMLDivElement>(null)
   const queueLocateTimerRef = useRef<number | null>(null)
@@ -233,6 +222,10 @@ export function NowPlaying() {
   // row above.
   const [queueScrolled, setQueueScrolled] = useState(false)
   const [palette, setPalette] = useState<Palette>(FALLBACK_PALETTE)
+  const queueMenuStyle = useMemo(
+    () => menuSurfaceStyle(palette.colors[0] ?? '#232325'),
+    [palette.colors],
+  )
   const [videoLoading, setVideoLoading] = useState(false)
   const [mvMode, setMvMode] = useState(false)
   const [mvUrl, setMvUrl] = useState('')
@@ -678,29 +671,6 @@ export function NowPlaying() {
   }, [panel, queueView, queueColumns, queueRowHeight, measureQueue])
 
 
-
-  // On desktop, the reference fades the pane tabs out when the pointer leaves
-  // the window and back in when it returns. Only do this for the actual window
-  // shells; a normal browser tab should keep the controls visible.
-  useEffect(() => {
-    const desktop = isDesktopShell() || isTauriApp()
-    if (!desktop || !show) {
-      setTabsVisible(true)
-      return
-    }
-    const root = document.documentElement
-    const revealTabs = () => setTabsVisible(true)
-    const hideTabs = () => setTabsVisible(false)
-    setTabsVisible(root.matches(':hover'))
-    root.addEventListener('pointerenter', revealTabs)
-    root.addEventListener('pointerleave', hideTabs)
-    window.addEventListener('blur', hideTabs)
-    return () => {
-      root.removeEventListener('pointerenter', revealTabs)
-      root.removeEventListener('pointerleave', hideTabs)
-      window.removeEventListener('blur', hideTabs)
-    }
-  }, [show])
 
   // The overlay is lazy-mounted only while open, so the first effect run is the
   // mount itself — not a navigation. Only close on a real pathname change.
@@ -1588,6 +1558,7 @@ export function NowPlaying() {
                 onToggleLike={toggleLike}
                 onOpenRelatedVideos={() => void openRelatedVideos()}
                 videoLoading={videoLoading}
+                appleBackdrop={backdropStyle === 'apple'}
               />
             </div>
 
@@ -1599,14 +1570,7 @@ export function NowPlaying() {
               mobileSongView ? 'max-md:hidden' : 'max-md:order-1 max-md:flex-1',
             )}
           >
-            <div
-              className={cn(
-                'np-tabs-reveal flex flex-none items-center px-2 pb-1 pt-6 max-md:hidden',
-                !tabsVisible && 'is-hidden',
-              )}
-              aria-hidden={!tabsVisible}
-              inert={!tabsVisible}
-            >
+            <div className="flex flex-none items-center px-2 pb-1 pt-6 max-md:hidden">
               {renderTabs(false)}
             </div>
             <div className="relative min-h-0 flex-1">
@@ -1759,8 +1723,21 @@ export function NowPlaying() {
                             const originalIndex = entry.index
                             const active = originalIndex === currentIndex
                             return (
-                              <div
+                              <SongRowContextMenu
                                 key={`${song.id}-${originalIndex}`}
+                                song={song}
+                                liked={
+                                  isLogin
+                                    ? likedIds.includes(song.id)
+                                    : localFavorites.some(
+                                        (item) => item.id === song.id,
+                                      )
+                                }
+                                dark
+                                menuStyle={queueMenuStyle}
+                                appleSurface={backdropStyle === 'apple'}
+                              >
+                              <div
                                 role="button"
                                 tabIndex={0}
                                 aria-current={active ? 'true' : undefined}
@@ -1783,25 +1760,6 @@ export function NowPlaying() {
                                   }
                                   event.preventDefault()
                                   if (!active) void playAt(originalIndex)
-                                }}
-                                onPointerDown={(event) => {
-                                  if (event.button !== 2) return
-                                  event.preventDefault()
-                                  event.stopPropagation()
-                                  setQueueContext({
-                                    song,
-                                    x: event.clientX,
-                                    y: event.clientY,
-                                  })
-                                }}
-                                onContextMenu={(event) => {
-                                  event.preventDefault()
-                                  event.stopPropagation()
-                                  setQueueContext({
-                                    song,
-                                    x: event.clientX,
-                                    y: event.clientY,
-                                  })
                                 }}
                                 data-queue-pos={row.index}
                                 className={cn(
@@ -1878,6 +1836,7 @@ export function NowPlaying() {
                                   {formatDuration(song.dt)}
                                 </span>
                               </div>
+                              </SongRowContextMenu>
                             )
                           })}
                         </div>
@@ -1961,20 +1920,25 @@ export function NowPlaying() {
                                   {rowEntries.map(({ song, index }) => {
                                     const active = index === currentIndex
                                     return (
-                                      <button
+                                      <SongRowContextMenu
                                         key={`${song.id}-${index}`}
+                                        song={song}
+                                        liked={
+                                          isLogin
+                                            ? likedIds.includes(song.id)
+                                            : localFavorites.some(
+                                                (item) => item.id === song.id,
+                                              )
+                                        }
+                                        dark
+                                        menuStyle={queueMenuStyle}
+                                        appleSurface={backdropStyle === 'apple'}
+                                      >
+                                      <button
                                         type="button"
                                         title={song.name}
                                         aria-current={active ? 'true' : undefined}
                                         onClick={() => void playAt(index)}
-                                        onContextMenu={(event) => {
-                                          event.preventDefault()
-                                          setQueueContext({
-                                            song,
-                                            x: event.clientX,
-                                            y: event.clientY,
-                                          })
-                                        }}
                                         className={cn(
                                           'np-song-tile group',
                                           active && 'is-current',
@@ -2000,6 +1964,7 @@ export function NowPlaying() {
                                           </span>
                                         </span>
                                       </button>
+                                      </SongRowContextMenu>
                                     )
                                   })}
                                 </div>
@@ -2060,24 +2025,6 @@ export function NowPlaying() {
         <ImmersivePlayerBar onRequestClose={requestClose} />
       ) : null}
 
-      {queueContext ? (
-        <SongContextMenu
-          song={queueContext.song}
-          liked={
-            isLogin
-              ? likedIds.includes(queueContext.song.id)
-              : localFavorites.some((song) => song.id === queueContext.song.id)
-          }
-          x={queueContext.x}
-          y={queueContext.y}
-          onClose={() => setQueueContext(null)}
-          dark
-          menuStyle={menuSurfaceStyle([
-            palette.colors[0] ?? '#232325',
-            palette.colors[1] ?? palette.colors[0] ?? '#232325',
-          ])}
-        />
-      ) : null}
     </div>
   )
 }

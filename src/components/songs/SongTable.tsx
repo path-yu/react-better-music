@@ -6,6 +6,7 @@ import {
   useMemo,
   useRef,
   useState,
+  type MouseEventHandler,
 } from 'react'
 import { Link } from '@tanstack/react-router'
 import { useVirtualizer } from '@tanstack/react-virtual'
@@ -16,7 +17,7 @@ import { Heart, LocateFixed, Pause, Play, Trash2 } from 'lucide-react'
 import { ImageWithFallback } from '../common/ImageWithFallback'
 import { ArtistLinks } from '../common/ArtistLinks'
 import { EmptyState } from '../common/EmptyState'
-import { SongContextMenu } from './SongContextMenu'
+import { SongRowContextMenu } from './SongContextMenu'
 import { AddSelectedToPlaylist } from './AddSelectedToPlaylist'
 import { Button, Skeleton } from '@pikoloo/darwin-ui'
 import { usePlayerStore } from '../../store/player'
@@ -72,7 +73,8 @@ interface SongRowProps {
   onPlay: (index: number) => void
   onLike: (song: Song, liked: boolean) => void
   onRemove?: () => void
-  onContextMenu: (index: number, x: number, y: number) => void
+  /** Supplied by darwin's ContextMenu.Trigger. */
+  onContextMenu?: MouseEventHandler<HTMLDivElement>
   /** Keep the artist line under the title on wide tables (featured artists). */
   showFeatured?: boolean
 }
@@ -113,10 +115,7 @@ const SongRow = memo(function SongRow({
         }
         onPlay(index)
       }}
-      onContextMenu={(event) => {
-        event.preventDefault()
-        onContextMenu(index, event.clientX, event.clientY)
-      }}
+      onContextMenu={onContextMenu}
       data-last={last || undefined}
       className={cn(
         SONG_GRID,
@@ -322,11 +321,6 @@ export function SongTable({
       ),
     [isLogin, likedIds, localFavorites],
   )
-  const [contextMenu, setContextMenu] = useState<{
-    song: Song
-    x: number
-    y: number
-  } | null>(null)
   const [showLocate, setShowLocate] = useState(false)
   const locateTimerRef = useRef<number | null>(null)
 
@@ -364,28 +358,6 @@ export function SongTable({
     // Guest/desktop mode writes favourites to the local library file.
     void useLocalLibraryStore.getState().toggleFavorite(song)
   }, [])
-
-  const handleContextMenu = useCallback((index: number, x: number, y: number) => {
-    const song = songsRef.current[index]
-    if (song) setContextMenu({ song, x, y })
-  }, [])
-
-  const closeContextMenu = useCallback(() => setContextMenu(null), [])
-
-  const contextMenuNode = contextMenu ? (
-    <SongContextMenu
-      song={contextMenu.song}
-      liked={likedSet.has(contextMenu.song.id)}
-      x={contextMenu.x}
-      y={contextMenu.y}
-      onClose={closeContextMenu}
-      onRemoveFromPlaylist={
-        onRemoveFromPlaylist
-          ? () => onRemoveFromPlaylist(contextMenu.song)
-          : undefined
-      }
-    />
-  ) : null
 
   const isVirtual = songs.length > VIRTUAL_THRESHOLD
   const hasRows = !loading && songs.length > 0
@@ -569,27 +541,34 @@ export function SongTable({
   const renderRow = (song: Song, index: number, virtual = false) => {
     const active = currentSong?.id === song.id
     return (
-      <SongRow
+      <SongRowContextMenu
         key={`${song.id}-${index}`}
         song={song}
-        index={index}
-        active={active}
-        playing={active && playing}
         liked={likedSet.has(song.id)}
-        virtual={virtual}
-        priority={index < 8}
-        last={index === songs.length - 1}
-        showFeatured={
-          pageArtistId !== undefined &&
-          song.ar.some((artist) => Number(artist.id) !== pageArtistId)
+        onRemoveFromPlaylist={
+          onRemoveFromPlaylist ? () => onRemoveFromPlaylist(song) : undefined
         }
-        selected={selectedIds.has(song.id)}
-        onToggleSelect={toggleSelect}
-        onPlay={handlePlay}
-        onLike={handleLike}
-        onRemove={onRemoveSong ? () => onRemoveSong(song) : undefined}
-        onContextMenu={handleContextMenu}
-      />
+      >
+        <SongRow
+          song={song}
+          index={index}
+          active={active}
+          playing={active && playing}
+          liked={likedSet.has(song.id)}
+          virtual={virtual}
+          priority={index < 8}
+          last={index === songs.length - 1}
+          showFeatured={
+            pageArtistId !== undefined &&
+            song.ar.some((artist) => Number(artist.id) !== pageArtistId)
+          }
+          selected={selectedIds.has(song.id)}
+          onToggleSelect={toggleSelect}
+          onPlay={handlePlay}
+          onLike={handleLike}
+          onRemove={onRemoveSong ? () => onRemoveSong(song) : undefined}
+        />
+      </SongRowContextMenu>
     )
   }
 
@@ -675,7 +654,6 @@ export function SongTable({
           </div>
         </div>
         {locateButton}
-        {contextMenuNode}
       </div>
     )
   }
@@ -704,7 +682,6 @@ export function SongTable({
         </div>
       </div>
       {locateButton}
-      {contextMenuNode}
     </div>
   )
 }
