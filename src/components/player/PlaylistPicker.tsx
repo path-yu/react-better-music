@@ -10,6 +10,7 @@ import { useLocalLibraryStore } from '../../store/localLibrary'
 import { PlayerMenuContent } from './PlayerMenuContent'
 import { cn } from '../../lib/format'
 import { canCollectOnline } from '../../lib/songs'
+import { refreshAfterPlaylistMutation } from '../../lib/playlistMutation'
 import { toast } from '../../lib/toast'
 import type { Song } from '../../types'
 
@@ -116,6 +117,7 @@ export function PlaylistPicker({
           } else toast.error(i18n._(msg`收藏失败`))
           return
         }
+        refreshAfterPlaylistMutation(choice.id)
       }
       toast.success(i18n._(msg`已收藏到「${choice.name}」`))
       setOpen(false)

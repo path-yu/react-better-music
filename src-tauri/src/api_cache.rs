@@ -57,7 +57,7 @@ impl ApiCache {
                 Some(Duration::from_secs(120))
             }
             "/artist/detail" | "/artist/top/song" | "/artist/album" | "/artist/mv"
-            | "/simi/artist" | "/album" | "/playlist/detail" | "/mv/detail" => {
+            | "/simi/artist" | "/album" | "/mv/detail" => {
                 Some(Duration::from_secs(120))
             }
             "/lyric/new" => Some(Duration::from_secs(300)),

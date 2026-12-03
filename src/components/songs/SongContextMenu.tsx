@@ -24,10 +24,11 @@ import {
   Trash2,
   UserRound,
 } from 'lucide-react'
-import { ContextMenu } from '@pikoloo/darwin-ui'
+
 import { addSongToPlaylist, fetchRelatedVideos } from '../../api'
 import { resizedImageUrl } from '../../lib/image'
 import { canCollectOnline } from '../../lib/songs'
+import { refreshAfterPlaylistMutation } from '../../lib/playlistMutation'
 import { toast } from '../../lib/toast'
 import { useUserStore } from '../../store/user'
 import { useLocalLibraryStore } from '../../store/localLibrary'
@@ -261,6 +262,7 @@ export function SongContextMenu({
         } else toast.error(i18n._(msg`收藏失败`))
         return
       }
+      refreshAfterPlaylistMutation(playlist.id)
       toast.success(
         i18n._(msg`已收藏到「${playlist.name}」`),
       )
@@ -627,9 +629,10 @@ export function SongContextMenu({
 }
 
 /**
- * Darwin context-menu wrapper for a song table row. Rows are virtualized, so
- * each visible row owns its trigger/content instead of one shared portal at
- * the table root.
+ * Context menu for a virtualized song table row. We intentionally do not use
+ * darwin's ContextMenu here: it closes on every document-capture scroll, which
+ * made the playlist submenu impossible to scroll. The portal version below has
+ * its own scroll guard.
  */
 export function SongRowContextMenu({
   song,
@@ -645,37 +648,39 @@ export function SongRowContextMenu({
   onRemoveFromPlaylist?: () => void | Promise<void>
   /** The immersive player stays dark even when the app theme is light. */
   dark?: boolean
-  /** Tinted gradient for the song-detail queue; omit for darwin's neutral glass. */
+  /** Tinted gradient for the song-detail queue; omit for the neutral surface. */
   menuStyle?: CSSProperties
   /** Apple backdrop replaces the tint with its deep translucent glass. */
   appleSurface?: boolean
   children: ReactNode
 }) {
-  const [open, setOpen] = useState(false)
+  const [position, setPosition] = useState<{ x: number; y: number } | null>(
+    null,
+  )
   return (
-    <ContextMenu open={open} onOpenChange={setOpen}>
-      <ContextMenu.Trigger asChild>{children}</ContextMenu.Trigger>
-      <ContextMenu.Content
-        glass
-        className={cn(
-          'min-w-[210px]',
-          dark && 'dark',
-          menuStyle ? 'context-menu-shell' : 'song-menu-surface',
-        )}
+    <>
+      <div
+        className="contents"
+        onContextMenu={(event) => {
+          event.preventDefault()
+          setPosition({ x: event.clientX, y: event.clientY })
+        }}
       >
+        {children}
+      </div>
+      {position ? (
         <SongContextMenu
-          inline
           song={song}
           liked={liked}
-          x={0}
-          y={0}
-          onClose={() => setOpen(false)}
+          x={position.x}
+          y={position.y}
+          onClose={() => setPosition(null)}
           onRemoveFromPlaylist={onRemoveFromPlaylist}
           dark={dark}
           menuStyle={menuStyle}
           appleSurface={appleSurface}
         />
-      </ContextMenu.Content>
-    </ContextMenu>
+      ) : null}
+    </>
   )
 }

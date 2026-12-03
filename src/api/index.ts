@@ -2865,7 +2865,10 @@ export async function fetchFollowedUsers(
 }
 
 export async function fetchLikedIds(uid: number | string) {
-  const res = await get<{ ids?: number[] }>('/likelist', { uid })
+  const res = await get<{ ids?: number[] }>('/likelist', {
+    uid,
+    timestamp: Date.now(),
+  })
   return res.ids ?? []
 }
 

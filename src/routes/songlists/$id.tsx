@@ -42,6 +42,8 @@ import {
   updatePlaylistSubscribe,
 } from '../../api'
 import { useUserStore } from '../../store/user'
+import { usePlaylistMutationStore } from '../../store/playlistMutation'
+import { refreshAfterPlaylistMutation } from '../../lib/playlistMutation'
 import { useLocalLibraryStore } from '../../store/localLibrary'
 import { toast } from '../../lib/toast'
 import { invalidateApiCache } from '../../lib/http'
@@ -111,6 +113,9 @@ function PlaylistDetailPage() {
   const cacheLocalSubscribedPlaylist = useLocalLibraryStore(
     (state) => state.cacheSubscribedPlaylist,
   )
+  const playlistMutationVersion = usePlaylistMutationStore(
+    (state) => state.version,
+  )
 
   useEffect(() => {
     const controller = new AbortController()
@@ -166,7 +171,7 @@ function PlaylistDetailPage() {
     void load()
 
     return () => controller.abort()
-  }, [id, refreshKey])
+  }, [id, refreshKey, playlistMutationVersion])
 
   useEffect(() => {
     const controller = new AbortController()
@@ -649,6 +654,7 @@ function PlaylistDetailPage() {
                     const code =
                       response.code ?? response.body?.code ?? response.status
                     if (code !== 200) throw new Error('remove failed')
+                    refreshAfterPlaylistMutation(detail.id)
                     setSongs((current) =>
                       current.filter((item) => item.id !== song.id),
                     )

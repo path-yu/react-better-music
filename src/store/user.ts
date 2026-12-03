@@ -15,7 +15,8 @@ import {
   signIn as signInApi,
 } from '../api'
 import { toast } from '../lib/toast'
-import { ApiError, clearApiCache, invalidateApiCache } from '../lib/http'
+import { ApiError, clearApiCache } from '../lib/http'
+import { usePlaylistMutationStore } from './playlistMutation'
 import { isNetworkFailure } from '../lib/networkStatus'
 import {
   clearLoginCookie,
@@ -377,8 +378,16 @@ export const useUserStore = create<UserState>()(
         try {
           const res = await likeMusic(id, like)
           if (res.code !== 200) throw new Error(String(res.code))
-          // 我喜欢的音乐 is cached as a playlist for five minutes.
-          invalidateApiCache(['/playlist/detail', '/playlist/track/all'])
+          // The liked playlist page and sidebar counts must reflect the heart
+          // immediately, including when the page is already open.
+          clearApiCache()
+          const uid = get().profile?.userId
+          const likedPlaylistId = get().createdPlaylists[0]?.id
+          usePlaylistMutationStore.getState().notify(likedPlaylistId)
+          if (uid) {
+            void get().loadPlaylists(uid)
+            void get().refreshLiked(uid)
+          }
           toast.success(
             like
               ? i18n._(msg`已添加到我喜欢的音乐`)

@@ -751,6 +751,7 @@ async function constructServer(moduleDefs) {
     '/img/proxy',
     '/playlist/track/all',
     '/user/playlist',
+    '/likelist',
     // Same URL, but the payload depends on the user's saved style preference.
     // Caching it made the tag change while the song list stayed on the old set.
     '/recommend/category/songs',
