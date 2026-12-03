@@ -6,25 +6,24 @@ const { icon192, icon512 } = require('./remoteIcons')
 /**
  * LAN remote control is off until the desktop app turns it on. While on, a
  * separate listener on REMOTE_PORT (all interfaces) serves the phone page; the
- * main API stays on loopback. Phones must present the pairing key that the
- * desktop shows as a QR code.
+ * main API stays on loopback. Phones authenticate with the password configured
+ * on the desktop; the page keeps it in localStorage and sends it with requests.
  */
 const REMOTE_PORT = Number(process.env.QIMIAO_REMOTE_PORT || 13003)
-const TOKEN_PATTERN = /^[A-Za-z0-9_-]{16,128}$/
+const PASSWORD_PATTERN = /^.{4,64}$/s
 /** Per-launch secret from the desktop main process; empty = no admin API. */
 const ADMIN_SECRET = process.env.QIMIAO_REMOTE_ADMIN || ''
 const LOCAL_ORIGIN = /^https?:\/\/(localhost|127\.0\.0\.1|\[::1\])(:\d+)?$/i
 
 let remoteConfig = {
   enabled: process.env.QIMIAO_REMOTE_ENABLED === '1',
-  token: TOKEN_PATTERN.test(process.env.QIMIAO_REMOTE_TOKEN || '')
-    ? process.env.QIMIAO_REMOTE_TOKEN
+  password: PASSWORD_PATTERN.test(process.env.QIMIAO_REMOTE_PASSWORD || '')
+    ? process.env.QIMIAO_REMOTE_PASSWORD
     : '',
 }
 let remoteServer = null
 let remoteListening = false
 let remoteListenError = ''
-let qrCodeModule = null
 
 const REMOTE_COMMAND_TTL = 20_000
 const REMOTE_COMMAND_LIMIT = 24
@@ -92,13 +91,13 @@ function requireAdmin(req, res) {
   return false
 }
 
-function phoneKey(req) {
-  const header = req.get('x-remote-key')
+function phonePassword(req) {
+  const header = req.get('x-remote-password')
   if (header) return header
-  return typeof req.query.k === 'string' ? req.query.k : ''
+  return typeof req.query.password === 'string' ? req.query.password : ''
 }
 
-/** Phone endpoints: local testing is free; LAN devices need the pairing key. */
+/** Phone endpoints: local testing is free; LAN devices need the remote password. */
 function authorizePhone(req, res) {
   if (isLocalClient(req)) return true
   noStore(res)
@@ -106,8 +105,11 @@ function authorizePhone(req, res) {
     res.status(403).json({ code: 403, msg: 'Remote control is disabled' })
     return false
   }
-  if (!safeEqual(phoneKey(req), remoteConfig.token)) {
-    res.status(401).json({ code: 401, msg: 'Pairing required' })
+  if (
+    !remoteConfig.password ||
+    !safeEqual(phonePassword(req), remoteConfig.password)
+  ) {
+    res.status(401).json({ code: 401, msg: 'Password required' })
     return false
   }
   return true
@@ -128,7 +130,7 @@ function closePhoneClients() {
 
 /** Open or close the LAN listener to match the current config. */
 function syncRemoteListener(app) {
-  if (remoteConfig.enabled && remoteConfig.token) {
+  if (remoteConfig.enabled && remoteConfig.password) {
     if (remoteServer) return
     remoteListenError = ''
     const server = http.createServer(app)
@@ -178,22 +180,6 @@ function lanAddresses() {
           ? 2
           : 3
   return result.sort((a, b) => rank(a.address) - rank(b.address))
-}
-
-async function qrDataUrl(text) {
-  if (qrCodeModule === null) {
-    try {
-      qrCodeModule = require('qrcode')
-    } catch {
-      qrCodeModule = false
-    }
-  }
-  if (!qrCodeModule) return ''
-  try {
-    return await qrCodeModule.toDataURL(text, { margin: 1, width: 240 })
-  } catch {
-    return ''
-  }
 }
 
 /** Only real LAN clients count; the desktop bridge is loopback traffic. */
@@ -318,21 +304,9 @@ function installRemoteControl(app) {
     res.type('html').send(REMOTE_PAGE_HTML)
   })
 
-  // A paired page asks for the manifest with its key, so an installed home
-  // screen app starts already paired.
-  app.get('/remote/manifest.webmanifest', (req, res) => {
-    const key =
-      typeof req.query.k === 'string' && safeEqual(req.query.k, remoteConfig.token)
-        ? req.query.k
-        : ''
-    res.setHeader('Cache-Control', key ? 'no-store' : 'public, max-age=300')
-    res
-      .type('application/manifest+json')
-      .send(
-        key
-          ? { ...REMOTE_MANIFEST, start_url: `/remote/?k=${encodeURIComponent(key)}` }
-          : REMOTE_MANIFEST,
-      )
+  app.get('/remote/manifest.webmanifest', (_req, res) => {
+    res.setHeader('Cache-Control', 'public, max-age=300')
+    res.type('application/manifest+json').send(REMOTE_MANIFEST)
   })
 
   app.get('/remote/sw.js', (_req, res) => {
@@ -444,48 +418,57 @@ function installRemoteControl(app) {
     res.json({ code: 200, data: command })
   })
 
-  // Pairing info for the desktop settings page (QR codes contain the key).
-  app.get('/remote/api/pairing', async (req, res) => {
+  // Connection info for the desktop settings page. The password itself is
+  // returned by the local bridge, never by this LAN-facing admin API.
+  app.get('/remote/api/pairing', (req, res) => {
     noStore(res)
     if (!requireAdmin(req, res)) return
-    try {
-      const active = remoteConfig.enabled && Boolean(remoteConfig.token)
-      const urls = active
-        ? await Promise.all(
-            lanAddresses().map(async ({ name, address }) => {
-              const url = `http://${address}:${REMOTE_PORT}/remote/?k=${encodeURIComponent(remoteConfig.token)}`
-              return { name, address, url, qr: await qrDataUrl(url) }
-            }),
-          )
-        : []
-      res.json({
-        code: 200,
-        enabled: remoteConfig.enabled,
-        listening: remoteListening,
-        error: remoteListenError,
-        port: REMOTE_PORT,
-        phones: phoneClients.size,
-        urls,
-      })
-    } catch (error) {
-      res.status(500).json({ code: 500, msg: String((error && error.message) || error) })
-    }
+    const active = remoteConfig.enabled && Boolean(remoteConfig.password)
+    const urls = active
+      ? lanAddresses().map(({ name, address }) => ({
+          name,
+          address,
+          url: `http://${address}:${REMOTE_PORT}/remote/`,
+        }))
+      : []
+    res.json({
+      code: 200,
+      enabled: remoteConfig.enabled,
+      listening: remoteListening,
+      error: remoteListenError,
+      port: REMOTE_PORT,
+      phones: phoneClients.size,
+      passwordSet: Boolean(remoteConfig.password),
+      urls,
+    })
   })
 
   app.post('/remote/api/config', (req, res) => {
     noStore(res)
     if (!requireAdmin(req, res)) return
     const enabled = req.body?.enabled === true
-    const token =
-      typeof req.body?.token === 'string' && TOKEN_PATTERN.test(req.body.token)
-        ? req.body.token
-        : remoteConfig.token
-    const tokenChanged = token !== remoteConfig.token
-    remoteConfig = { enabled, token }
-    // A new key kicks every paired phone; they must scan the new QR code.
-    if (tokenChanged) closePhoneClients()
+    let password = remoteConfig.password
+    if (typeof req.body?.password === 'string') {
+      const next = req.body.password
+      if (!PASSWORD_PATTERN.test(next)) {
+        res.status(400).json({
+          code: 400,
+          msg: 'Password must be 4-64 characters',
+        })
+        return
+      }
+      password = next
+    }
+    const passwordChanged = password !== remoteConfig.password
+    remoteConfig = { enabled, password }
+    // A new password kicks every connected phone; they must enter it again.
+    if (passwordChanged) closePhoneClients()
     syncRemoteListener(app)
-    res.json({ code: 200, enabled })
+    res.json({
+      code: 200,
+      enabled,
+      passwordSet: Boolean(password),
+    })
   })
 
   if (remoteConfig.enabled) setImmediate(() => syncRemoteListener(app))
@@ -622,6 +605,15 @@ const REMOTE_PAGE_HTML = `<!doctype html>
     .volume-step { display: grid; place-items: center; width: 25px; height: 25px; flex: none; border: 1px solid var(--line); border-radius: 999px; background: rgba(255,255,255,.06); color: rgba(255,255,255,.7); font-size: 16px; line-height: 1; cursor: pointer; }
     .volume-step:active { background: rgba(255,255,255,.14); transform: scale(.94); }
     .footer { display: flex; justify-content: space-between; gap: 12px; margin-top: auto; padding-top: 26px; color: rgba(255,255,255,.28); font-size: 10px; }
+    .login { position: fixed; inset: 0; z-index: 20; display: grid; place-items: center; padding: 24px; background: rgba(9,9,12,.9); backdrop-filter: blur(18px); }
+    .login-card { width: min(100%, 340px); padding: 26px 22px; border: 1px solid var(--line); border-radius: 22px; background: rgba(28,28,31,.96); box-shadow: 0 28px 70px -24px rgba(0,0,0,.9); }
+    .login-card h2 { margin: 0; font-size: 22px; letter-spacing: -.03em; }
+    .login-card p { margin: 10px 0 0; color: var(--muted); font-size: 12px; line-height: 1.6; }
+    .login-card input { width: 100%; margin-top: 18px; border: 1px solid var(--line); border-radius: 12px; padding: 13px 14px; background: rgba(255,255,255,.06); color: var(--ink); font: inherit; font-size: 16px; outline: none; }
+    .login-card input:focus { border-color: rgba(251,146,60,.7); box-shadow: 0 0 0 3px rgba(251,146,60,.14); }
+    .login-card button { width: 100%; margin-top: 12px; border: 0; border-radius: 12px; padding: 13px; background: var(--accent); color: #1b0f08; font: inherit; font-weight: 700; cursor: pointer; }
+    .login-card button:active { transform: scale(.985); }
+    .login-error { min-height: 18px; color: #ffb4a8 !important; font-size: 11px !important; }
     @media (max-height: 700px) { main { padding-top: 16px; } .art { width: 70%; margin: 0 auto; } .controls { margin-top: 18px; } .progress { margin-top: 16px; } }
   </style>
 </head>
@@ -658,6 +650,15 @@ const REMOTE_PAGE_HTML = `<!doctype html>
     </section>
     <footer class="footer"><span id="queue">队列 0 首</span><span>同一局域网</span></footer>
   </main>
+  <div class="login" id="login" hidden>
+    <form class="login-card" id="login-form">
+      <h2>手机遥控</h2>
+      <p>输入电脑端「设置 → 手机遥控」中的密码，连接这台电脑。</p>
+      <input id="password" type="password" inputmode="text" autocomplete="current-password" placeholder="遥控密码" aria-label="遥控密码" />
+      <button type="submit">连接</button>
+      <p class="login-error" id="login-error"></p>
+    </form>
+  </div>
   <script>
     (function () {
       var state = null;
@@ -669,28 +670,14 @@ const REMOTE_PAGE_HTML = `<!doctype html>
       var eventSource = null;
       var serverNow = 0;
       var locked = false;
-      var KEY_STORAGE = 'qimiao-remote-key';
-      var urlKey = new URLSearchParams(location.search).get('k') || '';
-      var key = urlKey;
+      var PASSWORD_STORAGE = 'qimiao-remote-password';
+      var password = '';
       try {
-        if (!key) key = localStorage.getItem(KEY_STORAGE) || '';
-        if (key) localStorage.setItem(KEY_STORAGE, key);
+        password = localStorage.getItem(PASSWORD_STORAGE) || '';
       } catch (error) {}
-      // iOS "Add to Home Screen" keeps the current URL, so keep the key in it.
-      if (key && !urlKey) {
-        try {
-          history.replaceState(null, '', '/remote/?k=' + encodeURIComponent(key));
-        } catch (error) {}
-      }
-      if (key) {
-        var manifestLink = document.querySelector('link[rel="manifest"]');
-        if (manifestLink) {
-          manifestLink.setAttribute('href', '/remote/manifest.webmanifest?k=' + encodeURIComponent(key));
-        }
-      }
       function authHeaders(extra) {
         var headers = extra || {};
-        if (key) headers['X-Remote-Key'] = key;
+        if (password) headers['X-Remote-Password'] = password;
         return headers;
       }
       var cover = document.getElementById('cover');
@@ -705,6 +692,28 @@ const REMOTE_PAGE_HTML = `<!doctype html>
       var volume = document.getElementById('volume');
       var volumeValue = document.getElementById('volume-value');
       var queue = document.getElementById('queue');
+      var loginPanel = document.getElementById('login');
+      var loginForm = document.getElementById('login-form');
+      var passwordInput = document.getElementById('password');
+      var loginError = document.getElementById('login-error');
+      function showLogin(message) {
+        locked = true;
+        if (eventSource) {
+          eventSource.close();
+          eventSource = null;
+        }
+        loginPanel.hidden = false;
+        loginError.textContent = message || '';
+        passwordInput.value = password;
+        window.setTimeout(function () {
+          if (!loginPanel.hidden) passwordInput.focus();
+        }, 30);
+      }
+      function hideLogin() {
+        locked = false;
+        loginPanel.hidden = true;
+        loginError.textContent = '';
+      }
 
       function format(ms) {
         if (!Number.isFinite(ms) || ms <= 0) return '0:00';
@@ -770,7 +779,8 @@ const REMOTE_PAGE_HTML = `<!doctype html>
       function connectEvents() {
         if (eventSource) eventSource.close();
         eventSource = new EventSource(
-          '/remote/api/events' + (key ? '?k=' + encodeURIComponent(key) : '')
+          '/remote/api/events' +
+            (password ? '?password=' + encodeURIComponent(password) : '')
         );
         eventSource.addEventListener('state', function (event) {
           try {
@@ -792,21 +802,14 @@ const REMOTE_PAGE_HTML = `<!doctype html>
       }
 
       function showLocked(reason) {
-        locked = true;
-        if (eventSource) {
-          eventSource.close();
-          eventSource = null;
-        }
         var disabled = reason === 'disabled';
-        status.textContent = disabled ? '遥控已关闭' : '需要配对';
+        status.textContent = disabled ? '遥控已关闭' : '需要密码';
         status.classList.remove('is-live');
-        title.textContent = disabled ? '电脑端已关闭手机遥控' : '请重新扫码配对';
-        artists.textContent = disabled
-          ? '在电脑的「设置 → 手机遥控」中重新开启'
-          : '在电脑的「设置 → 手机遥控」中扫描二维码';
-        album.textContent = '';
-        cover.hidden = true;
-        lastCover = '';
+        showLogin(
+          disabled
+            ? '电脑端已关闭手机遥控，请在「设置 → 手机遥控」中重新开启'
+            : '密码不正确，请重新输入'
+        );
       }
 
       async function checkAccess() {
@@ -816,7 +819,7 @@ const REMOTE_PAGE_HTML = `<!doctype html>
             cache: 'no-store',
           });
           if (response.status === 401) {
-            showLocked('pairing');
+            showLocked('password');
             return false;
           }
           if (response.status === 403) {
@@ -825,7 +828,7 @@ const REMOTE_PAGE_HTML = `<!doctype html>
           }
           if (response.ok) {
             var payload = await response.json();
-            locked = false;
+            hideLogin();
             render(payload.data, payload.now);
           }
         } catch (error) {
@@ -835,8 +838,35 @@ const REMOTE_PAGE_HTML = `<!doctype html>
       }
 
       async function start() {
-        if (await checkAccess()) connectEvents();
+        if (!password) {
+          showLogin('');
+          return;
+        }
+        if (await checkAccess()) {
+          hideLogin();
+          connectEvents();
+        }
       }
+
+      loginForm.addEventListener('submit', async function (event) {
+        event.preventDefault();
+        var value = passwordInput.value.trim();
+        if (!value) {
+          loginError.textContent = '请输入遥控密码';
+          passwordInput.focus();
+          return;
+        }
+        password = value;
+        try {
+          localStorage.setItem(PASSWORD_STORAGE, password);
+        } catch (error) {}
+        if (await checkAccess()) {
+          hideLogin();
+          connectEvents();
+        } else {
+          showLogin('密码不正确，请重新输入');
+        }
+      });
 
       async function command(action, value) {
         try {

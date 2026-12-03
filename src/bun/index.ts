@@ -629,7 +629,7 @@ if (process.platform === 'win32' && readDevToolsDisabled()) {
 /* -------------------------- phone remote control -------------------------- */
 
 const REMOTE_CONTROL_FILE = join(APP_DATA_DIR, 'remote-control.json')
-const REMOTE_TOKEN_PATTERN = /^[A-Za-z0-9_-]{16,128}$/
+const REMOTE_PASSWORD_PATTERN = /^.{4,64}$/s
 /**
  * Per-launch secret shared only with the API child. Only this process can
  * turn LAN remote control on or read the pairing key; a web page in a local
@@ -639,11 +639,16 @@ const REMOTE_ADMIN_SECRET = crypto.randomUUID()
 
 interface RemoteControlConfig {
   enabled: boolean
-  token: string
+  password: string
 }
 
-function newRemoteToken() {
-  return Buffer.from(crypto.getRandomValues(new Uint8Array(18))).toString('base64url')
+/** Short, typeable password shown in Settings; avoids ambiguous characters. */
+function newRemotePassword() {
+  const alphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'
+  return Array.from(
+    crypto.getRandomValues(new Uint8Array(8)),
+    (value) => alphabet[value % alphabet.length],
+  ).join('')
 }
 
 function persistRemoteControl(config: RemoteControlConfig) {
@@ -651,19 +656,25 @@ function persistRemoteControl(config: RemoteControlConfig) {
   writeFileSync(REMOTE_CONTROL_FILE, JSON.stringify(config), 'utf8')
 }
 
-/** Off by default. The pairing key survives restarts so paired phones keep working. */
+/** Off by default. The password survives restarts so phones can reconnect. */
 function readRemoteControl(): RemoteControlConfig {
   try {
     const parsed = JSON.parse(
       readFileSync(REMOTE_CONTROL_FILE, 'utf8'),
     ) as Partial<RemoteControlConfig>
-    if (typeof parsed.token === 'string' && REMOTE_TOKEN_PATTERN.test(parsed.token)) {
-      return { enabled: parsed.enabled === true, token: parsed.token }
+    if (
+      typeof parsed.password === 'string' &&
+      REMOTE_PASSWORD_PATTERN.test(parsed.password)
+    ) {
+      return { enabled: parsed.enabled === true, password: parsed.password }
     }
   } catch {
     // Missing or corrupt: start from a fresh, disabled config.
   }
-  const config: RemoteControlConfig = { enabled: false, token: newRemoteToken() }
+  const config: RemoteControlConfig = {
+    enabled: false,
+    password: newRemotePassword(),
+  }
   try {
     persistRemoteControl(config)
   } catch {
@@ -689,12 +700,23 @@ async function remoteControlInfo() {
     const response = await remoteAdminFetch('pairing')
     if (response.ok) {
       const info = (await response.json()) as Record<string, unknown>
-      return { ...info, enabled: config.enabled, apiReady: true }
+      return {
+        ...info,
+        enabled: config.enabled,
+        password: config.password,
+        apiReady: true,
+      }
     }
   } catch {
     // The API child is still booting or restarting.
   }
-  return { enabled: config.enabled, apiReady: false, listening: false, urls: [] }
+  return {
+    enabled: config.enabled,
+    password: config.password,
+    apiReady: false,
+    listening: false,
+    urls: [],
+  }
 }
 
 /** Renderer <-> main-process bridge (downloads, window controls, lyrics). */
@@ -788,7 +810,7 @@ function startApiServer() {
         QIMIAO_REMOTE_ONLY: process.env.QIMIAO_REMOTE_ONLY || '1',
         QIMIAO_REMOTE_ADMIN: REMOTE_ADMIN_SECRET,
         QIMIAO_REMOTE_ENABLED: remote.enabled ? '1' : '0',
-        QIMIAO_REMOTE_TOKEN: remote.token,
+        QIMIAO_REMOTE_PASSWORD: remote.password,
         QIMIAO_API_PARENT_PID: String(process.pid),
         // Never derive user data from the API child's working directory. Dev
         // rebuilds replace build/dev-*/bin, which used to wipe playlists.
@@ -1960,13 +1982,17 @@ try {
         if (url.pathname === '/remote-control' && request.method === 'POST') {
           const body = (await request.json().catch(() => null)) as {
             enabled?: unknown
-            resetToken?: unknown
+            password?: unknown
           } | null
           const current = readRemoteControl()
           const next: RemoteControlConfig = {
             enabled:
               typeof body?.enabled === 'boolean' ? body.enabled : current.enabled,
-            token: body?.resetToken === true ? newRemoteToken() : current.token,
+            password:
+              typeof body?.password === 'string' &&
+              REMOTE_PASSWORD_PATTERN.test(body.password)
+                ? body.password
+                : current.password,
           }
           persistRemoteControl(next)
           await remoteAdminFetch('config', {

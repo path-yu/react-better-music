@@ -74,9 +74,13 @@ const SEARCH_TERMS: Record<SettingsTab, string[]> = {
   ],
   desktop: [
     '桌面',
+    '手机遥控',
+    '遥控密码',
     '开发者工具',
     '快捷键',
     'desktop',
+    'remote',
+    'password',
     'devtools',
     'shortcuts',
   ],

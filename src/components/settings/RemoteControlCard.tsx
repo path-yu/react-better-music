@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { msg } from '@lingui/core/macro'
 import { useLingui } from '@lingui/react'
 import { Trans } from '@lingui/react/macro'
-import { Loader2, RefreshCw, Smartphone } from 'lucide-react'
+import { KeyRound, Loader2, Smartphone } from 'lucide-react'
 import { Button } from '@pikoloo/darwin-ui'
 import {
   getRemoteControl,
@@ -17,14 +17,16 @@ import { ToggleSwitch } from '../common/ToggleSwitch'
 const REFRESH_INTERVAL = 3000
 
 /**
- * LAN phone remote. Off by default; when on, the desktop shows a QR code that
- * carries the pairing key, and only phones that scanned it can connect.
+ * LAN phone remote. Off by default; phones connect by entering the password
+ * shown here. No QR/pairing token is used.
  */
 export function RemoteControlCard() {
   const { i18n } = useLingui()
   const [info, setInfo] = useState<RemoteControlInfo | null>(null)
   const [busy, setBusy] = useState(false)
   const [selected, setSelected] = useState(0)
+  const [password, setPassword] = useState('')
+  const [passwordDirty, setPasswordDirty] = useState(false)
 
   const refresh = useCallback(async () => {
     try {
@@ -38,6 +40,10 @@ export function RemoteControlCard() {
     void refresh()
   }, [refresh])
 
+  useEffect(() => {
+    if (!passwordDirty && info?.password) setPassword(info.password)
+  }, [info?.password, passwordDirty])
+
   const enabled = Boolean(info?.enabled)
   useEffect(() => {
     if (!enabled) return
@@ -45,19 +51,29 @@ export function RemoteControlCard() {
     return () => window.clearInterval(timer)
   }, [enabled, refresh])
 
-  const update = async (patch: { enabled?: boolean; resetToken?: boolean }) => {
+  const update = async (patch: { enabled?: boolean; password?: string }) => {
     if (busy) return
     setBusy(true)
     try {
       setInfo(await setRemoteControl(patch))
-      if (patch.resetToken) {
-        toast.success(i18n._(msg`已重置配对，之前连接的手机需要重新扫码`))
+      if (patch.password) {
+        setPasswordDirty(false)
+        toast.success(i18n._(msg`遥控密码已更新，已连接的手机需要重新输入`))
       }
     } catch {
       toast.error(i18n._(msg`手机遥控设置失败，请稍后重试`))
     } finally {
       setBusy(false)
     }
+  }
+
+  const savePassword = () => {
+    const next = password.trim()
+    if (next.length < 4) {
+      toast.warning(i18n._(msg`遥控密码至少需要 4 个字符`))
+      return
+    }
+    void update({ password: next })
   }
 
   const urls = info?.urls ?? []
@@ -75,7 +91,7 @@ export function RemoteControlCard() {
           </h2>
           <p className="mt-1 max-w-[560px] text-[12px] leading-relaxed text-ink-3">
             <Trans>
-              开启后，同一局域网内的手机扫描下方二维码即可控制播放。只有扫过当前二维码的设备可以连接。
+              开启后，同一局域网内的手机打开下方地址并输入遥控密码即可控制播放。
             </Trans>
           </p>
         </div>
@@ -106,13 +122,6 @@ export function RemoteControlCard() {
             </p>
           ) : (
             <div className="flex flex-wrap items-start gap-5">
-              {current?.qr ? (
-                <img
-                  src={current.qr}
-                  alt={i18n._(msg`手机遥控二维码`)}
-                  className="h-[160px] w-[160px] rounded-[14px] border border-black/8 bg-white p-2"
-                />
-              ) : null}
               <div className="min-w-0 flex-1 space-y-3">
                 <p className="text-[12px] leading-relaxed text-ink-2">
                   {starting ? (
@@ -122,10 +131,35 @@ export function RemoteControlCard() {
                     </span>
                   ) : (
                     <Trans>
-                      用手机相机或浏览器扫码打开，可「添加到主屏幕」作为遥控器使用。
+                      用手机浏览器打开下方地址，输入遥控密码即可连接。
                     </Trans>
                   )}
                 </p>
+                <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
+                  <input
+                    type="text"
+                    value={password}
+                    onChange={(event) => {
+                      setPassword(event.target.value)
+                      setPasswordDirty(true)
+                    }}
+                    spellCheck={false}
+                    autoComplete="off"
+                    aria-label={i18n._(msg`遥控密码`)}
+                    placeholder={i18n._(msg`遥控密码`)}
+                    className="h-9 min-w-0 flex-1 rounded-[10px] border border-black/10 bg-white/70 px-3 font-mono text-[13px] text-ink-1 outline-none transition focus:border-accent/50 focus:ring-2 focus:ring-accent/15 dark:border-white/15 dark:bg-white/10"
+                  />
+                  <Button
+                    variant="secondary"
+                    size="sm"
+                    className="shrink-0 rounded-full px-3.5 text-[12px]"
+                    loading={busy}
+                    onClick={savePassword}
+                  >
+                    <KeyRound className="mr-1.5 h-3.5 w-3.5" />
+                    <Trans>保存密码</Trans>
+                  </Button>
+                </div>
                 {urls.length > 1 ? (
                   <div className="flex flex-wrap gap-1.5">
                     {urls.map((item, index) => (
@@ -148,19 +182,14 @@ export function RemoteControlCard() {
                 ) : (
                   <p className="text-[11px] tabular-nums text-ink-3">{current?.address}</p>
                 )}
+                {current?.url ? (
+                  <p className="break-all text-[11px] tabular-nums text-ink-2">
+                    {current.url}
+                  </p>
+                ) : null}
                 <p className="text-[11px] text-ink-3">
                   <Trans>已连接 {phones} 台设备</Trans>
                 </p>
-                <Button
-                  variant="secondary"
-                  size="sm"
-                  className="rounded-full px-3.5 text-[12px]"
-                  loading={busy}
-                  onClick={() => void update({ resetToken: true })}
-                >
-                  <RefreshCw className="mr-1.5 h-3.5 w-3.5" />
-                  <Trans>重置配对</Trans>
-                </Button>
               </div>
             </div>
           )}

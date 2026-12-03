@@ -722,6 +722,10 @@ msgstr "Recently played from the local library; no sign-in required"
 msgid "保存失败"
 msgstr "Failed to save"
 
+#: src/components/settings/RemoteControlCard.tsx:160
+msgid "保存密码"
+msgstr "Save password"
+
 #. placeholder {0}: response.status
 #: src/lib/desktopDownloads.ts:34
 msgid "保存文件失败 ({0})"
@@ -1942,7 +1946,7 @@ msgstr ""
 msgid "已跳过 {skipped} 首无法播放的歌曲"
 msgstr "Skipped {skipped} tracks that couldn't be played"
 
-#: src/components/settings/RemoteControlCard.tsx:152
+#: src/components/settings/RemoteControlCard.tsx:191
 msgid "已连接 {phones} 台设备"
 msgstr "{phones} device(s) connected"
 
@@ -1967,8 +1971,8 @@ msgid "已选择 {0} 首"
 msgstr "{0} songs selected"
 
 #: src/components/settings/RemoteControlCard.tsx:54
-msgid "已重置配对，之前连接的手机需要重新扫码"
-msgstr "Pairing reset. Previously paired phones need to scan the new code."
+#~ msgid "已重置配对，之前连接的手机需要重新扫码"
+#~ msgstr "Pairing reset. Previously paired phones need to scan the new code."
 
 #: src/components/layout/SearchBox.tsx:558
 msgid "开"
@@ -1982,9 +1986,13 @@ msgstr ""
 msgid "开启后，单曲搜索找不到时会通过网页与专辑反查原曲"
 msgstr "When on, a song missing from search is looked up through web search and its albums"
 
+#: src/components/settings/RemoteControlCard.tsx:93
+msgid "开启后，同一局域网内的手机打开下方地址并输入遥控密码即可控制播放。"
+msgstr "When enabled, phones on the same LAN can open the address below and enter the remote password to control playback."
+
 #: src/components/settings/RemoteControlCard.tsx:77
-msgid "开启后，同一局域网内的手机扫描下方二维码即可控制播放。只有扫过当前二维码的设备可以连接。"
-msgstr "When this is on, a phone on the same local network can scan the QR code below to control playback. Only devices that scanned the current code can connect."
+#~ msgid "开启后，同一局域网内的手机扫描下方二维码即可控制播放。只有扫过当前二维码的设备可以连接。"
+#~ msgstr "When this is on, a phone on the same local network can scan the QR code below to control playback. Only devices that scanned the current code can connect."
 
 #: src/routes/settings.tsx:848
 #~ msgid "开启后，底部播放栏和歌曲详情页的进度条右侧显示剩余时间；关闭则显示总时长。也可以直接点击右侧的时间切换。"
@@ -2152,16 +2160,16 @@ msgstr "My Music"
 msgid "所选歌曲无法收藏到在线歌单，请改存本地歌单"
 msgstr "The selected tracks cannot be saved to an online playlist. Save them to a local playlist instead."
 
-#: src/components/settings/RemoteControlCard.tsx:74
-#: src/components/settings/RemoteControlCard.tsx:85
+#: src/components/settings/RemoteControlCard.tsx:90
+#: src/components/settings/RemoteControlCard.tsx:101
 msgid "手机遥控"
 msgstr "Phone remote"
 
 #: src/components/settings/RemoteControlCard.tsx:112
-msgid "手机遥控二维码"
-msgstr "Phone remote QR code"
+#~ msgid "手机遥控二维码"
+#~ msgstr "Phone remote QR code"
 
-#: src/components/settings/RemoteControlCard.tsx:57
+#: src/components/settings/RemoteControlCard.tsx:64
 msgid "手机遥控设置失败，请稍后重试"
 msgstr "Couldn't update the phone remote. Please try again later."
 
@@ -2295,7 +2303,7 @@ msgstr "NetEase recommendation"
 #: src/components/layout/SearchBox.tsx:270
 #: src/components/layout/Sidebar.tsx:98
 #: src/components/layout/TitleBar.tsx:25
-#: src/components/settings/SettingsNav.tsx:128
+#: src/components/settings/SettingsNav.tsx:132
 #: src/lib/queueSource.ts:13
 #: src/routes/search.tsx:320
 #: src/routes/search.tsx:788
@@ -2356,7 +2364,7 @@ msgstr "Search results"
 msgid "搜索缓存歌曲"
 msgstr "Search cached songs"
 
-#: src/components/settings/SettingsNav.tsx:129
+#: src/components/settings/SettingsNav.tsx:133
 msgid "搜索设置"
 msgstr "Search settings"
 
@@ -2980,7 +2988,7 @@ msgstr "No related videos found"
 msgid "未检测到 yt-dlp，YouTube 音源暂不可用"
 msgstr "yt-dlp was not found, so the YouTube source is unavailable"
 
-#: src/components/settings/RemoteControlCard.tsx:104
+#: src/components/settings/RemoteControlCard.tsx:120
 msgid "未检测到局域网地址，请确认电脑已连接 Wi-Fi 或有线网络"
 msgstr "No local network address found. Make sure this computer is connected to Wi-Fi or Ethernet."
 
@@ -3422,8 +3430,8 @@ msgstr "Syncing recent plays…"
 msgid "正在启动安装程序，声屿即将关闭…"
 msgstr ""
 
-#: src/components/settings/RemoteControlCard.tsx:101
-#: src/components/settings/RemoteControlCard.tsx:121
+#: src/components/settings/RemoteControlCard.tsx:117
+#: src/components/settings/RemoteControlCard.tsx:130
 msgid "正在启动遥控服务…"
 msgstr "Starting the remote service…"
 
@@ -3621,7 +3629,7 @@ msgstr "No matching tracks"
 msgid "没有匹配的缓存歌曲"
 msgstr "No cached song matches"
 
-#: src/components/settings/SettingsNav.tsx:168
+#: src/components/settings/SettingsNav.tsx:172
 msgid "没有匹配的设置"
 msgstr "No matching settings"
 
@@ -3786,8 +3794,8 @@ msgstr "Couldn't clear cached instrumentals"
 #: src/components/common/SearchInput.tsx:64
 #: src/components/common/SearchInput.tsx:65
 #: src/components/player/NowPlaying.tsx:1651
-#: src/components/settings/SettingsNav.tsx:134
-#: src/components/settings/SettingsNav.tsx:135
+#: src/components/settings/SettingsNav.tsx:138
+#: src/components/settings/SettingsNav.tsx:139
 msgid "清除搜索"
 msgstr "Clear search"
 
@@ -3906,9 +3914,13 @@ msgstr "Failed to load user info"
 msgid "用户加载失败"
 msgstr "Failed to load users"
 
+#: src/components/settings/RemoteControlCard.tsx:133
+msgid "用手机浏览器打开下方地址，输入遥控密码即可连接。"
+msgstr "Open the address below in a phone browser and enter the remote password."
+
 #: src/components/settings/RemoteControlCard.tsx:124
-msgid "用手机相机或浏览器扫码打开，可「添加到主屏幕」作为遥控器使用。"
-msgstr "Scan with your phone's camera or browser. You can add it to your home screen to use as a remote."
+#~ msgid "用手机相机或浏览器扫码打开，可「添加到主屏幕」作为遥控器使用。"
+#~ msgstr "Scan with your phone's camera or browser. You can add it to your home screen to use as a remote."
 
 #: src/components/layout/Sidebar.tsx:987
 #: src/components/layout/Sidebar.tsx:1250
@@ -4375,7 +4387,7 @@ msgstr "Resolve"
 msgid "设置"
 msgstr "Settings"
 
-#: src/components/settings/SettingsNav.tsx:121
+#: src/components/settings/SettingsNav.tsx:125
 msgid "设置分类"
 msgstr "Settings categories"
 
@@ -4811,7 +4823,20 @@ msgstr "General"
 msgid "通过{list}找到，部分歌曲已下架，仍可通过换源播放"
 msgstr ""
 
-#: src/components/settings/RemoteControlCard.tsx:93
+#: src/components/settings/RemoteControlCard.tsx:148
+#: src/components/settings/RemoteControlCard.tsx:149
+msgid "遥控密码"
+msgstr "Remote password"
+
+#: src/components/settings/RemoteControlCard.tsx:61
+msgid "遥控密码已更新，已连接的手机需要重新输入"
+msgstr "Remote password updated. Connected phones must enter it again."
+
+#: src/components/settings/RemoteControlCard.tsx:73
+msgid "遥控密码至少需要 4 个字符"
+msgstr "The remote password must be at least 4 characters."
+
+#: src/components/settings/RemoteControlCard.tsx:109
 msgid "遥控端口被占用，请关闭占用该端口的程序后重新开启"
 msgstr "The remote port is already in use. Close the program using it, then turn this on again."
 
@@ -4879,8 +4904,8 @@ msgid "重置"
 msgstr "Reset"
 
 #: src/components/settings/RemoteControlCard.tsx:162
-msgid "重置配对"
-msgstr "Reset pairing"
+#~ msgid "重置配对"
+#~ msgstr "Reset pairing"
 
 #: src/components/common/EmptyState.tsx:56
 #: src/routes/__root.tsx:94
@@ -5064,7 +5089,7 @@ msgstr ""
 msgid "首次安装需要下载约 1 GB 的 Python、TensorFlow 和 Spleeter 运行环境，通常需要 300–600 秒，具体取决于网络速度。"
 msgstr "The first install downloads about 1 GB (Python, TensorFlow, and Spleeter) and usually takes 300–600 seconds, depending on network speed."
 
-#: src/components/settings/RemoteControlCard.tsx:168
+#: src/components/settings/RemoteControlCard.tsx:197
 msgid "首次开启时 Windows 可能弹出防火墙提示，请允许「专用网络」访问。手机与电脑需连接同一网络。"
 msgstr "The first time you turn this on, Windows may show a firewall prompt. Allow access on private networks. Your phone and computer must be on the same network."
 

@@ -210,18 +210,21 @@ export interface RemoteControlInfo {
   port?: number
   /** Phones currently connected. */
   phones?: number
-  /** One pairing link (and QR code) per LAN address of this computer. */
-  urls: Array<{ name: string; address: string; url: string; qr: string }>
+  /** Current remote password (local bridge only). */
+  password?: string
+  passwordSet?: boolean
+  /** One access URL per LAN address of this computer. */
+  urls: Array<{ name: string; address: string; url: string }>
 }
 
 export async function getRemoteControl() {
   return requestJson<RemoteControlInfo>('/remote-control')
 }
 
-/** Turn LAN remote control on/off, or issue a new pairing key. */
+/** Turn LAN remote control on/off, or update the access password. */
 export async function setRemoteControl(patch: {
   enabled?: boolean
-  resetToken?: boolean
+  password?: string
 }) {
   return requestJson<RemoteControlInfo>('/remote-control', {
     method: 'POST',
