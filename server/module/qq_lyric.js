@@ -43,8 +43,13 @@ const normalize = (value) =>
 const artistParts = (value) =>
   String(value ?? '')
     .split(/[/;、,&\s]+/)
-    .map(normalize)
-    .filter(Boolean)
+    .flatMap((part) => {
+      const base = part.replace(/[（(].*$/, '')
+      const aliases = [...part.matchAll(/[（(]([^）)]+)[）)]/g)].map(
+        (match) => match[1],
+      )
+      return [base, ...aliases].map(normalize).filter(Boolean)
+    })
 
 function paidFlag(pay) {
   if (pay && typeof pay === 'object') {
@@ -454,12 +459,23 @@ module.exports = async (query) => {
       .split(/[/;、,&]+/)
       .map((item) => item.trim())
       .filter(Boolean)
-    const firstArtist = artists[0]?.split(/\s+/)[0] ?? ''
+    const aliases = new Set()
+    for (const item of artists) {
+      const base = item.replace(/[（(].*$/, '').trim()
+      if (base) aliases.add(base)
+      for (const match of item.matchAll(/[（(]([^）)]+)[）)]/g)) {
+        const alias = match[1].trim()
+        if (alias) aliases.add(alias)
+      }
+    }
+    const artistNames = [...aliases]
+    const firstArtist = artistNames[0] ?? ''
     const queries = [
-      `${name} ${firstArtist}`.trim(),
       `${name} ${artist}`.trim(),
+      ...artistNames.map((item) => `${name} ${item}`.trim()),
       name,
-      `${firstArtist} ${name}`.trim(),
+      ...artistNames.map((item) => `${item} ${name}`.trim()),
+      `${name} ${firstArtist}`.trim(),
     ]
     const merged = new Map()
     const uniqueQueries = [...new Set(queries)].filter(Boolean)
@@ -476,7 +492,7 @@ module.exports = async (query) => {
       for (const song of batch) merged.set(song.songid, song)
       if (
         batch.some(
-          (song) => score(song, name, artist, duration) >= 120,
+          (song) => score(song, name, artist, duration) >= 150,
         )
       ) {
         break
