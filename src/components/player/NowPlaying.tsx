@@ -972,6 +972,27 @@ export function NowPlaying() {
     },
   })
 
+  // Switching away from a video provider hides the tab; do not leave the
+  // panel scrolled to a tab that no longer exists.
+  useEffect(() => {
+    if (panel === 'sources' && !videoSource) setPanel('queue')
+  }, [panel, videoSource])
+
+  // The embed belongs to one track; a track change must close it.
+  useEffect(() => {
+    setSourceVideoOpen(false)
+  }, [currentSong?.id])
+
+  // Cached video copies may have no page link stored: resolve it as soon as
+  // the song is playing from that provider so 「源视频」 appears immediately.
+  useEffect(() => {
+    if (!videoSource || currentSong?.matchedWebUrl) return
+    void resolveMatchedWebUrl(videoSource)
+  }, [videoSource, currentSong?.id, currentSong?.matchedWebUrl, resolveMatchedWebUrl])
+
+  // Every hook must run before this early return: these three effects used to
+  // sit below it, so an empty queue skipped them and React crashed with
+  // "Rendered fewer hooks than expected" as soon as the queue refilled.
   if (!currentSong) return null
 
   const loadingSource = playing && !sourceReady
@@ -980,16 +1001,20 @@ export function NowPlaying() {
 
 
   const albumId = currentSong.al.id
-  // A self-titled album is the same string as the artist; repeating it makes the
-  // metadata read like a bug. The cover still links to the album.
+  // A self-titled album is the same string as the artist, and a single named
+  // after its own album is the same string as the title right above it.
+  // Repeating either makes the metadata read like a bug, so both are dropped.
+  // The cover still links to the album.
+  const albumLabel = currentSong.al.name.trim().toLowerCase()
   const artistLabel = currentSong.ar
     .map((artist) => artist.name)
     .join(' / ')
     .trim()
     .toLowerCase()
   const showAlbumMeta =
-    Boolean(currentSong.al.name.trim()) &&
-    currentSong.al.name.trim().toLowerCase() !== artistLabel
+    Boolean(albumLabel) &&
+    albumLabel !== artistLabel &&
+    albumLabel !== currentSong.name.trim().toLowerCase()
   const albumAvailable = Boolean(albumId) || currentSong.id > 0
   const openAlbum = () => {
     if (!albumAvailable || albumResolveRef.current) return
@@ -1143,23 +1168,6 @@ export function NowPlaying() {
     setMobileSongView(false)
   }
 
-  // Switching away from a video provider hides the tab; do not leave the
-  // panel scrolled to a tab that no longer exists.
-  useEffect(() => {
-    if (panel === 'sources' && !videoSource) setPanel('queue')
-  }, [panel, videoSource])
-
-  // The embed belongs to one track; a track change must close it.
-  useEffect(() => {
-    setSourceVideoOpen(false)
-  }, [currentSong?.id])
-
-  // Cached video copies may have no page link stored: resolve it as soon as
-  // the song is playing from that provider so 「源视频」 appears immediately.
-  useEffect(() => {
-    if (!videoSource || currentSong?.matchedWebUrl) return
-    void resolveMatchedWebUrl(videoSource)
-  }, [videoSource, currentSong?.id, currentSong?.matchedWebUrl, resolveMatchedWebUrl])
   const renderTabs = (mobile: boolean) => {
     const tabOn = (key: NowPlayingPanel) =>
       panel === key && !(mobile && mobileSongView)
@@ -1419,7 +1427,10 @@ export function NowPlaying() {
           <div
             data-np-view="song"
             className={cn(
-              'flex min-h-0 flex-col items-center justify-center',
+              // No `justify-center` here: the title block is pinned to the same
+              // top edge as the tab row in the right column, and only the
+              // artwork + transport group below it is centred (see `my-auto`).
+              'flex min-h-0 flex-col items-center',
               mobileSongView
                 ? 'max-md:flex-1 max-md:overflow-y-auto'
                 : 'max-md:order-2 max-md:flex-none max-md:pb-1',
@@ -1427,41 +1438,54 @@ export function NowPlaying() {
           >
             <div
               className={cn(
-                'max-w-[var(--np-art-size)] text-center',
+                // `md:pt-6` matches the tab row's `pt-6` in the right column so
+                // both column headers start on the same line. Mobile keeps its
+                // own tab row above this grid, so it needs no extra offset.
+                'max-w-[var(--np-art-size)] text-center md:pt-6',
                 playerStyle === 'vinyl' && 'np-track-info--vinyl',
                 !mobileSongView && 'max-md:hidden',
               )}
             >
-              <div className="flex min-w-0 items-center justify-center gap-1.5">
+              {/* The title owns the centre column so the badges can never push it
+                  off the platter axis: `.np-track-info--vinyl` centres this
+                  block on the record, and a badge in the same centred flex row
+                  used to drag the title left by half the badge width. The
+                  badges hang in the trailing column instead, and the leading
+                  1fr keeps both sides equal. `minmax(0,…)` lets the title
+                  truncate instead of pushing the badges out of the block. */}
+              <div className="grid min-w-0 grid-cols-[minmax(0,1fr)_minmax(0,auto)_minmax(0,1fr)] items-center gap-x-1.5">
+                <span aria-hidden="true" />
                 <h2 className="headline-lg np-track-heading min-w-0 truncate">{currentSong.name}</h2>
-                {currentSong.trialEnd ? (
-                  <span className="shrink-0 rounded-[6px] bg-warn/12 px-1.5 py-0.5 text-[11px] font-semibold text-warn-ink">
-                    <Trans>试听</Trans>
-                  </span>
-                ) : null}
-                {hasMv ? (
-                  <button
-                    type="button"
-                    aria-label={i18n._(msg`切换到视频播放`)}
-                    title={i18n._(msg`切换到视频播放`)}
-                    aria-pressed={mvMode}
-                    onClick={() => void toggleMvMode()}
-                    className="np-mv-badge shrink-0 px-2 py-0.5 text-[11px] font-semibold tracking-wide"
-                  >
-                    {videoBadgeLabel}
-                  </button>
-                ) : null}
-                {videoSource && currentSong.matchedWebUrl ? (
-                  <button
-                    type="button"
-                    aria-label={i18n._(msg`播放源视频`)}
-                    title={i18n._(msg`播放源视频`)}
-                    onClick={() => setSourceVideoOpen(true)}
-                    className="np-mv-badge shrink-0 px-2 py-0.5 text-[11px] font-semibold tracking-wide"
-                  >
-                    <Trans>源视频</Trans>
-                  </button>
-                ) : null}
+                <div className="flex min-w-0 items-center gap-1.5">
+                  {currentSong.trialEnd ? (
+                    <span className="shrink-0 rounded-[6px] bg-warn/12 px-1.5 py-0.5 text-[11px] font-semibold text-warn-ink">
+                      <Trans>试听</Trans>
+                    </span>
+                  ) : null}
+                  {hasMv ? (
+                    <button
+                      type="button"
+                      aria-label={i18n._(msg`切换到视频播放`)}
+                      title={i18n._(msg`切换到视频播放`)}
+                      aria-pressed={mvMode}
+                      onClick={() => void toggleMvMode()}
+                      className="np-mv-badge shrink-0 px-2 py-0.5 text-[11px] font-semibold tracking-wide"
+                    >
+                      {videoBadgeLabel}
+                    </button>
+                  ) : null}
+                  {videoSource && currentSong.matchedWebUrl ? (
+                    <button
+                      type="button"
+                      aria-label={i18n._(msg`播放源视频`)}
+                      title={i18n._(msg`播放源视频`)}
+                      onClick={() => setSourceVideoOpen(true)}
+                      className="np-mv-badge shrink-0 px-2 py-0.5 text-[11px] font-semibold tracking-wide"
+                    >
+                      <Trans>源视频</Trans>
+                    </button>
+                  ) : null}
+                </div>
               </div>
               {currentSong.alia?.[0] ? (
                 <p className="mt-1 truncate text-[12px] text-ink-4">{currentSong.alia[0]}</p>
@@ -1501,65 +1525,70 @@ export function NowPlaying() {
               </div>
             </div>
 
-            <div
-              className={cn(
-                'now-art-stage relative mt-6 mx-auto',
-                !mobileSongView && 'max-md:hidden',
-              )}
-            >
-              {outgoingArt ? (
-                <div
-                  key={outgoingArt.snapshot.song.id}
-                  aria-hidden="true"
-                  className={cn(
-                    'now-art-layer now-art-layer--outgoing',
-                    outgoingArt.direction > 0
-                      ? 'is-exit-next'
-                      : 'is-exit-prev',
-                  )}
-                >
-                  <PlayerArtwork
-                    {...outgoingArt.snapshot}
-                    playing={false}
-                    onOpenAlbum={() => undefined}
-                  />
-                </div>
-              ) : null}
+            {/* `my-auto` centres the artwork + transport in the space left below
+                the pinned title block, and collapses to 0 instead of pushing
+                the artwork up over the title when the window is too short. */}
+            <div className="my-auto flex flex-col items-center">
               <div
-                key={currentSong.id}
-                data-now-playing-art
                 className={cn(
-                  'now-art-layer',
-                  artDirection === 1 && 'is-enter-next',
-                  artDirection === -1 && 'is-enter-prev',
+                  'now-art-stage relative mt-6 mx-auto',
+                  !mobileSongView && 'max-md:hidden',
                 )}
               >
-                <LivePlayerArtwork
-                  song={currentSong}
-                  style={playerStyle}
-                  playing={playing}
-                  holdPosition={holdArtworkPosition}
-                  albumAvailable={albumAvailable}
-                  glowRgb={
-                    palette.colors[0]
-                      ? (() => {
-                          const { r, g, b } = hexToRgb(palette.colors[0])
-                          return `${r} ${g} ${b}`
-                        })()
-                      : undefined
-                  }
-                  onOpenAlbum={openAlbum}
+                {outgoingArt ? (
+                  <div
+                    key={outgoingArt.snapshot.song.id}
+                    aria-hidden="true"
+                    className={cn(
+                      'now-art-layer now-art-layer--outgoing',
+                      outgoingArt.direction > 0
+                        ? 'is-exit-next'
+                        : 'is-exit-prev',
+                    )}
+                  >
+                    <PlayerArtwork
+                      {...outgoingArt.snapshot}
+                      playing={false}
+                      onOpenAlbum={() => undefined}
+                    />
+                  </div>
+                ) : null}
+                <div
+                  key={currentSong.id}
+                  data-now-playing-art
+                  className={cn(
+                    'now-art-layer',
+                    artDirection === 1 && 'is-enter-next',
+                    artDirection === -1 && 'is-enter-prev',
+                  )}
+                >
+                  <LivePlayerArtwork
+                    song={currentSong}
+                    style={playerStyle}
+                    playing={playing}
+                    holdPosition={holdArtworkPosition}
+                    albumAvailable={albumAvailable}
+                    glowRgb={
+                      palette.colors[0]
+                        ? (() => {
+                            const { r, g, b } = hexToRgb(palette.colors[0])
+                            return `${r} ${g} ${b}`
+                          })()
+                        : undefined
+                    }
+                    onOpenAlbum={openAlbum}
+                  />
+                </div>
+              </div>
+              <div className={cn('np-transport-panel mt-5', !mobileSongView && 'max-md:mt-3')}>
+                <NowPlayingTransport
+                  liked={liked}
+                  onToggleLike={toggleLike}
+                  onOpenRelatedVideos={() => void openRelatedVideos()}
+                  videoLoading={videoLoading}
+                  appleBackdrop={backdropStyle === 'apple'}
                 />
               </div>
-            </div>
-            <div className={cn('np-transport-panel mt-5', !mobileSongView && 'max-md:mt-3')}>
-              <NowPlayingTransport
-                liked={liked}
-                onToggleLike={toggleLike}
-                onOpenRelatedVideos={() => void openRelatedVideos()}
-                videoLoading={videoLoading}
-                appleBackdrop={backdropStyle === 'apple'}
-              />
             </div>
 
           </div>
