@@ -8,6 +8,7 @@ import {
   fetchMatchedSongUrl,
   fetchPersonalFm,
   fetchQqLyric,
+  fetchSimilarSongs,
   fetchSongCopyrightRecommendation,
   fetchSongDetail,
   fetchSongUrlInfo,
@@ -428,23 +429,31 @@ async function addQqWordTimings(
   songId: number,
   meta: LyricFallbackMeta | undefined,
   patch: LyricsPatch,
+  force = false,
   forceQq = false,
 ): Promise<LyricsPatch> {
+  const explicit = force || forceQq
   if (
     patch.qqYrc ||
     // A track whose NetEase timeline already carries word timings never needs
     // QQ, unless the user explicitly asks for the QQ version.
-    (!forceQq && patch.yrc) ||
+    (!explicit && patch.yrc) ||
     !meta?.name ||
     // An explicit request is honoured even with word-by-word display off.
-    (!forceQq && !useSettingsStore.getState().wordByWordLyrics) ||
-    qqLyricMisses.has(songId)
+    (!explicit && !useSettingsStore.getState().wordByWordLyrics) ||
+    (!explicit && qqLyricMisses.has(songId))
   ) {
     return patch
   }
 
   let answered = false
-  const request = fetchQqLyric(meta.name, meta.artist, meta.duration)
+  const request = fetchQqLyric(
+    meta.name,
+    meta.artist,
+    meta.duration,
+    undefined,
+    explicit,
+  )
     .then((qq) => {
       answered = true
       return qq?.yrc ? qq : null
@@ -491,7 +500,7 @@ async function loadLyricsPatch(
   if (!force) {
     const cached = await getCachedLyricsPatch(songId)
     if (cached) {
-      const upgraded = await addQqWordTimings(songId, meta, cached, forceQq)
+      const upgraded = await addQqWordTimings(songId, meta, cached, force, forceQq)
       if (upgraded !== cached) void saveCachedLyrics(songId, upgraded)
       return upgraded
     }
@@ -507,7 +516,7 @@ async function loadLyricsPatch(
         yrc: data.yrc,
         isNotLyric: isEmptyLyric(data.lyric) && !data.yrc,
       }
-      const upgraded = await addQqWordTimings(songId, meta, patch, forceQq)
+      const upgraded = await addQqWordTimings(songId, meta, patch, force, forceQq)
       // Save as soon as the response arrives, not only when the track starts.
       void saveCachedLyrics(songId, upgraded)
       return upgraded
@@ -1469,22 +1478,66 @@ export const usePlayerStore = create<PlayerState>()(
               heartError = error
             }
           }
+          // Local playlists, daily lists and albums do not have a numeric
+          // playlist id. Similar songs need no login and are the best fallback
+          // for those queues; personal FM remains the final fallback.
+          if (!recommendations.length) {
+            try {
+              recommendations = await fetchSimilarSongs(song.id)
+            } catch (error) {
+              heartError = heartError ?? error
+            }
+          }
           if (!recommendations.length) {
             try {
               recommendations = await fetchPersonalFm(10)
-            } catch {
-              throw heartError ?? new Error(i18n._(msg`智能播放暂不可用，请先登录`))
+            } catch (error) {
+              heartError = heartError ?? error
             }
           }
+          if (!recommendations.length) {
+            throw (
+              heartError ??
+              new Error(i18n._(msg`暂时没有可推荐歌曲，请稍后再试`))
+            )
+          }
           if (!get().heartMode) return false
-          const queue = get().queue
+          const active = get()
+          const queue = active.queue
           const existing = new Set(queue.map((item) => item.id))
           const additions = recommendations.filter((item) => !existing.has(item.id))
           if (!additions.length) return false
-          const insertIndex = Math.min(get().currentIndex + 1, queue.length)
+          const insertIndex = Math.min(active.currentIndex + 1, queue.length)
           const nextQueue = [...queue]
           nextQueue.splice(insertIndex, 0, ...additions)
+          // Keep the existing random permutation instead of letting the queue
+          // length change rebuild it from scratch. New indices are placed just
+          // after the current song in the shuffle order.
+          let nextShuffle: number[] | null = null
+          if (active.mode === 'random') {
+            ensureShuffleOrder(queue, active.currentIndex)
+            nextShuffle = shuffleOrder.map((index) =>
+              index >= insertIndex ? index + additions.length : index,
+            )
+            const currentShuffleIndex = nextShuffle.indexOf(active.currentIndex)
+            const newIndices = additions.map(
+              (_, index) => insertIndex + index,
+            )
+            nextShuffle.splice(
+              Math.max(0, currentShuffleIndex + 1),
+              0,
+              ...newIndices,
+            )
+          }
           set({ queue: nextQueue })
+          if (nextShuffle) {
+            shuffleOrder = nextShuffle
+            shuffleCursor = Math.max(
+              0,
+              nextShuffle.indexOf(active.currentIndex),
+            )
+            shuffleKey = shuffleQueueKey(nextQueue)
+          }
           return true
         } catch (error) {
           toast.warning(
@@ -1502,7 +1555,12 @@ export const usePlayerStore = create<PlayerState>()(
       const maybeRefillHeart = () => {
         const state = get()
         if (!state.heartMode) return
-        if (state.queue.length - 1 - state.currentIndex < 3) void appendHeartSongs()
+        let remaining = state.queue.length - 1 - state.currentIndex
+        if (state.mode === 'random') {
+          ensureShuffleOrder(state.queue, state.currentIndex)
+          remaining = shuffleOrder.length - 1 - shuffleCursor
+        }
+        if (remaining < 3) void appendHeartSongs()
       }
 
       /** One notice for a whole skip run instead of one toast per broken track. */
