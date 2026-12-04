@@ -48,7 +48,7 @@ import { createCoalescedStorage } from '../lib/persistStorage'
 import { toast } from '../lib/toast'
 import { apiErrorMessage } from '../lib/apiErrors'
 import { i18n } from '../i18n'
-import { useSettingsStore } from './settings'
+import { useSettingsStore, type LyricVersion } from './settings'
 import { useLocalLibraryStore } from './localLibrary'
 import { useVideoPlaybackStore } from './videoPlayback'
 import { useUiStore } from './ui'
@@ -129,8 +129,11 @@ interface PlayerState {
   ensureLyrics: () => Promise<void>
   /** Re-read the current lyric version after the user switches sources. */
   refreshLyrics: () => void
-  /** Drop the current lyric fields/cache and fetch both sources again. */
-  reloadLyrics: () => Promise<void>
+  /**
+   * Switch lyric version. Timelines already on the song are swapped locally;
+   * a version that was never fetched is loaded once (`lyricLoading`).
+   */
+  selectLyricVersion: (version: LyricVersion) => Promise<void>
   /** Replace the current track with a matched provider source (manual picker). */
   switchToOtherSource: (source?: string, force?: boolean) => Promise<void>
   /** Play one specific bilibili / YouTube video for the current song. */
@@ -425,26 +428,40 @@ async function addQqWordTimings(
   songId: number,
   meta: LyricFallbackMeta | undefined,
   patch: LyricsPatch,
+  forceQq = false,
 ): Promise<LyricsPatch> {
   if (
-    patch.yrc ||
     patch.qqYrc ||
+    // A track whose NetEase timeline already carries word timings never needs
+    // QQ, unless the user explicitly asks for the QQ version.
+    (!forceQq && patch.yrc) ||
     !meta?.name ||
-    !useSettingsStore.getState().wordByWordLyrics ||
+    // An explicit request is honoured even with word-by-word display off.
+    (!forceQq && !useSettingsStore.getState().wordByWordLyrics) ||
     qqLyricMisses.has(songId)
   ) {
     return patch
   }
 
+  let answered = false
   const request = fetchQqLyric(meta.name, meta.artist, meta.duration)
-    .then((qq) => (qq?.yrc ? qq : null))
+    .then((qq) => {
+      answered = true
+      return qq?.yrc ? qq : null
+    })
     .catch(() => {
       // A missing endpoint / 404 is not worth retrying for every lyric load.
+      answered = true
       qqLyricMisses.add(songId)
       return null
     })
   const qq = await Promise.race([request, sleep(QQ_LYRIC_WAIT_MS)])
-  if (!qq?.yrc) return patch
+  if (!qq?.yrc) {
+    // Remember a real "no QRC" answer so switching versions later does not
+    // repeat the lookup; a lookup that merely timed out may be retried.
+    if (answered) qqLyricMisses.add(songId)
+    return patch
+  }
 
   // Keep the NetEase timeline intact. QQ is stored separately; readLyrics()
   // chooses it automatically only when the text is close enough.
@@ -469,11 +486,12 @@ async function loadLyricsPatch(
   songId: number,
   meta?: LyricFallbackMeta,
   force = false,
+  forceQq = false,
 ): Promise<LyricsPatch | null> {
   if (!force) {
     const cached = await getCachedLyricsPatch(songId)
     if (cached) {
-      const upgraded = await addQqWordTimings(songId, meta, cached)
+      const upgraded = await addQqWordTimings(songId, meta, cached, forceQq)
       if (upgraded !== cached) void saveCachedLyrics(songId, upgraded)
       return upgraded
     }
@@ -489,7 +507,7 @@ async function loadLyricsPatch(
         yrc: data.yrc,
         isNotLyric: isEmptyLyric(data.lyric) && !data.yrc,
       }
-      const upgraded = await addQqWordTimings(songId, meta, patch)
+      const upgraded = await addQqWordTimings(songId, meta, patch, forceQq)
       // Save as soon as the response arrives, not only when the track starts.
       void saveCachedLyrics(songId, upgraded)
       return upgraded
@@ -1987,57 +2005,71 @@ export const usePlayerStore = create<PlayerState>()(
           set({ lyricLines: readLyrics(song) })
         },
 
-        async reloadLyrics() {
+        async selectLyricVersion(version) {
+          const settings = useSettingsStore.getState()
+          const previous = settings.lyricVersion
+          // Flip the setting first: the segmented control should react at once
+          // and any lyric re-read while the request runs uses the new choice.
+          settings.setLyricVersion(version)
+
           const state = get()
           const index = state.currentIndex
           const song = state.queue[index]
           if (!song) return
-          const cleared: Song = {
-            ...song,
-            lyric: '',
-            tlyric: '',
-            yrc: '',
-            qqYrc: '',
-            qqTlyric: '',
-            qqLyricCompatible: false,
-            isNotLyric: false,
+
+          // Both timelines usually travel together on the song, so switching is
+          // a local re-read. Only a version that was never fetched (QQ for a
+          // track whose NetEase lyrics carried word timings, or NetEase for a
+          // cached QQ-only copy) needs the network — and only once.
+          const needsQq = version === 'qq' && !song.qqYrc
+          const needsNetease = version === 'netease' && !song.lyric && !song.yrc
+          if (!needsQq && !needsNetease) {
+            get().refreshLyrics()
+            return
           }
-          qqLyricMisses.delete(song.id)
-          if (song.alternativeSongId) {
-            qqLyricMisses.delete(song.alternativeSongId)
-          }
-          patchSong(index, cleared)
-          set({ lyricLoading: true, lyricLines: [] })
-          try {
-            const patch = await loadBestSongLyrics(
-              cleared,
-              song.alternativeSongId,
-              undefined,
-              true,
+          // A track load already owns the loading state (and will apply the
+          // version we just selected when it lands).
+          if (state.lyricLoading) return
+
+          const fallback = () => {
+            useSettingsStore.getState().setLyricVersion(previous)
+            set({ lyricLoading: false })
+            get().refreshLyrics()
+            toast.info(
+              needsQq
+                ? i18n._(msg`QQ 音乐暂无逐字歌词`)
+                : i18n._(msg`暂时没有其他可用的歌词版本`),
             )
+          }
+
+          set({ lyricLoading: true })
+          try {
+            const patch = needsQq
+              ? await loadLyricsPatch(song.id, lyricMeta(song), false, true)
+              : await loadLyricsPatch(song.id, lyricMeta(song))
             const active = get()
-            if (
-              active.currentIndex !== index ||
-              active.queue[index]?.id !== song.id
-            ) {
-              return
-            }
+            if (active.queue[active.currentIndex]?.id !== song.id) return
             if (!patch) {
-              set({ lyricLoading: false })
-              toast.error(i18n._(msg`重新加载歌词失败`))
+              fallback()
               return
             }
-            patchSong(index, patch)
-            set({
-              lyricLines: readLyrics({ ...cleared, ...patch }),
-              lyricLoading: false,
-            })
-            toast.success(i18n._(msg`歌词已重新加载`))
-          } catch {
-            if (get().currentIndex === index) {
-              set({ lyricLoading: false })
+            patchSong(active.currentIndex, patch)
+            void saveCachedLyrics(song.id, patch)
+            const merged = get().queue[get().currentIndex] ?? song
+            const usable =
+              version === 'qq'
+                ? Boolean(merged.qqYrc)
+                : version === 'netease'
+                  ? Boolean(merged.lyric || merged.yrc)
+                  : Boolean(merged.lyric || merged.yrc || merged.qqYrc)
+            if (!usable) {
+              fallback()
+              return
             }
-            toast.error(i18n._(msg`重新加载歌词失败`))
+            set({ lyricLoading: false })
+            get().refreshLyrics()
+          } catch {
+            if (get().queue[get().currentIndex]?.id === song.id) fallback()
           }
         },
 

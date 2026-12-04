@@ -2285,6 +2285,12 @@ html.desktop .app-window {
   color: var(--menu-fg);
 }
 
+/* The lyric-version control locks while its missing timeline is being fetched. */
+.menu-segmented__option:disabled {
+  cursor: default;
+  opacity: 0.55;
+}
+
 .menu-segmented__option.is-selected {
   background: var(--menu-thumb);
   box-shadow: var(--menu-thumb-shadow);

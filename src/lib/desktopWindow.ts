@@ -28,11 +28,25 @@ export function desktopPlatform(): DesktopPlatform | null {
   return null
 }
 
-export function getWindowState() {
+/**
+ * The `/window-*` endpoints live on the Electrobun main-process bridge, which
+ * only exists when the preload injected `__electrobunPlatform`. A browser tab
+ * (or the Tauri webview, which has its own decorations) has no bridge, and
+ * probing 127.0.0.1:13002 there only produced failed `window-state` requests.
+ * Async on purpose: callers attach `.catch()` to the returned promise.
+ */
+async function requireWindowBridge() {
+  if (desktopPlatform() !== null) return
+  throw new Error('window bridge is unavailable outside the desktop shell')
+}
+
+export async function getWindowState() {
+  await requireWindowBridge()
   return requestJson<WindowState>('/window-state')
 }
 
 async function windowAction(action: WindowAction) {
+  await requireWindowBridge()
   return requestJson<WindowState>(`/window-action?action=${action}`, { method: 'POST' })
 }
 

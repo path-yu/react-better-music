@@ -15,7 +15,6 @@ import {
   Moon,
   PictureInPicture2,
   Radio,
-  RefreshCw,
   Subtitles,
   WholeWord,
 } from 'lucide-react'
@@ -84,18 +83,23 @@ function MenuChoice<T extends string>({
   value,
   options,
   onChange,
+  loading = false,
 }: {
   icon: ReactNode
   label: string
   value: T
   options: ReadonlyArray<{ value: T; label: MessageDescriptor }>
   onChange: (value: T) => void
+  /** A switch is fetching its data; lock the control and show a spinner. */
+  loading?: boolean
 }) {
   const { i18n } = useLingui()
   return (
-    <div role="group" aria-label={label}>
+    <div role="group" aria-label={label} aria-busy={loading || undefined}>
       <div className="menu-item menu-item--static">
-        <span className="menu-item__icon">{icon}</span>
+        <span className="menu-item__icon">
+          {loading ? <Loader2 className="animate-spin" /> : icon}
+        </span>
         <span className="menu-item__label">{label}</span>
       </div>
       <div className="menu-segmented" role="radiogroup" aria-label={label}>
@@ -107,6 +111,7 @@ function MenuChoice<T extends string>({
               type="button"
               role="radio"
               aria-checked={selected}
+              disabled={loading}
               onClick={() => onChange(option.value)}
               className={cn('menu-segmented__option', selected && 'is-selected')}
             >
@@ -191,14 +196,14 @@ export function MorePlaybackOptions({
   const lyricFontSize = useSettingsStore((state) => state.lyricFontSize)
   const setLyricFontSize = useSettingsStore((state) => state.setLyricFontSize)
   const lyricVersion = useSettingsStore((state) => state.lyricVersion)
-  const setLyricVersion = useSettingsStore((state) => state.setLyricVersion)
-  const refreshLyrics = usePlayerStore((state) => state.refreshLyrics)
-  const reloadLyrics = usePlayerStore((state) => state.reloadLyrics)
+  const selectLyricVersion = usePlayerStore(
+    (state) => state.selectLyricVersion,
+  )
+  const lyricLoading = usePlayerStore((state) => state.lyricLoading)
   const wordByWordLyrics = useSettingsStore((state) => state.wordByWordLyrics)
   const setWordByWordLyrics = useSettingsStore(
     (state) => state.setWordByWordLyrics,
   )
-  const appleLyricsEffect = useSettingsStore((state) => state.appleLyricsEffect)
   const setPreferredSource = useSettingsStore((state) => state.setPreferredSource)
   const switchingSource = usePlayerStore((state) => state.switchingSource)
   const switchToOtherSource = usePlayerStore((state) => state.switchToOtherSource)
@@ -600,47 +605,26 @@ export function MorePlaybackOptions({
         icon={<WholeWord />}
         label={<Trans>逐字播放</Trans>}
         title={i18n._(msg`关闭后只高亮整行，不做逐字动画`)}
-        description={
-          // Apple Music 动效 only wipes lyrics that carry real syllable
-          // timings; the classic view also animates estimated LRC timings.
-          appleLyricsEffect ? (
-            <Trans>Apple Music 动效下，仅逐字歌词逐字擦亮，普通歌词整行高亮</Trans>
-          ) : (
-            <Trans>普通歌词按估算时间逐字填充</Trans>
-          )
-        }
         checked={wordByWordLyrics}
         onToggle={() => setWordByWordLyrics(!wordByWordLyrics)}
       />
-      {currentSong?.qqYrc ? (
+      {/* Always offered: switching to a version that was not fetched yet loads
+          it (see `selectLyricVersion`), which is the only way to reach QQ's
+          word timings for tracks whose NetEase lyrics already had them. */}
+      {currentSong ? (
         <MenuChoice
           icon={<Languages />}
           label={i18n._(msg`歌词版本`)}
           value={lyricVersion}
+          loading={lyricLoading}
           options={[
             { value: 'auto', label: msg`自动` },
             { value: 'netease', label: msg`网易云` },
             { value: 'qq', label: msg`QQ 逐字` },
           ]}
-          onChange={(value) => {
-            setLyricVersion(value)
-            refreshLyrics()
-          }}
+          onChange={(value) => void selectLyricVersion(value)}
         />
       ) : null}
-      <button
-        type="button"
-        role="menuitem"
-        onClick={() => void reloadLyrics()}
-        className="menu-item"
-      >
-        <span className="menu-item__icon">
-          <RefreshCw />
-        </span>
-        <span className="menu-item__label">
-          <Trans>重新加载歌词</Trans>
-        </span>
-      </button>
       {LYRIC_DISPLAY_OPTIONS.length ? (
         <MenuChoice
           icon={<Languages />}

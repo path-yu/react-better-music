@@ -21,12 +21,19 @@ const NO_DRAG_CLASS = 'electrobun-webkit-app-region-no-drag'
  */
 export function NowPlayingTitleBar() {
   const { i18n } = useLingui()
-  const nativeControls = desktopPlatform() === 'macos'
+  const platform = desktopPlatform()
+  // Electrobun's preload is the only thing that injects `__electrobunPlatform`.
+  // Without it this bar has nothing to talk to: the browser build used to poll
+  // `/window-state` on mount and on every focus (0-byte requests to the local
+  // bridge port) and drew caption buttons that could not work. Tauri has
+  // native decorations instead, so it gets no bar either.
+  const desktopChrome = platform !== null
+  const nativeControls = platform === 'macos'
   const tauri = isTauriApp()
   const [maximized, setMaximized] = useState(false)
 
   useEffect(() => {
-    if (nativeControls) return
+    if (!desktopChrome || nativeControls) return
     let active = true
     let timer: number | undefined
 
@@ -53,7 +60,7 @@ export function NowPlayingTitleBar() {
       window.removeEventListener('resize', scheduleSync)
       window.removeEventListener('focus', sync)
     }
-  }, [nativeControls])
+  }, [desktopChrome, nativeControls])
 
   const handleToggleMaximize = () => {
     void toggleMaximizeWindow()
@@ -65,6 +72,8 @@ export function NowPlayingTitleBar() {
     if ((event.target as HTMLElement).closest('button')) return
     handleToggleMaximize()
   }
+
+  if (!desktopChrome) return null
 
   return (
     <div
