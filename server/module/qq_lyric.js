@@ -12,6 +12,7 @@ const UA =
 const SEARCH_URL = 'https://c.y.qq.com/soso/fcgi-bin/search_for_qq_cp'
 const MODERN_SEARCH_URL = 'https://u.y.qq.com/cgi-bin/musicu.fcg'
 const SMARTBOX_URL = 'https://c.y.qq.com/splcloud/fcgi-bin/smartbox_new.fcg'
+const SONG_DETAIL_URL = 'https://c.y.qq.com/v8/fcg-bin/fcg_play_single_song.fcg'
 const LYRIC_URL = 'https://c.y.qq.com/qqmusic/fcgi-bin/lyric_download.fcg'
 const REFERERS = ['https://c.y.qq.com/', 'https://y.qq.com/']
 
@@ -243,6 +244,24 @@ async function getJson(url, params, referer) {
   })
 }
 
+async function fetchSongDuration(songmid) {
+  if (!songmid) return 0
+  for (const referer of REFERERS) {
+    try {
+      const data = await getJson(
+        SONG_DETAIL_URL,
+        { songmid, format: 'json' },
+        referer,
+      )
+      const song = data?.data?.[0]
+      if (song) return Number(song.interval) || 0
+    } catch {
+      // Duration is an optimisation; the QRC duration guard still protects us.
+    }
+  }
+  return 0
+}
+
 async function searchSmartbox(keyword) {
   for (const referer of REFERERS) {
     try {
@@ -253,14 +272,16 @@ async function searchSmartbox(keyword) {
       )
       const list = data?.data?.song?.itemlist
       if (Array.isArray(list) && list.length) {
-        return list.map((song) => ({
-          songid: song.id,
-          songmid: song.mid,
-          songname: song.name,
-          singer: [{ name: song.singer }],
-          interval: 0,
-          pay: 0,
-        }))
+        return Promise.all(
+          list.map(async (song) => ({
+            songid: song.id,
+            songmid: song.mid,
+            songname: song.name,
+            singer: [{ name: song.singer }],
+            interval: (await fetchSongDuration(song.mid)) || 0,
+            pay: 0,
+          })),
+        )
       }
     } catch {
       // Try the next referer.
@@ -337,6 +358,18 @@ function extractQrc(decrypted) {
 const sanitizeWord = (value) =>
   value.replace(/\(/g, '（').replace(/\)/g, '）').replace(/[\r\n]/g, ' ')
 
+/** Last timed line end; compares the lyric timeline with the audio length. */
+function qrcDurationMs(qrc) {
+  let end = 0
+  for (const rawLine of qrc.split(/\r?\n/)) {
+    const match = rawLine.trim().match(/^\[(\d+),(\d+)\]/)
+    if (match) {
+      end = Math.max(end, Number(match[1]) + Number(match[2]))
+    }
+  }
+  return end
+}
+
 /**
  * QRC:   [0,1080]一(0,108)路(108,108)...
  * YRC:   [0,1080](0,108,0)一(108,108,0)路...
@@ -412,9 +445,11 @@ async function fetchQrc(songid, referer) {
   const encrypted = cdata(xml, 'content')
   if (!encrypted) return { yrc: '', tlyric: '' }
   const decrypted = decryptQrc(encrypted)
+  const qrc = extractQrc(decrypted)
   return {
-    yrc: qrcToYrc(extractQrc(decrypted)),
+    yrc: qrcToYrc(qrc),
     tlyric: parseTranslation(cdata(xml, 'contentts')),
+    duration: qrcDurationMs(qrc),
   }
 }
 
@@ -567,6 +602,7 @@ module.exports = async (query) => {
           },
           yrc: result.yrc,
           tlyric: result.tlyric,
+          duration: result.duration,
         },
       },
     }

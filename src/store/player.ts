@@ -434,7 +434,10 @@ async function addQqWordTimings(
 ): Promise<LyricsPatch> {
   const explicit = force || forceQq
   if (
-    patch.qqYrc ||
+    // Only an existing QQ timeline is reused for normal/automatic loading;
+    // an explicit "QQ 逐字" selection must re-match so stale 226s/3:46 data
+    // cannot survive after the matcher has improved.
+    (!explicit && patch.qqYrc) ||
     // A track whose NetEase timeline already carries word timings never needs
     // QQ, unless the user explicitly asks for the QQ version.
     (!explicit && patch.yrc) ||
@@ -480,8 +483,15 @@ async function addQqWordTimings(
     yrc: patch.yrc,
   })
   const qqLines = buildLyricLines({ yrc: qq.yrc })
+  // A different edit can share the same text but have a longer intro/outro.
+  // In that case the QRC clock is not usable for automatic playback.
+  const qqDuration = qq.matched?.duration || qq.duration
+  const durationMismatch =
+    Boolean(meta.duration && qqDuration) &&
+    Math.abs((meta.duration ?? 0) - (qqDuration ?? 0)) > 20_000
   const compatible =
-    !neteaseLines.length || lyricLinesAreSimilar(neteaseLines, qqLines)
+    !durationMismatch &&
+    (!neteaseLines.length || lyricLinesAreSimilar(neteaseLines, qqLines))
   return {
     ...patch,
     qqYrc: qq.yrc,
@@ -2079,7 +2089,9 @@ export const usePlayerStore = create<PlayerState>()(
           // a local re-read. Only a version that was never fetched (QQ for a
           // track whose NetEase lyrics carried word timings, or NetEase for a
           // cached QQ-only copy) needs the network — and only once.
-          const needsQq = version === 'qq' && !song.qqYrc
+          // Always re-match when the user explicitly picks QQ. This replaces
+          // stale data from a previously matched (wrong-length) edition.
+          const needsQq = version === 'qq'
           const needsNetease = version === 'netease' && !song.lyric && !song.yrc
           if (!needsQq && !needsNetease) {
             get().refreshLyrics()

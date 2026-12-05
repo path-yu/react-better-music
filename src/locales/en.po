@@ -9,7 +9,7 @@ msgstr ""
 
 #. placeholder {0}: album.size
 #: src/components/cards/AlbumCard.tsx:59
-#: src/routes/artist/$id.tsx:1004
+#: src/routes/artist/$id.tsx:1006
 msgid " · {0} 首"
 msgstr " · {0} tracks"
 
@@ -22,7 +22,7 @@ msgid "（最多 3 个）"
 msgstr "(up to 3)"
 
 #. placeholder {0}: formatNumber(profile.mvSize)
-#: src/routes/artist/$id.tsx:768
+#: src/routes/artist/$id.tsx:770
 msgid "{0} 个 MV"
 msgstr "{0} MVs"
 
@@ -52,7 +52,7 @@ msgid "{0} 发行"
 msgstr "Released {0}"
 
 #. placeholder {0}: formatNumber(profile.albumSize)
-#: src/routes/artist/$id.tsx:764
+#: src/routes/artist/$id.tsx:766
 msgid "{0} 张专辑"
 msgstr "{0} albums"
 
@@ -94,7 +94,7 @@ msgid "{0} 等 {1} 首"
 msgstr "{0} and more · {1} tracks"
 
 #. placeholder {0}: formatNumber(artist.fansCount)
-#: src/routes/artist/$id.tsx:1076
+#: src/routes/artist/$id.tsx:1078
 msgid "{0} 粉丝"
 msgstr "{0} fans"
 
@@ -121,7 +121,7 @@ msgid "{0} 首 · {1}"
 msgstr "{0} tracks · {1}"
 
 #. placeholder {0}: formatNumber(profile.musicSize)
-#: src/routes/artist/$id.tsx:760
+#: src/routes/artist/$id.tsx:762
 msgid "{0} 首单曲"
 msgstr "{0} tracks"
 
@@ -139,7 +139,7 @@ msgstr "{0} songs"
 
 #. placeholder {0}: now.getMonth() + 1
 #. placeholder {1}: now.getDate()
-#: src/routes/index.tsx:446
+#: src/routes/index.tsx:445
 msgid "{0}月{1}日"
 msgstr "{0}/{1}"
 
@@ -168,17 +168,17 @@ msgid "{value}年"
 msgstr "{value}"
 
 #. placeholder {0}: effectiveSong.name
-#: src/store/player.ts:1418
+#: src/store/player.ts:1425
 msgid "「{0}」VIP 歌曲已为你匹配其他音源播放"
 msgstr "「{0}」VIP track matched to another source"
 
 #. placeholder {0}: effectiveSong.name
-#: src/store/player.ts:1427
+#: src/store/player.ts:1434
 msgid "「{0}」已为你切换到其他可播放版本"
 msgstr ""
 
 #. placeholder {0}: effectiveSong.name
-#: src/store/player.ts:1417
+#: src/store/player.ts:1424
 msgid "「{0}」暂无官方音源，已为你匹配其他音源播放"
 msgstr "「{0}」has no official source; matched another source"
 
@@ -194,7 +194,7 @@ msgstr "12 seconds"
 msgid "128 kbps（更小）"
 msgstr "128 kbps (smaller)"
 
-#: src/components/player/MorePlaybackOptions.tsx:51
+#: src/components/player/MorePlaybackOptions.tsx:53
 msgid "15 分钟"
 msgstr "15 minutes"
 
@@ -210,7 +210,7 @@ msgstr "2 seconds"
 msgid "256 kbps"
 msgstr "256 kbps"
 
-#: src/components/player/MorePlaybackOptions.tsx:52
+#: src/components/player/MorePlaybackOptions.tsx:54
 msgid "30 分钟"
 msgstr "30 minutes"
 
@@ -226,7 +226,7 @@ msgstr "4 seconds"
 msgid "6 秒"
 msgstr "6 seconds"
 
-#: src/components/player/MorePlaybackOptions.tsx:53
+#: src/components/player/MorePlaybackOptions.tsx:55
 msgid "60 分钟"
 msgstr "60 minutes"
 
@@ -234,7 +234,7 @@ msgstr "60 minutes"
 msgid "8 秒"
 msgstr "8 seconds"
 
-#: src/components/player/MorePlaybackOptions.tsx:54
+#: src/components/player/MorePlaybackOptions.tsx:56
 msgid "90 分钟"
 msgstr "90 minutes"
 
@@ -325,11 +325,11 @@ msgstr "OGG / Vorbis"
 #~ msgid "OI 音乐"
 #~ msgstr "OI Music"
 
-#: src/components/player/MorePlaybackOptions.tsx:623
+#: src/components/player/MorePlaybackOptions.tsx:718
 msgid "QQ 逐字"
 msgstr "QQ word-timed"
 
-#: src/store/player.ts:2098
+#: src/store/player.ts:2105
 msgid "QQ 音乐暂无逐字歌词"
 msgstr ""
 
@@ -520,7 +520,7 @@ msgstr "Don't ask again"
 #: src/lib/queueSource.ts:9
 #: src/routes/albums/$id.tsx:46
 #: src/routes/albums/$id.tsx:246
-#: src/routes/artist/$id.tsx:812
+#: src/routes/artist/$id.tsx:814
 #: src/routes/library.tsx:174
 #: src/routes/library.tsx:693
 #: src/routes/search.tsx:761
@@ -603,8 +603,8 @@ msgstr "Crossfade duration"
 msgid "交叉渐入渐出"
 msgstr "Crossfade"
 
-#: src/store/player.ts:568
-#: src/store/player.ts:1404
+#: src/store/player.ts:575
+#: src/store/player.ts:1411
 msgid "亲爱的，暂无版权，已为你跳过"
 msgstr "Sorry, this track is unavailable due to copyright; skipping"
 
@@ -637,7 +637,7 @@ msgstr "Already checked in today"
 msgid "今日 {0} 首"
 msgstr "Today · {0} tracks"
 
-#: src/routes/index.tsx:465
+#: src/routes/index.tsx:464
 msgid "今日为你推荐"
 msgstr "Recommended for You Today"
 
@@ -802,7 +802,7 @@ msgstr "{0} charts"
 #~ msgstr "{0} songs from {1} albums"
 
 #. placeholder {0}: filteredAllSongs.length
-#: src/routes/artist/$id.tsx:885
+#: src/routes/artist/$id.tsx:887
 msgid "共 {0} 首，来自 {allAlbumCount} 张专辑"
 msgstr ""
 
@@ -822,7 +822,7 @@ msgid "共 {0} 首歌曲"
 msgstr "{0} tracks"
 
 #. placeholder {0}: songs.length
-#: src/routes/artist/$id.tsx:852
+#: src/routes/artist/$id.tsx:854
 msgid "共 {0} 首热门单曲"
 msgstr "{0} popular tracks"
 
@@ -870,7 +870,7 @@ msgstr "Following"
 msgid "关注失败"
 msgstr "Failed to follow"
 
-#: src/routes/artist/$id.tsx:737
+#: src/routes/artist/$id.tsx:739
 msgid "关注歌手"
 msgstr "Follow artist"
 
@@ -892,7 +892,7 @@ msgstr "Followed users"
 
 #: src/components/layout/TitleBar.tsx:184
 #: src/components/layout/WindowControls.tsx:90
-#: src/components/player/MorePlaybackOptions.tsx:546
+#: src/components/player/MorePlaybackOptions.tsx:634
 #: src/components/player/NowPlayingTitleBar.tsx:113
 #: src/components/player/QueuePanel.tsx:329
 msgid "关闭"
@@ -905,7 +905,7 @@ msgid "关闭到托盘"
 msgstr "Close to tray"
 
 #: src/components/player/ImmersivePlayerBar.tsx:438
-#: src/components/player/MorePlaybackOptions.tsx:607
+#: src/components/player/MorePlaybackOptions.tsx:695
 msgid "关闭后只高亮整行，不做逐字动画"
 msgstr "When off, only the whole line is highlighted; no word-by-word animation"
 
@@ -913,7 +913,7 @@ msgstr "When off, only the whole line is highlighted; no word-by-word animation"
 #~ msgid "关闭后只高亮整行。Apple Music 动效下，普通歌词没有逐字时间，始终整行高亮"
 #~ msgstr ""
 
-#: src/components/player/MorePlaybackOptions.tsx:595
+#: src/components/player/MorePlaybackOptions.tsx:683
 msgid "关闭定时器"
 msgstr "Turn off timer"
 
@@ -1079,7 +1079,7 @@ msgid "切换到视频播放"
 msgstr "Switch to video"
 
 #: src/components/player/SourceResultsPanel.tsx:115
-#: src/store/player.ts:2366
+#: src/store/player.ts:2373
 msgid "切换播放源失败，请稍后再试"
 msgstr "Failed to switch source, try again later"
 
@@ -1087,12 +1087,12 @@ msgstr "Failed to switch source, try again later"
 #~ msgid "切换界面语言，语言资源加载后立即生效。"
 #~ msgstr ""
 
-#: src/components/player/MorePlaybackOptions.tsx:382
+#: src/components/player/MorePlaybackOptions.tsx:470
 msgid "切换音源"
 msgstr "Switch source"
 
-#: src/store/player.ts:2259
-#: src/store/player.ts:2433
+#: src/store/player.ts:2266
+#: src/store/player.ts:2440
 msgid "切换音源失败，请稍后再试"
 msgstr "Failed to switch sources. Try again later."
 
@@ -1196,7 +1196,7 @@ msgstr "Joined {0}"
 msgid "加载更多"
 msgstr "Load more"
 
-#: src/routes/artist/$id.tsx:1020
+#: src/routes/artist/$id.tsx:1022
 msgid "加载更多专辑"
 msgstr "Load more albums"
 
@@ -1275,7 +1275,7 @@ msgstr ""
 
 #: src/components/layout/Sidebar.tsx:99
 #: src/components/layout/TitleBar.tsx:28
-#: src/routes/index.tsx:386
+#: src/routes/index.tsx:385
 #: src/routes/latest-music.tsx:57
 #: src/routes/latest-mv.tsx:101
 #: src/routes/songlists/index.tsx:255
@@ -1482,7 +1482,7 @@ msgstr "Image must be 5 MB or smaller"
 msgid "图片解析失败"
 msgstr "Couldn't decode the image"
 
-#: src/components/player/MorePlaybackOptions.tsx:503
+#: src/components/player/MorePlaybackOptions.tsx:591
 msgid "在 YouTube 查看视频"
 msgstr "Open the video on YouTube"
 
@@ -1490,7 +1490,7 @@ msgstr "Open the video on YouTube"
 msgid "在主页右键歌单或专辑，添加一个快捷方式"
 msgstr "Right-click a playlist or album on the home page to add a shortcut."
 
-#: src/components/player/MorePlaybackOptions.tsx:501
+#: src/components/player/MorePlaybackOptions.tsx:589
 msgid "在哔哩哔哩查看视频"
 msgstr "Open the video on Bilibili"
 
@@ -1607,7 +1607,7 @@ msgstr "Full chart"
 msgid "官方榜"
 msgstr "Official charts"
 
-#: src/routes/index.tsx:495
+#: src/routes/index.tsx:494
 msgid "官方榜单"
 msgstr "Official Charts"
 
@@ -1723,7 +1723,7 @@ msgstr "Expand sidebar"
 msgid "展开全部"
 msgstr "Show all"
 
-#: src/routes/artist/$id.tsx:969
+#: src/routes/artist/$id.tsx:971
 msgid "展开全部歌曲"
 msgstr "Show all songs"
 
@@ -1745,7 +1745,7 @@ msgid "已允许开发者工具，重启应用后完全生效"
 msgstr "Developer tools enabled. Restart the app to apply fully."
 
 #: src/routes/artist/$id.tsx:414
-#: src/routes/artist/$id.tsx:737
+#: src/routes/artist/$id.tsx:739
 #: src/routes/users/$id.tsx:220
 #: src/routes/users/$id.tsx:334
 msgid "已关注"
@@ -1756,7 +1756,7 @@ msgstr "Following"
 #~ msgid "已关闭"
 #~ msgstr "Off"
 
-#: src/store/player.ts:1933
+#: src/store/player.ts:1940
 msgid "已关闭心动模式"
 msgstr "Heart Mode turned off"
 
@@ -1764,21 +1764,21 @@ msgstr "Heart Mode turned off"
 msgid "已关闭睡眠定时器"
 msgstr "Sleep timer turned off"
 
-#: src/store/player.ts:2243
+#: src/store/player.ts:2250
 msgid "已切换到其他音源"
 msgstr "Switched to another source"
 
-#: src/store/player.ts:2357
+#: src/store/player.ts:2364
 msgid "已切换到所选播放源"
 msgstr "Switched to the selected source"
 
-#: src/store/player.ts:2431
+#: src/store/player.ts:2438
 msgid "已切换到推荐版本"
 msgstr "Switched to the recommended edition"
 
-#: src/store/player.ts:2196
-#: src/store/player.ts:2296
-#: src/store/player.ts:2380
+#: src/store/player.ts:2203
+#: src/store/player.ts:2303
+#: src/store/player.ts:2387
 msgid "已切换到缓存的音源"
 msgstr "Switched to the cached source"
 
@@ -1787,7 +1787,7 @@ msgid "已创建歌单「{name}」"
 msgstr "Created playlist “{name}”"
 
 #. placeholder {0}: albums.length
-#: src/routes/artist/$id.tsx:959
+#: src/routes/artist/$id.tsx:961
 msgid "已加载 {0} 张专辑"
 msgstr "{0} albums loaded"
 
@@ -1901,7 +1901,7 @@ msgid "已暂停"
 msgstr "Paused"
 
 #. placeholder {0}: additions.length
-#: src/store/player.ts:1845
+#: src/store/player.ts:1852
 msgid "已添加 {0} 首歌曲到播放列表"
 msgstr "Added {0} tracks to the queue"
 
@@ -1926,8 +1926,8 @@ msgstr ""
 msgid "已移到第 {position} 位，共 {total} 首"
 msgstr ""
 
-#: src/components/player/MorePlaybackOptions.tsx:435
-#: src/components/player/MorePlaybackOptions.tsx:478
+#: src/components/player/MorePlaybackOptions.tsx:523
+#: src/components/player/MorePlaybackOptions.tsx:566
 msgid "已缓存"
 msgstr "Cached"
 
@@ -1947,7 +1947,7 @@ msgstr ""
 #~ msgid "已超过 30 秒没有新进度，可能是无法连接 GitHub。请检查网络或代理设置，下载会在超时后自动报错。"
 #~ msgstr ""
 
-#: src/store/player.ts:1576
+#: src/store/player.ts:1583
 msgid "已跳过 {skipped} 首无法播放的歌曲"
 msgstr "Skipped {skipped} tracks that couldn't be played"
 
@@ -2023,16 +2023,24 @@ msgstr ""
 msgid "开始播放缓存音乐"
 msgstr "Playing cached music"
 
+#: src/components/player/MorePlaybackOptions.tsx:709
+msgid "当前 QQ 逐字"
+msgstr "Now: QQ word-timed"
+
+#: src/components/player/MorePlaybackOptions.tsx:710
+msgid "当前 网易云"
+msgstr "Now: NetEase"
+
 #: src/components/player/SourcePicker.tsx:102
 msgid "当前：{currentLabel}"
 msgstr "Current: {currentLabel}"
 
 #. placeholder {0}: prefetched.trialEnd
-#: src/store/player.ts:1295
+#: src/store/player.ts:1302
 msgid "当前仅可试听 {0} 秒，登录或开通会员后可播放完整版"
 msgstr "Preview only ({0}s). Sign in or get VIP for the full track."
 
-#: src/store/player.ts:1438
+#: src/store/player.ts:1445
 msgid "当前仅可试听 {trialEnd} 秒，登录或开通会员后可播放完整版"
 msgstr "Preview only ({trialEnd}s). Sign in or get VIP for the full track."
 
@@ -2099,11 +2107,11 @@ msgstr "Visualizer"
 msgid "心动模式"
 msgstr "Heart Mode"
 
-#: src/store/player.ts:1947
+#: src/store/player.ts:1954
 msgid "心动模式已开启，将为你推荐歌曲"
 msgstr "Heart Mode is on; recommendations will be added"
 
-#: src/store/player.ts:1546
+#: src/store/player.ts:1553
 msgid "心动模式暂不可用，请先登录"
 msgstr "Heart Mode is unavailable. Please sign in."
 
@@ -2288,19 +2296,19 @@ msgstr ""
 
 #: src/components/layout/Sidebar.tsx:101
 #: src/components/layout/TitleBar.tsx:21
-#: src/routes/index.tsx:516
+#: src/routes/index.tsx:515
 #: src/routes/songlists/index.tsx:100
 #: src/routes/songlists/index.tsx:258
 msgid "推荐歌单"
 msgstr "Playlists"
 
-#: src/routes/index.tsx:468
-#: src/routes/index.tsx:519
+#: src/routes/index.tsx:467
+#: src/routes/index.tsx:518
 msgid "推荐歌单加载失败"
 msgstr "Failed to load playlists"
 
-#: src/components/player/MorePlaybackOptions.tsx:243
-#: src/components/player/MorePlaybackOptions.tsx:425
+#: src/components/player/MorePlaybackOptions.tsx:258
+#: src/components/player/MorePlaybackOptions.tsx:513
 #: src/routes/settings.tsx:1586
 msgid "推荐版本"
 msgstr "NetEase recommendation"
@@ -2330,7 +2338,7 @@ msgstr "Search “{0}”"
 msgid "搜索专辑歌曲"
 msgstr "Search album tracks"
 
-#: src/routes/artist/$id.tsx:897
+#: src/routes/artist/$id.tsx:899
 msgid "搜索全部歌曲"
 msgstr "Search all songs"
 
@@ -2388,7 +2396,7 @@ msgstr "Search songs, playlists, albums, artists, users, MVs or videos"
 #: src/components/player/PlayerBar.tsx:2059
 #: src/components/settings/SettingsNav.tsx:16
 #: src/components/songs/SongTable.tsx:155
-#: src/routes/index.tsx:256
+#: src/routes/index.tsx:255
 #: src/routes/settings.tsx:867
 msgid "播放"
 msgstr "Play"
@@ -2430,7 +2438,7 @@ msgstr "Play all"
 msgid "播放列表"
 msgstr "Queue"
 
-#: src/store/player.ts:2017
+#: src/store/player.ts:2024
 msgid "播放列表已清空"
 msgstr "Queue cleared"
 
@@ -2465,7 +2473,7 @@ msgstr "Failed to load sources"
 msgid "播放源视频"
 msgstr "Play the source video"
 
-#: src/routes/artist/$id.tsx:828
+#: src/routes/artist/$id.tsx:830
 msgid "播放热门歌曲"
 msgstr "Play popular tracks"
 
@@ -2515,7 +2523,7 @@ msgstr "The queue is empty"
 #: src/components/player/ImmersivePlayerBar.tsx:338
 #: src/components/player/ImmersivePlayerBar.tsx:339
 #: src/components/player/ImmersivePlayerBar.tsx:352
-#: src/components/player/MorePlaybackOptions.tsx:365
+#: src/components/player/MorePlaybackOptions.tsx:453
 msgid "播放音质"
 msgstr "Playback quality"
 
@@ -2524,7 +2532,7 @@ msgstr "Playback quality"
 msgid "播放音质已切换为{0}，正在重新加载"
 msgstr "Audio quality switched to {0}; reloading"
 
-#: src/components/player/MorePlaybackOptions.tsx:329
+#: src/components/player/MorePlaybackOptions.tsx:350
 msgid "播放音质已切换为{label}，正在重新加载"
 msgstr "Playback quality switched to {label}. Reloading."
 
@@ -2595,12 +2603,12 @@ msgstr "Failed to save"
 msgid "收藏成功"
 msgstr "Saved to library"
 
-#: src/routes/artist/$id.tsx:843
+#: src/routes/artist/$id.tsx:845
 msgid "收藏热门歌曲"
 msgstr "Save top songs"
 
-#: src/routes/artist/$id.tsx:837
-#: src/routes/artist/$id.tsx:838
+#: src/routes/artist/$id.tsx:839
+#: src/routes/artist/$id.tsx:840
 msgid "收藏热门歌曲到本地歌单"
 msgstr "Save the top songs to a local playlist"
 
@@ -2627,7 +2635,7 @@ msgstr "Collapse"
 msgid "收起侧栏"
 msgstr "Collapse sidebar"
 
-#: src/routes/artist/$id.tsx:914
+#: src/routes/artist/$id.tsx:916
 msgid "收起列表"
 msgstr "Collapse list"
 
@@ -2704,6 +2712,8 @@ msgstr "Couldn't check the Spleeter setup"
 msgid "无法编辑该歌单"
 msgstr "This playlist cannot be edited"
 
+#: src/components/player/MorePlaybackOptions.tsx:382
+#: src/components/player/MorePlaybackOptions.tsx:387
 #: src/components/player/NowPlaying.tsx:1037
 msgid "无法获取专辑信息"
 msgstr "Could not load album information"
@@ -2824,7 +2834,7 @@ msgstr "Pause voice comment"
 msgid "暂无 MV"
 msgstr "No MVs yet"
 
-#: src/routes/artist/$id.tsx:1026
+#: src/routes/artist/$id.tsx:1028
 msgid "暂无专辑"
 msgstr "No albums yet"
 
@@ -2840,8 +2850,8 @@ msgstr "No playable songs"
 msgid "暂无可用歌单"
 msgstr "No playlists available"
 
-#: src/routes/index.tsx:491
-#: src/routes/index.tsx:542
+#: src/routes/index.tsx:490
+#: src/routes/index.tsx:541
 msgid "暂无推荐歌单"
 msgstr "No playlist recommendations"
 
@@ -2881,7 +2891,7 @@ msgstr "No songs"
 msgid "暂无歌词，请欣赏"
 msgstr "No lyrics. Enjoy the music."
 
-#: src/routes/artist/$id.tsx:866
+#: src/routes/artist/$id.tsx:868
 msgid "暂无热门单曲"
 msgstr "No popular tracks yet"
 
@@ -2893,7 +2903,7 @@ msgstr "No similar playlists yet"
 msgid "暂无相似歌曲"
 msgstr "No similar songs yet"
 
-#: src/routes/artist/$id.tsx:1040
+#: src/routes/artist/$id.tsx:1042
 msgid "暂无相关 MV"
 msgstr "No related MVs yet"
 
@@ -2913,11 +2923,11 @@ msgstr "No bio yet"
 msgid "暂无缓存音乐，播放歌曲后会自动缓存"
 msgstr "No cached music yet. Songs are cached automatically after playback."
 
-#: src/store/player.ts:2099
+#: src/store/player.ts:2106
 msgid "暂时没有其他可用的歌词版本"
 msgstr ""
 
-#: src/store/player.ts:1501
+#: src/store/player.ts:1508
 msgid "暂时没有可推荐歌曲，请稍后再试"
 msgstr "No recommendations are available right now. Please try again later."
 
@@ -2966,7 +2976,7 @@ msgid "有 {0} 张专辑的歌曲获取失败"
 msgstr "Songs failed to load for {0} albums"
 
 #. placeholder {0}: failedAlbums.length
-#: src/routes/artist/$id.tsx:922
+#: src/routes/artist/$id.tsx:924
 msgid "有 {0} 张专辑的歌曲获取失败（接口限流）"
 msgstr "Songs failed to load for {0} albums (rate limited)"
 
@@ -2985,7 +2995,7 @@ msgstr "{missing} tracks failed to load. Click Refresh to try again."
 msgid "未安装"
 msgstr ""
 
-#: src/store/player.ts:2204
+#: src/store/player.ts:2211
 msgid "未找到其他可用音源"
 msgstr "No alternative source found"
 
@@ -3092,6 +3102,7 @@ msgstr "A soft, light pink"
 msgid "查看 {0} 的主页"
 msgstr "View {0}'s profile"
 
+#: src/components/player/MorePlaybackOptions.tsx:418
 #: src/components/player/PlayerArtwork.tsx:788
 msgid "查看专辑"
 msgstr "View album"
@@ -3101,7 +3112,7 @@ msgstr "View album"
 msgid "查看专辑：{0}"
 msgstr "View album: {0}"
 
-#: src/routes/index.tsx:310
+#: src/routes/index.tsx:309
 msgid "查看全部"
 msgstr ""
 
@@ -3161,7 +3172,7 @@ msgstr "Desktop service timed out"
 msgid "桌面服务请求失败 ({0})"
 msgstr "Desktop service request failed ({0})"
 
-#: src/components/player/MorePlaybackOptions.tsx:650
+#: src/components/player/MorePlaybackOptions.tsx:745
 #: src/components/player/PlayerBar.tsx:2086
 #: src/components/player/PlayerBar.tsx:2087
 msgid "桌面歌词"
@@ -3171,7 +3182,7 @@ msgstr "Desktop lyrics"
 msgid "桌面歌词：Ctrl / ⌘ + Shift + L 显示或隐藏，窗口始终置顶，可拖动到任意位置。"
 msgstr "Desktop lyrics: Ctrl / ⌘ + Shift + L to show or hide. The window stays on top and can be dragged anywhere."
 
-#: src/components/player/MorePlaybackOptions.tsx:312
+#: src/components/player/MorePlaybackOptions.tsx:333
 #: src/components/player/PlayerBar.tsx:364
 msgid "桌面歌词窗口暂不可用"
 msgstr "Desktop lyrics are unavailable"
@@ -3193,7 +3204,7 @@ msgstr "Failed to check yt-dlp"
 msgid "检索方式：歌曲名+歌手名，或歌曲名+专辑名（模糊匹配）"
 msgstr "Query shape: title + artist, or title + album (fuzzy)"
 
-#: src/routes/index.tsx:498
+#: src/routes/index.tsx:497
 #: src/routes/toplist.tsx:326
 #: src/routes/toplist.tsx:369
 msgid "榜单加载失败"
@@ -3285,7 +3296,7 @@ msgstr "Could not resolve the playlist"
 #: src/lib/queueSource.ts:10
 #: src/routes/artist/$id.tsx:209
 #: src/routes/artist/$id.tsx:429
-#: src/routes/artist/$id.tsx:720
+#: src/routes/artist/$id.tsx:722
 #: src/routes/search.tsx:764
 msgid "歌手"
 msgstr "Artist"
@@ -3299,7 +3310,7 @@ msgid "歌手加载失败"
 msgstr "Failed to load the artist"
 
 #. placeholder {0}: profile.rank.rank
-#: src/routes/artist/$id.tsx:772
+#: src/routes/artist/$id.tsx:774
 msgid "歌手榜 No.{0}"
 msgstr "Artist chart No.{0}"
 
@@ -3307,7 +3318,7 @@ msgstr "Artist chart No.{0}"
 msgid "歌手的专辑"
 msgstr ""
 
-#: src/routes/artist/$id.tsx:780
+#: src/routes/artist/$id.tsx:782
 msgid "歌手简介"
 msgstr "Artist bio"
 
@@ -3320,8 +3331,8 @@ msgstr "Song"
 msgid "歌曲列表"
 msgstr "Tracks"
 
-#: src/store/player.ts:1454
-#: src/store/player.ts:1571
+#: src/store/player.ts:1461
+#: src/store/player.ts:1578
 msgid "歌曲加载失败"
 msgstr "Failed to load track"
 
@@ -3337,7 +3348,7 @@ msgstr "Title + album"
 msgid "歌曲名 + 歌手名"
 msgstr "Title + artist"
 
-#: src/store/player.ts:1840
+#: src/store/player.ts:1847
 msgid "歌曲已在播放列表中"
 msgstr "Track is already in the queue"
 
@@ -3349,7 +3360,7 @@ msgstr "Song actions"
 msgid "歌曲评论"
 msgstr "Song comments"
 
-#: src/store/player.ts:2053
+#: src/store/player.ts:2060
 msgid "歌曲资源已失效"
 msgstr "Track source expired"
 
@@ -3361,7 +3372,7 @@ msgstr "Lyrics"
 msgid "歌词、律动、播放队列、评论与相似歌曲"
 msgstr "Lyrics, motion, queue, comments, and similar songs"
 
-#: src/components/player/MorePlaybackOptions.tsx:639
+#: src/components/player/MorePlaybackOptions.tsx:734
 msgid "歌词字号"
 msgstr "Lyric Size"
 
@@ -3370,11 +3381,11 @@ msgstr "Lyric Size"
 #~ msgstr "Lyrics reloaded"
 
 #: src/components/player/ImmersivePlayerBar.tsx:451
-#: src/components/player/MorePlaybackOptions.tsx:631
+#: src/components/player/MorePlaybackOptions.tsx:726
 msgid "歌词显示"
 msgstr "Lyrics display"
 
-#: src/components/player/MorePlaybackOptions.tsx:617
+#: src/components/player/MorePlaybackOptions.tsx:705
 msgid "歌词版本"
 msgstr "Lyrics version"
 
@@ -3533,7 +3544,7 @@ msgstr "Fetching MV…"
 #~ msgid "正在获取专辑列表…"
 #~ msgstr "Loading the album list…"
 
-#: src/routes/artist/$id.tsx:879
+#: src/routes/artist/$id.tsx:881
 msgid "正在获取专辑列表（已获取 {expandAlbumCount} 张）…"
 msgstr ""
 
@@ -3551,7 +3562,7 @@ msgstr "Resolving the playlist link…"
 
 #. placeholder {0}: expandProgress.done
 #. placeholder {1}: expandProgress.total
-#: src/routes/artist/$id.tsx:882
+#: src/routes/artist/$id.tsx:884
 msgid "正在读取 {0} / {1} 张专辑的歌曲…"
 msgstr "Reading songs from album {0} of {1}…"
 
@@ -3588,7 +3599,7 @@ msgstr ""
 #~ msgid "正在连接 GitHub 获取更新清单，通常需要几秒…"
 #~ msgstr ""
 
-#: src/routes/index.tsx:233
+#: src/routes/index.tsx:232
 msgid "每天 6:00 更新"
 msgstr "Updated daily at 6:00"
 
@@ -3599,12 +3610,12 @@ msgstr "Updated daily at 6:00"
 #: src/routes/daily.tsx:260
 #: src/routes/daily.tsx:300
 #: src/routes/index.tsx:181
-#: src/routes/index.tsx:239
+#: src/routes/index.tsx:238
 msgid "每日推荐"
 msgstr "Daily Mix"
 
 #: src/routes/daily.tsx:364
-#: src/routes/index.tsx:455
+#: src/routes/index.tsx:454
 msgid "每日推荐加载失败"
 msgstr "Failed to load Daily Mix"
 
@@ -3631,7 +3642,7 @@ msgstr "No matching tracks could be imported"
 #: src/components/player/NowPlaying.tsx:1882
 #: src/components/player/NowPlaying.tsx:2013
 #: src/routes/albums/$id.tsx:362
-#: src/routes/artist/$id.tsx:950
+#: src/routes/artist/$id.tsx:952
 #: src/routes/recent.tsx:166
 #: src/routes/recent.tsx:201
 #: src/routes/songlists/$id.tsx:668
@@ -3654,8 +3665,8 @@ msgstr "No audio to upload: the current track hasn't loaded yet"
 msgid "没有可清除的伴奏缓存"
 msgstr "There are no cached instrumentals"
 
-#: src/store/player.ts:2385
-#: src/store/player.ts:2394
+#: src/store/player.ts:2392
+#: src/store/player.ts:2401
 msgid "没有找到其他可播放版本"
 msgstr "No other playable edition was found"
 
@@ -3882,7 +3893,7 @@ msgstr "Hot"
 msgid "热门"
 msgstr "Hot"
 
-#: src/routes/artist/$id.tsx:809
+#: src/routes/artist/$id.tsx:811
 msgid "热门作品"
 msgstr "Popular"
 
@@ -3956,7 +3967,7 @@ msgstr "Sign-in QR code"
 msgid "登录同步网易云歌单"
 msgstr "Sign in to sync NetEase playlists"
 
-#: src/routes/index.tsx:235
+#: src/routes/index.tsx:234
 msgid "登录后为你专属生成"
 msgstr "Sign in for a mix made for you"
 
@@ -3988,7 +3999,7 @@ msgstr "Signed in"
 msgid "登录状态已失效，请重新登录"
 msgstr "Your session is no longer valid. Please sign in again."
 
-#: src/routes/index.tsx:256
+#: src/routes/index.tsx:255
 msgid "登录解锁推荐"
 msgstr "Sign in to unlock"
 
@@ -4001,8 +4012,8 @@ msgstr "Similar"
 msgid "相似歌单"
 msgstr "Similar playlists"
 
-#: src/routes/artist/$id.tsx:1048
-#: src/routes/artist/$id.tsx:1078
+#: src/routes/artist/$id.tsx:1050
+#: src/routes/artist/$id.tsx:1080
 msgid "相似歌手"
 msgstr "Similar artists"
 
@@ -4022,7 +4033,7 @@ msgstr ""
 msgid "相关推荐"
 msgstr "Related"
 
-#: src/components/player/MorePlaybackOptions.tsx:356
+#: src/components/player/MorePlaybackOptions.tsx:442
 #: src/components/songs/SongContextMenu.tsx:502
 msgid "相关视频"
 msgstr "Related videos"
@@ -4032,7 +4043,7 @@ msgstr "Related videos"
 msgid "相关视频加载失败"
 msgstr "Failed to load related videos"
 
-#: src/components/player/MorePlaybackOptions.tsx:530
+#: src/components/player/MorePlaybackOptions.tsx:618
 msgid "睡眠定时器"
 msgstr "Sleep timer"
 
@@ -4287,11 +4298,11 @@ msgstr "Editor-picked Chinese, Western and instrumental playlists"
 msgid "缩放淡入"
 msgstr "Scale Fade"
 
-#: src/components/player/MorePlaybackOptions.tsx:622
+#: src/components/player/MorePlaybackOptions.tsx:717
 msgid "网易云"
 msgstr "NetEase"
 
-#: src/components/player/MorePlaybackOptions.tsx:245
+#: src/components/player/MorePlaybackOptions.tsx:260
 #: src/components/player/SourcePicker.tsx:45
 msgid "网易云官方"
 msgstr "NetEase official"
@@ -4334,7 +4345,7 @@ msgstr ""
 msgid "网页检索到的原曲"
 msgstr ""
 
-#: src/components/player/MorePlaybackOptions.tsx:621
+#: src/components/player/MorePlaybackOptions.tsx:716
 msgid "自动"
 msgstr "Auto"
 
@@ -4370,8 +4381,8 @@ msgstr "If the QR code doesn't load, make sure the local API service is running"
 msgid "获取二维码失败，请检查本地 API 服务是否启动"
 msgstr "Failed to get the QR code. Check whether the local API is running."
 
-#: src/store/player.ts:567
-#: src/store/player.ts:1403
+#: src/store/player.ts:574
+#: src/store/player.ts:1410
 msgid "获取歌曲播放地址失败"
 msgstr "Failed to get the playback URL"
 
@@ -4441,7 +4452,7 @@ msgstr "Preview ended. Sign in or get VIP to play the full track."
 msgid "该专辑无法在线收藏，已收藏到本地"
 msgstr "This album cannot be saved to the account, so it was saved locally"
 
-#: src/store/player.ts:1711
+#: src/store/player.ts:1718
 msgid "该列表暂无可播放歌曲"
 msgstr "No playable tracks in this list"
 
@@ -4470,11 +4481,11 @@ msgstr "This user hasn't created any playlists"
 msgid "该用户还没有收藏歌单"
 msgstr "This user hasn't saved any playlists"
 
-#: src/store/player.ts:2313
+#: src/store/player.ts:2320
 msgid "该视频没有可用音轨"
 msgstr ""
 
-#: src/store/player.ts:2293
+#: src/store/player.ts:2300
 msgid "该音源还没有缓存"
 msgstr "This source is not cached yet"
 
@@ -4500,7 +4511,7 @@ msgstr "Voice comment progress"
 msgid "说点什么…"
 msgstr "Say something…"
 
-#: src/store/player.ts:1938
+#: src/store/player.ts:1945
 msgid "请先播放歌曲"
 msgstr "Play a track first"
 
@@ -4760,7 +4771,7 @@ msgstr "This song is already playing"
 msgid "进度条显示剩余时间"
 msgstr "Show time remaining"
 
-#: src/store/player.ts:1577
+#: src/store/player.ts:1584
 msgid "连续 {skipped} 首歌曲无法播放，已停止播放"
 msgstr "{skipped} tracks in a row couldn't be played. Playback stopped."
 
@@ -4768,11 +4779,11 @@ msgstr "{skipped} tracks in a row couldn't be played. Playback stopped."
 msgid "连续多首歌曲无法播放，已暂停播放"
 msgstr "Several tracks in a row could not be played. Playback paused."
 
-#: src/components/player/MorePlaybackOptions.tsx:656
+#: src/components/player/MorePlaybackOptions.tsx:751
 msgid "迷你播放器"
 msgstr "Mini player"
 
-#: src/components/player/MorePlaybackOptions.tsx:318
+#: src/components/player/MorePlaybackOptions.tsx:339
 msgid "迷你播放器暂不可用"
 msgstr "Mini player is unavailable"
 
@@ -4797,7 +4808,7 @@ msgstr "Select {0}"
 msgid "选择一首歌曲开始播放"
 msgstr "Select a song to start playing"
 
-#: src/components/player/MorePlaybackOptions.tsx:514
+#: src/components/player/MorePlaybackOptions.tsx:602
 #: src/components/player/SourcePicker.tsx:159
 msgid "选择后立即重新获取当前歌曲；自动匹配会按内置顺序尝试。"
 msgstr "Selecting one refetches the current track immediately; auto match tries sources in built-in order."
@@ -4824,7 +4835,7 @@ msgstr "Choose source"
 
 #: src/components/player/ImmersivePlayerBar.tsx:435
 #: src/components/player/ImmersivePlayerBar.tsx:445
-#: src/components/player/MorePlaybackOptions.tsx:606
+#: src/components/player/MorePlaybackOptions.tsx:694
 msgid "逐字播放"
 msgstr "Word-by-word playback"
 
@@ -4922,7 +4933,7 @@ msgstr "Reset"
 
 #: src/components/common/EmptyState.tsx:56
 #: src/routes/__root.tsx:94
-#: src/routes/artist/$id.tsx:933
+#: src/routes/artist/$id.tsx:935
 #: src/routes/index.tsx:99
 #: src/routes/search.tsx:845
 #: src/routes/video/$id.tsx:153

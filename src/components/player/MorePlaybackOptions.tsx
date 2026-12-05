@@ -82,6 +82,7 @@ interface MorePlaybackOptionsProps {
 function MenuChoice<T extends string>({
   icon,
   label,
+  hint,
   value,
   options,
   onChange,
@@ -89,6 +90,8 @@ function MenuChoice<T extends string>({
 }: {
   icon: ReactNode
   label: string
+  /** Small state hint shown next to the label (e.g. resolved lyric source). */
+  hint?: ReactNode
   value: T
   options: ReadonlyArray<{ value: T; label: MessageDescriptor }>
   onChange: (value: T) => void
@@ -102,7 +105,14 @@ function MenuChoice<T extends string>({
         <span className="menu-item__icon">
           {loading ? <Loader2 className="animate-spin" /> : icon}
         </span>
-        <span className="menu-item__label">{label}</span>
+        <span className="menu-item__label">
+          {label}
+          {hint ? (
+            <span className="ml-1.5 text-[10px] font-normal text-ink-4">
+              {hint}
+            </span>
+          ) : null}
+        </span>
       </div>
       <div className="menu-segmented" role="radiogroup" aria-label={label}>
         {options.map((option) => {
@@ -252,6 +262,12 @@ export function MorePlaybackOptions({
   // Cached copies are listed when the picker opens; they play from disk and
   // therefore also work offline.
   const currentSongId = currentSong?.id
+  const effectiveLyricVersion =
+    currentSong?.qqYrc &&
+    (lyricVersion === 'qq' ||
+      (lyricVersion === 'auto' && currentSong.qqLyricCompatible))
+      ? 'qq'
+      : 'netease'
   useEffect(() => {
     if (!sourceOpen || !currentSongId) return
     let active = true
@@ -687,6 +703,13 @@ export function MorePlaybackOptions({
         <MenuChoice
           icon={<Languages />}
           label={i18n._(msg`歌词版本`)}
+          hint={
+            lyricVersion === 'auto'
+              ? effectiveLyricVersion === 'qq'
+                ? i18n._(msg`当前 QQ 逐字`)
+                : i18n._(msg`当前 网易云`)
+              : undefined
+          }
           value={lyricVersion}
           loading={lyricLoading}
           options={[

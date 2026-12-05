@@ -38,7 +38,9 @@ const DB_VERSION = 2
 // v3 clears lyrics cached under a recommended edition before original-first
 // selection; older entries could otherwise keep showing the wrong version.
 // v4 invalidates QQ lyrics cached before the smartbox/original-version fix.
-const LYRICS_CACHE_VERSION = 4
+// v5 re-evaluates compatibility with the audio duration.
+// v6 replaces stale QQ matches from before duration-aware matching.
+const LYRICS_CACHE_VERSION = 6
 const STORE = 'lyrics'
 /** Enough for a long queue history without growing WebView storage without bound. */
 const MAX_ENTRIES = 400

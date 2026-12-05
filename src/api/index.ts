@@ -654,6 +654,8 @@ export interface QqLyricResult {
   yrc: string
   /** QQ's plaintext translation LRC, when available. */
   tlyric?: string
+  /** End of the QQ lyric timeline, used to reject a different audio edit. */
+  duration?: number
 }
 
 /** Fallback word-timed lyrics from QQ Music's QRC channel. */
