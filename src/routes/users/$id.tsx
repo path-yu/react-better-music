@@ -274,7 +274,7 @@ function UserDetailPage() {
             void navigate({ to: '/' })
           }
         }}
-        className="pressable mb-4 flex items-center gap-1.5 rounded-full px-2 py-1 text-[12px] text-ink-3 transition-colors hover:bg-black/5 hover:text-ink-2"
+        className="pressable mb-4 flex items-center gap-1.5 rounded-full px-2 py-1 text-[12px] text-ink-3 transition-colors hover:bg-black/5 hover:text-ink-2 md:hidden"
       >
         <ArrowLeft className="h-3.5 w-3.5" />
         <Trans>返回</Trans>

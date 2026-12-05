@@ -124,7 +124,7 @@ function LocalPlaylistPage() {
           if (window.history.length > 1) window.history.back()
           else void navigate({ to: '/local/favorites' })
         }}
-        className="mb-3 flex items-center gap-1 text-[11px] text-ink-4 hover:text-ink-2"
+        className="mb-3 flex items-center gap-1 text-[11px] text-ink-4 hover:text-ink-2 md:hidden"
       >
         <ArrowLeft className="h-3.5 w-3.5" />
         <Trans>返回</Trans>

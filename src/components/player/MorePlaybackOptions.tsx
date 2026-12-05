@@ -1,4 +1,5 @@
 import { useEffect, useState, type ReactNode } from 'react'
+import { useNavigate } from '@tanstack/react-router'
 import type { MessageDescriptor } from '@lingui/core'
 import { msg } from '@lingui/core/macro'
 import { useLingui } from '@lingui/react'
@@ -8,6 +9,7 @@ import {
   CaseSensitive,
   Check,
   ChevronDown,
+  Disc3,
   ExternalLink,
   Film,
   Languages,
@@ -32,7 +34,7 @@ import {
   setMiniPlayerVisible,
 } from '../../lib/desktopBridge'
 import { usePlayerStore } from '../../store/player'
-import { fetchMatchedSongUrl } from '../../api'
+import { fetchMatchedSongUrl, fetchSongDetail } from '../../api'
 import {
   LYRIC_DISPLAY_OPTIONS,
   LYRIC_FONT_SIZE_OPTIONS,
@@ -180,9 +182,12 @@ export function MorePlaybackOptions({
   appleBackdrop = false,
 }: MorePlaybackOptionsProps) {
   const { i18n } = useLingui()
+  const navigate = useNavigate()
   const desktopShell = isDesktopShell()
   const [lyricsWindowOpen, setLyricsWindowOpen] = useState(false)
   const [miniWindowOpen, setMiniWindowOpen] = useState(false)
+  /** Resolving the album id of a cached track (it only stores song + cover). */
+  const [albumOpening, setAlbumOpening] = useState(false)
 
   const currentSong = usePlayerStore((state) => state.queue[state.currentIndex])
   const playLevel = useSettingsStore((state) => state.playLevel)
@@ -330,6 +335,50 @@ export function MorePlaybackOptions({
     void refreshCurrentUrl()
   }
 
+  /**
+   * Open the album page of the current track. Cached audio is rebuilt from the
+   * cache index, which only knows the song id and its cover, so the album id
+   * may be missing — resolve it once, then navigate. The full-screen player is
+   * closed first: it would otherwise stay on top of the album page (the route
+   * effect cannot help when the album is already the current path).
+   */
+  const openAlbumPage = () => {
+    if (!currentSong || albumOpening) return
+
+    const go = (albumId: number) => {
+      onClose()
+      const player = usePlayerStore.getState()
+      if (player.showNowPlaying) player.toggleNowPlaying(false)
+      void navigate({ to: '/albums/$id', params: { id: String(albumId) } })
+    }
+
+    const albumId = currentSong.al.id
+    if (albumId) {
+      go(albumId)
+      return
+    }
+
+    setAlbumOpening(true)
+    void fetchSongDetail(currentSong.id)
+      .then((detail) => {
+        const resolved = detail?.al.id ?? 0
+        if (!resolved) {
+          toast.error(i18n._(msg`无法获取专辑信息`))
+          return
+        }
+        go(resolved)
+      })
+      .catch(() => toast.error(i18n._(msg`无法获取专辑信息`)))
+      .finally(() => setAlbumOpening(false))
+  }
+
+  /**
+   * The song page shows the album under its title (and on the cover), so the
+   * shortcut only belongs in the player-bar menu.
+   */
+  const showAlbumRow = Boolean(currentSong) && !immersive
+  const showRelatedRow = Boolean(onOpenRelatedVideos)
+
   return (
     <PlayerMenuContent
       immersive={immersive}
@@ -338,26 +387,49 @@ export function MorePlaybackOptions({
       side="top"
       className="menu-list max-h-[min(80vh,560px)] w-[min(264px,calc(100vw-24px))] overflow-y-auto [scrollbar-width:thin]"
     >
+      {currentSong && !immersive ? (
+        <button
+          type="button"
+          role="menuitem"
+          disabled={albumOpening}
+          onClick={openAlbumPage}
+          className="menu-item"
+        >
+          <span className="menu-item__icon">
+            {albumOpening ? <Loader2 className="animate-spin" /> : <Disc3 />}
+          </span>
+          <span className="menu-item__label">
+            <Trans>查看专辑</Trans>
+          </span>
+          {currentSong.al.name ? (
+            <span className="max-w-[92px] truncate text-[11px] text-ink-4">
+              {currentSong.al.name}
+            </span>
+          ) : null}
+        </button>
+      ) : null}
+
       {onOpenRelatedVideos ? (
-        <>
-          <button
-            type="button"
-            disabled={videoLoading}
-            onClick={() => {
-              onClose()
-              onOpenRelatedVideos()
-            }}
-            className="menu-item"
-          >
-            <span className="menu-item__icon">
-              {videoLoading ? <Loader2 className="animate-spin" /> : <Film />}
-            </span>
-            <span className="menu-item__label">
-              <Trans>相关视频</Trans>
-            </span>
-          </button>
-          <div className="menu-separator" role="separator" />
-        </>
+        <button
+          type="button"
+          disabled={videoLoading}
+          onClick={() => {
+            onClose()
+            onOpenRelatedVideos()
+          }}
+          className="menu-item"
+        >
+          <span className="menu-item__icon">
+            {videoLoading ? <Loader2 className="animate-spin" /> : <Film />}
+          </span>
+          <span className="menu-item__label">
+            <Trans>相关视频</Trans>
+          </span>
+        </button>
+      ) : null}
+
+      {showAlbumRow || showRelatedRow ? (
+        <div className="menu-separator" role="separator" />
       ) : null}
 
       <MenuChoice

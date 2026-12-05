@@ -1001,10 +1001,11 @@ export function NowPlaying() {
 
 
   const albumId = currentSong.al.id
-  // A self-titled album is the same string as the artist, and a single named
-  // after its own album is the same string as the title right above it.
-  // Repeating either makes the metadata read like a bug, so both are dropped.
-  // The cover still links to the album.
+  // A self-titled album (album name == artist name) is the only repetition
+  // worth dropping: it reads like a bug. When the album is merely named after
+  // its title track (`摩天动物园` on the album `摩天动物园`), the album is still
+  // real information — it is kept and marked with a 「专辑」 prefix so the line
+  // does not look like the title printed twice.
   const albumLabel = currentSong.al.name.trim().toLowerCase()
   const artistLabel = currentSong.ar
     .map((artist) => artist.name)
@@ -1012,9 +1013,9 @@ export function NowPlaying() {
     .trim()
     .toLowerCase()
   const showAlbumMeta =
-    Boolean(albumLabel) &&
-    albumLabel !== artistLabel &&
-    albumLabel !== currentSong.name.trim().toLowerCase()
+    Boolean(albumLabel) && albumLabel !== artistLabel
+  const albumMatchesTitle =
+    Boolean(albumLabel) && albumLabel === currentSong.name.trim().toLowerCase()
   const albumAvailable = Boolean(albumId) || currentSong.id > 0
   const openAlbum = () => {
     if (!albumAvailable || albumResolveRef.current) return
@@ -1497,6 +1498,13 @@ export function NowPlaying() {
                 {showAlbumMeta ? (
                   <>
                     <span className="mx-2 shrink-0 text-ink-4">·</span>
+                    {albumMatchesTitle ? (
+                      // Marks the value as the album rather than a second copy
+                      // of the song title above ("专辑 摩天动物园").
+                      <span className="mr-1 shrink-0 text-[11px] text-ink-4">
+                        <Trans>专辑</Trans>
+                      </span>
+                    ) : null}
                     <button
                       type="button"
                       onClick={openAlbum}

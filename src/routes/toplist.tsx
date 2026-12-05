@@ -118,7 +118,12 @@ function CoverPlayButton({
       }}
       onKeyDown={(event) => event.stopPropagation()}
       className={cn(
-        'pressable absolute bottom-2 right-2 flex items-center justify-center rounded-full bg-white/90 text-[#171717] shadow-[0_6px_18px_-6px_rgba(0,0,0,0.45)] backdrop-blur-md transition-[opacity,transform] duration-200',
+        // The dark theme turns `bg-white/90` into a near-black glass disc
+        // (`.dark [class~="bg-white/90"]` in styles.css), so the icon colour
+        // has to follow the theme too. `ink-1` is the app's inverted text
+        // token: dark on the white chip, light on the dark one. A hardcoded
+        // #171717 glyph vanished into the dark disc.
+        'pressable absolute bottom-2 right-2 flex items-center justify-center rounded-full bg-white/90 text-ink-1 shadow-[0_6px_18px_-6px_rgba(0,0,0,0.45)] backdrop-blur-md transition-[opacity,transform] duration-200',
         size === 'sm' ? 'h-8 w-8' : 'h-9 w-9',
         // Stays visible while this chart is the one playing or loading.
         playing || loading

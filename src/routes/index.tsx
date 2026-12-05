@@ -208,7 +208,6 @@ function DailyHomeCard({ songs }: { songs: Song[] }) {
         background: cardBackground,
         // A coloured halo, not only a black drop shadow: it lets the cover
         // colour bleed into the white page instead of ending at a hard edge.
-        boxShadow: `0 36px 80px -34px ${withAlpha(colors[0], 0.6)}, 0 8px 50px 6px ${withAlpha(colors[0], 0.18)}, 0 16px 36px -18px rgba(0,0,0,0.34)`,
       }}
     >
       {cover ? (

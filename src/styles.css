@@ -352,6 +352,9 @@ input[type='search']::-webkit-search-decoration {
       .mv-video-shell .media-time-slider .media-slider-track,
       .mv-video-shell .media-time-slider .media-slider-buffer,
       .mv-video-shell .media-time-slider .media-slider-fill,
+      .mv-video-shell .media-volume-slider .media-slider-thumb,
+      .mv-video-shell .media-volume-slider .media-slider-track,
+      .mv-video-shell .media-volume-slider .media-slider-fill,
       .immersive-progress__track,
       .immersive-progress__fill
     ) {
@@ -5688,37 +5691,51 @@ html.desktop .mv-video-shell .media-cast-button {
   outline-offset: -2px;
 }
 
-/* Thin white line like Apple TV / QuickTime; it thickens while hovered. */
-.mv-video-shell .media-time-slider .media-slider-track {
-  background-color: rgba(255, 255, 255, 0.26);
-  border-radius: 9999px;
+/*
+ * The MV player uses the app's own ProgressSlider for the scrubber; the skin's
+ * bar is hidden and this row only reserves the layout slot for it. The slider
+ * element itself is marked `inert` at runtime (see MvVideoPlayer), so what is
+ * left here must not paint, receive input or expose a tab stop.
+ */
+.mv-video-shell .media-time-slider {
+  pointer-events: none;
 }
 
-.mv-video-shell .media-time-slider .media-slider-buffer {
-  background-color: rgba(255, 255, 255, 0.42);
+.mv-video-shell .media-time-slider > * {
+  display: none !important;
 }
 
-.mv-video-shell .media-time-slider .media-slider-fill {
+/*
+ * Volume popover: reuse the app's own volume-slider look (4px mono bar, 13px
+ * round knob). The skin tints the fill with the accent colour and derives every
+ * radius from `--media-control-radius`, which the video preset never defines —
+ * that is why it rendered a blue bar with a square knob.
+ */
+.mv-video-shell .media-volume-slider {
+  --media-primary: #ffffff;
+}
+
+.mv-video-shell .media-slider[data-orientation='vertical'] .media-slider-track {
+  width: 4px;
+}
+
+.mv-video-shell .media-volume-slider .media-slider-track::before,
+.mv-video-shell .media-volume-slider .media-slider-fill::before {
+  border-radius: 999px;
+}
+
+.mv-video-shell .media-volume-slider .media-slider-track::before {
+  background-color: rgba(255, 255, 255, 0.28);
+}
+
+.mv-video-shell .media-volume-slider .media-slider-thumb {
+  width: 13px;
+  height: 13px;
+  border-radius: 999px;
   background-color: #ffffff;
-}
-
-/* The skin derives its thumb radius from a theme token; pin the scrubber point
-   and force it circular so WebView2/theme differences never render it square. */
-.mv-video-shell .media-time-slider .media-slider-thumb {
-  width: 12px;
-  height: 12px;
-  top: 50%;
-  left: var(--media-slider-fill, 0%);
-  translate: -50% -50%;
-  background-color: #ffffff;
-  border-radius: 9999px;
-  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.18), 0 1px 4px rgba(0, 0, 0, 0.45);
-}
-
-/* Video.js adds a tiny hover-position marker under the preview time. The MV
-   skin only wants the time label; hide the marker while keeping the label. */
-.mv-video-shell .media-time-slider .media-slider-preview::before {
-  display: none;
+  box-shadow:
+    0 0 0 1px rgba(0, 0, 0, 0.18),
+    0 1px 4px rgba(0, 0, 0, 0.45);
 }
 
 /* The skin drops backdrop-filter for these preferences; stay opaque instead. */

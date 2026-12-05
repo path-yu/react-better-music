@@ -515,6 +515,7 @@ msgstr "Download selected ({0})"
 msgid "不再提示"
 msgstr "Don't ask again"
 
+#: src/components/player/NowPlaying.tsx:1505
 #: src/components/songs/SongTable.tsx:597
 #: src/lib/queueSource.ts:9
 #: src/routes/albums/$id.tsx:46
@@ -589,7 +590,7 @@ msgstr "QR code expired"
 msgid "云阶"
 msgstr "Cloud steps"
 
-#: src/routes/toplist.tsx:350
+#: src/routes/toplist.tsx:355
 msgid "云音乐官方榜单，实时更新"
 msgstr "Official NetEase Cloud Music charts, updated in real time"
 
@@ -787,12 +788,12 @@ msgstr "All"
 msgid "全部分类"
 msgstr "All categories"
 
-#: src/routes/toplist.tsx:409
+#: src/routes/toplist.tsx:414
 msgid "全部榜单"
 msgstr "All charts"
 
 #. placeholder {0}: lists.length
-#: src/routes/toplist.tsx:354
+#: src/routes/toplist.tsx:359
 msgid "共 {0} 张榜单"
 msgstr "{0} charts"
 
@@ -1072,8 +1073,8 @@ msgstr "Switch to light mode"
 msgid "切换到深色模式"
 msgstr "Switch to dark mode"
 
-#: src/components/player/NowPlaying.tsx:1468
 #: src/components/player/NowPlaying.tsx:1469
+#: src/components/player/NowPlaying.tsx:1470
 msgid "切换到视频播放"
 msgstr "Switch to video"
 
@@ -1103,7 +1104,7 @@ msgstr "Could not switch style"
 msgid "列表循环"
 msgstr "Repeat all"
 
-#: src/components/player/NowPlaying.tsx:1715
+#: src/components/player/NowPlaying.tsx:1723
 #: src/routes/library.tsx:716
 msgid "列表视图"
 msgstr "List View"
@@ -1278,7 +1279,7 @@ msgstr ""
 #: src/routes/latest-music.tsx:57
 #: src/routes/latest-mv.tsx:101
 #: src/routes/songlists/index.tsx:255
-#: src/routes/toplist.tsx:348
+#: src/routes/toplist.tsx:353
 msgid "发现音乐"
 msgstr "Discover"
 
@@ -1373,12 +1374,12 @@ msgid "可能的原曲"
 msgstr ""
 
 #: src/components/player/EatThisQueue.tsx:622
-#: src/components/player/NowPlaying.tsx:1696
-#: src/components/player/NowPlaying.tsx:1701
+#: src/components/player/NowPlaying.tsx:1704
+#: src/components/player/NowPlaying.tsx:1709
 msgid "吃吃乐"
 msgstr ""
 
-#: src/components/player/NowPlaying.tsx:1693
+#: src/components/player/NowPlaying.tsx:1701
 msgid "吃吃乐：用贪吃蛇吃掉播放队列"
 msgstr ""
 
@@ -1593,7 +1594,7 @@ msgstr ""
 msgid "安装约 1 GB，需要联网，通常耗时数分钟。模型会在第一次生成伴奏时下载。"
 msgstr ""
 
-#: src/routes/toplist.tsx:239
+#: src/routes/toplist.tsx:244
 msgid "完整榜单"
 msgstr "Full chart"
 
@@ -1602,7 +1603,7 @@ msgstr "Full chart"
 #~ msgid "官方推荐版本"
 #~ msgstr "Official alternative version"
 
-#: src/routes/toplist.tsx:387
+#: src/routes/toplist.tsx:392
 msgid "官方榜"
 msgstr "Official charts"
 
@@ -1615,8 +1616,8 @@ msgstr "Official Charts"
 msgid "官方版"
 msgstr "Official"
 
-#: src/components/player/NowPlaying.tsx:1897
-#: src/components/player/NowPlaying.tsx:1898
+#: src/components/player/NowPlaying.tsx:1905
+#: src/components/player/NowPlaying.tsx:1906
 msgid "定位到当前播放"
 msgstr "Locate current track"
 
@@ -1893,7 +1894,7 @@ msgid "已收藏到本地歌单「{name}」"
 msgstr ""
 
 #: src/components/player/EatThisQueue.tsx:754
-#: src/components/player/NowPlaying.tsx:1836
+#: src/components/player/NowPlaying.tsx:1844
 #: src/components/player/QueuePanel.tsx:399
 #: src/components/songs/SongTable.tsx:141
 msgid "已暂停"
@@ -2081,7 +2082,7 @@ msgstr "Current cache"
 msgid "影视原声"
 msgstr "Soundtrack"
 
-#: src/components/player/NowPlaying.tsx:1208
+#: src/components/player/NowPlaying.tsx:1209
 msgid "律动"
 msgstr "Motion"
 
@@ -2221,12 +2222,12 @@ msgstr "Log in to NetEase Cloud Music with a QR code to sync your avatar and pro
 msgid "找到 {0} 首"
 msgstr ""
 
-#: src/components/player/NowPlaying.tsx:1822
+#: src/components/player/NowPlaying.tsx:1830
 msgid "拖动排序"
 msgstr "Drag to reorder"
 
 #: src/components/common/ReorderableList.tsx:487
-#: src/components/player/NowPlaying.tsx:1823
+#: src/components/player/NowPlaying.tsx:1831
 msgid "拖动排序，或按 ↑ ↓ 键移动"
 msgstr ""
 
@@ -2276,8 +2277,8 @@ msgstr "Sort playlists"
 #: src/components/layout/TitleBar.tsx:19
 #: src/lib/queueSource.ts:11
 #: src/routes/toplist.tsx:78
-#: src/routes/toplist.tsx:303
-#: src/routes/toplist.tsx:349
+#: src/routes/toplist.tsx:308
+#: src/routes/toplist.tsx:354
 msgid "排行榜"
 msgstr "Charts"
 
@@ -2346,8 +2347,8 @@ msgstr "Search failed"
 msgid "搜索建议"
 msgstr "Search suggestions"
 
-#: src/components/player/NowPlaying.tsx:1668
-#: src/components/player/NowPlaying.tsx:1669
+#: src/components/player/NowPlaying.tsx:1676
+#: src/components/player/NowPlaying.tsx:1677
 msgid "搜索待播歌曲"
 msgstr "Search upcoming songs"
 
@@ -2450,7 +2451,7 @@ msgstr "Playback failed"
 msgid "播放本页"
 msgstr "Play this page"
 
-#: src/components/player/NowPlaying.tsx:1227
+#: src/components/player/NowPlaying.tsx:1228
 #: src/components/player/SourceResultsPanel.tsx:60
 msgid "播放源"
 msgstr "Sources"
@@ -2459,8 +2460,8 @@ msgstr "Sources"
 msgid "播放源加载失败"
 msgstr "Failed to load sources"
 
-#: src/components/player/NowPlaying.tsx:1480
 #: src/components/player/NowPlaying.tsx:1481
+#: src/components/player/NowPlaying.tsx:1482
 msgid "播放源视频"
 msgstr "Play the source video"
 
@@ -2502,12 +2503,12 @@ msgstr "Play count: low to high"
 msgid "播放量从高到低"
 msgstr "Play count: high to low"
 
-#: src/components/player/NowPlaying.tsx:1217
+#: src/components/player/NowPlaying.tsx:1218
 msgid "播放队列"
 msgstr "Queue"
 
-#: src/components/player/NowPlaying.tsx:1879
-#: src/components/player/NowPlaying.tsx:2010
+#: src/components/player/NowPlaying.tsx:1887
+#: src/components/player/NowPlaying.tsx:2018
 msgid "播放队列为空"
 msgstr "The queue is empty"
 
@@ -2631,7 +2632,7 @@ msgid "收起列表"
 msgstr "Collapse list"
 
 #: src/components/player/ImmersivePlayerBar.tsx:194
-#: src/components/player/NowPlaying.tsx:2044
+#: src/components/player/NowPlaying.tsx:2052
 #: src/components/player/PlayerBar.tsx:1859
 msgid "收起播放页"
 msgstr "Close Now Playing"
@@ -2703,7 +2704,7 @@ msgstr "Couldn't check the Spleeter setup"
 msgid "无法编辑该歌单"
 msgstr "This playlist cannot be edited"
 
-#: src/components/player/NowPlaying.tsx:1036
+#: src/components/player/NowPlaying.tsx:1037
 msgid "无法获取专辑信息"
 msgstr "Could not load album information"
 
@@ -2862,7 +2863,7 @@ msgstr "No local playlists"
 msgid "暂无本地歌单，请先在侧栏创建"
 msgstr "No local playlists yet. Create one in the sidebar first."
 
-#: src/routes/toplist.tsx:428
+#: src/routes/toplist.tsx:433
 msgid "暂无榜单"
 msgstr "No charts available"
 
@@ -2900,7 +2901,7 @@ msgstr "No related MVs yet"
 msgid "暂无相关推荐"
 msgstr "Nothing related yet"
 
-#: src/components/player/NowPlaying.tsx:1136
+#: src/components/player/NowPlaying.tsx:1137
 msgid "暂无相关视频"
 msgstr "No related videos"
 
@@ -2933,7 +2934,7 @@ msgstr "More"
 msgid "更多播放选项"
 msgstr "More playback options"
 
-#: src/routes/toplist.tsx:409
+#: src/routes/toplist.tsx:414
 msgid "更多榜单"
 msgstr "More charts"
 
@@ -3193,8 +3194,8 @@ msgid "检索方式：歌曲名+歌手名，或歌曲名+专辑名（模糊匹�
 msgstr "Query shape: title + artist, or title + album (fuzzy)"
 
 #: src/routes/index.tsx:498
-#: src/routes/toplist.tsx:321
-#: src/routes/toplist.tsx:364
+#: src/routes/toplist.tsx:326
+#: src/routes/toplist.tsx:369
 msgid "榜单加载失败"
 msgstr "Failed to load charts"
 
@@ -3310,7 +3311,7 @@ msgstr ""
 msgid "歌手简介"
 msgstr "Artist bio"
 
-#: src/components/player/NowPlaying.tsx:1189
+#: src/components/player/NowPlaying.tsx:1190
 msgid "歌曲"
 msgstr "Song"
 
@@ -3344,7 +3345,7 @@ msgstr "Track is already in the queue"
 msgid "歌曲操作"
 msgstr "Song actions"
 
-#: src/components/player/NowPlaying.tsx:2028
+#: src/components/player/NowPlaying.tsx:2036
 msgid "歌曲评论"
 msgstr "Song comments"
 
@@ -3352,11 +3353,11 @@ msgstr "Song comments"
 msgid "歌曲资源已失效"
 msgstr "Track source expired"
 
-#: src/components/player/NowPlaying.tsx:1199
+#: src/components/player/NowPlaying.tsx:1200
 msgid "歌词"
 msgstr "Lyrics"
 
-#: src/components/player/NowPlaying.tsx:1179
+#: src/components/player/NowPlaying.tsx:1180
 msgid "歌词、律动、播放队列、评论与相似歌曲"
 msgstr "Lyrics, motion, queue, comments, and similar songs"
 
@@ -3409,8 +3410,8 @@ msgstr "Creating the local playlist…"
 msgid "正在创建网易云歌单…"
 msgstr "Creating the NetEase playlist…"
 
-#: src/components/player/NowPlaying.tsx:1614
-#: src/components/player/NowPlaying.tsx:1633
+#: src/components/player/NowPlaying.tsx:1622
+#: src/components/player/NowPlaying.tsx:1641
 msgid "正在加载歌词…"
 msgstr "Loading lyrics…"
 
@@ -3423,7 +3424,7 @@ msgstr "Loading similar songs…"
 msgid "正在加载音源"
 msgstr "Loading source"
 
-#: src/components/player/NowPlaying.tsx:1522
+#: src/components/player/NowPlaying.tsx:1530
 #: src/components/player/PlayerBar.tsx:1962
 msgid "正在加载音源…"
 msgstr "Loading source…"
@@ -3465,7 +3466,7 @@ msgstr "Importing tracks {0}/{1}…"
 msgid "正在扫描相关专辑…"
 msgstr ""
 
-#: src/components/player/NowPlaying.tsx:1835
+#: src/components/player/NowPlaying.tsx:1843
 #: src/components/player/QueuePanel.tsx:399
 #: src/components/songs/SongTable.tsx:141
 msgid "正在播放"
@@ -3520,11 +3521,11 @@ msgstr "Generating the instrumental, about {seconds} seconds"
 msgid "正在缓冲"
 msgstr "Buffering"
 
-#: src/components/player/NowPlaying.tsx:1522
+#: src/components/player/NowPlaying.tsx:1530
 msgid "正在缓冲…"
 msgstr "Buffering…"
 
-#: src/components/player/NowPlaying.tsx:1390
+#: src/components/player/NowPlaying.tsx:1391
 msgid "正在获取 MV…"
 msgstr "Fetching MV…"
 
@@ -3627,8 +3628,8 @@ msgstr "Daily song recommendations"
 msgid "没有匹配到可导入的歌曲"
 msgstr "No matching tracks could be imported"
 
-#: src/components/player/NowPlaying.tsx:1874
-#: src/components/player/NowPlaying.tsx:2005
+#: src/components/player/NowPlaying.tsx:1882
+#: src/components/player/NowPlaying.tsx:2013
 #: src/routes/albums/$id.tsx:362
 #: src/routes/artist/$id.tsx:950
 #: src/routes/recent.tsx:166
@@ -3805,7 +3806,7 @@ msgstr "Couldn't clear cached instrumentals"
 
 #: src/components/common/SearchInput.tsx:64
 #: src/components/common/SearchInput.tsx:65
-#: src/components/player/NowPlaying.tsx:1680
+#: src/components/player/NowPlaying.tsx:1688
 #: src/components/settings/SettingsNav.tsx:138
 #: src/components/settings/SettingsNav.tsx:139
 msgid "清除搜索"
@@ -3836,7 +3837,7 @@ msgstr "A warm amber gold, bright and lively"
 msgid "港台"
 msgstr "HK / Taiwan"
 
-#: src/components/player/NowPlaying.tsx:1485
+#: src/components/player/NowPlaying.tsx:1486
 msgid "源视频"
 msgstr "Source video"
 
@@ -3991,7 +3992,7 @@ msgstr "Your session is no longer valid. Please sign in again."
 msgid "登录解锁推荐"
 msgstr "Sign in to unlock"
 
-#: src/components/player/NowPlaying.tsx:1251
+#: src/components/player/NowPlaying.tsx:1252
 msgid "相似"
 msgstr "Similar"
 
@@ -4005,7 +4006,7 @@ msgstr "Similar playlists"
 msgid "相似歌手"
 msgstr "Similar artists"
 
-#: src/components/player/NowPlaying.tsx:1251
+#: src/components/player/NowPlaying.tsx:1252
 msgid "相似歌曲"
 msgstr "Similar songs"
 
@@ -4026,7 +4027,7 @@ msgstr "Related"
 msgid "相关视频"
 msgstr "Related videos"
 
-#: src/components/player/NowPlaying.tsx:1157
+#: src/components/player/NowPlaying.tsx:1158
 #: src/components/songs/SongContextMenu.tsx:183
 msgid "相关视频加载失败"
 msgstr "Failed to load related videos"
@@ -4080,7 +4081,7 @@ msgstr "Cassette"
 msgid "视频"
 msgstr "Videos"
 
-#: src/components/player/NowPlaying.tsx:1392
+#: src/components/player/NowPlaying.tsx:1393
 msgid "视频加载中…"
 msgstr "Loading video…"
 
@@ -4089,9 +4090,9 @@ msgstr "Loading video…"
 msgid "视频加载失败"
 msgstr "Failed to load videos"
 
-#: src/components/mv/MvVideoPlayer.tsx:297
-#: src/components/player/NowPlaying.tsx:1113
-#: src/components/player/NowPlaying.tsx:1354
+#: src/components/mv/MvVideoPlayer.tsx:422
+#: src/components/player/NowPlaying.tsx:1114
+#: src/components/player/NowPlaying.tsx:1355
 #: src/routes/mv/$id.tsx:197
 #: src/routes/video/$id.tsx:142
 msgid "视频暂时无法播放，可能已下架或存在地区限制"
@@ -4312,7 +4313,7 @@ msgstr "NetEase Cloud Music"
 msgid "网易出品"
 msgstr "NetEase Originals"
 
-#: src/components/player/NowPlaying.tsx:1720
+#: src/components/player/NowPlaying.tsx:1728
 #: src/routes/library.tsx:721
 msgid "网格视图"
 msgstr "Grid View"
@@ -4405,7 +4406,7 @@ msgstr "Settings categories"
 
 #: src/components/comments/CommentSection.tsx:409
 #: src/components/comments/CommentSection.tsx:824
-#: src/components/player/NowPlaying.tsx:1237
+#: src/components/player/NowPlaying.tsx:1238
 #: src/routes/songlists/$id.tsx:603
 msgid "评论"
 msgstr "Comments"
@@ -4427,7 +4428,7 @@ msgstr "Failed to post the comment"
 msgid "评论成功"
 msgstr "Comment posted"
 
-#: src/components/player/NowPlaying.tsx:1462
+#: src/components/player/NowPlaying.tsx:1463
 #: src/components/player/PlayerBar.tsx:1939
 msgid "试听"
 msgstr "Preview"
@@ -4526,7 +4527,7 @@ msgstr "Check your network or the local API service"
 #: src/routes/search.tsx:1091
 #: src/routes/search.tsx:1124
 #: src/routes/songlists/index.tsx:460
-#: src/routes/toplist.tsx:365
+#: src/routes/toplist.tsx:370
 #: src/routes/users/$id.tsx:451
 msgid "请检查网络或本地 API 服务后重试"
 msgstr "Check your network or the local API and try again."
@@ -4643,9 +4644,9 @@ msgstr "Back to local favorites"
 msgid "返回歌单"
 msgstr "Back to playlist"
 
-#: src/components/player/NowPlaying.tsx:1361
-#: src/components/player/NowPlaying.tsx:1403
+#: src/components/player/NowPlaying.tsx:1362
 #: src/components/player/NowPlaying.tsx:1404
+#: src/components/player/NowPlaying.tsx:1405
 msgid "返回音乐"
 msgstr "Back to music"
 
@@ -4936,15 +4937,15 @@ msgstr "The link may have expired, or the content was removed."
 msgid "链接已复制"
 msgstr "Link copied"
 
-#: src/components/player/NowPlaying.tsx:1217
+#: src/components/player/NowPlaying.tsx:1218
 msgid "队列"
 msgstr "Queue"
 
-#: src/components/player/NowPlaying.tsx:1706
+#: src/components/player/NowPlaying.tsx:1714
 msgid "队列视图"
 msgstr "Queue View"
 
-#: src/components/player/NowPlaying.tsx:1694
+#: src/components/player/NowPlaying.tsx:1702
 msgid "队列里至少要有 {EAT_QUEUE_MIN_SONGS} 首歌"
 msgstr ""
 
@@ -4997,7 +4998,7 @@ msgstr "Korea"
 msgid "韩语"
 msgstr "Korean"
 
-#: src/components/player/NowPlaying.tsx:1410
+#: src/components/player/NowPlaying.tsx:1411
 msgid "音乐"
 msgstr "Music"
 

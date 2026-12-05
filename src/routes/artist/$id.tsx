@@ -699,7 +699,9 @@ function ArtistPage() {
         }}
         aria-label={i18n._(msg`返回`)}
         title={i18n._(msg`返回`)}
-        className="pressable mb-4 flex h-8 w-8 items-center justify-center rounded-full text-ink-3 transition-colors hover:bg-black/5 hover:text-ink-1 dark:hover:bg-white/10"
+        // Desktop already has the top bar's back/forward pair; this page-level
+        // button is only needed where that pair is hidden (mobile).
+        className="pressable mb-4 flex h-8 w-8 items-center justify-center rounded-full text-ink-3 transition-colors hover:bg-black/5 hover:text-ink-1 md:hidden dark:hover:bg-white/10"
       >
         <ArrowLeft className="h-4 w-4" />
       </button>
