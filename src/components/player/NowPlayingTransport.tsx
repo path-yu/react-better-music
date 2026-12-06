@@ -516,6 +516,7 @@ export function NowPlayingTransport({
             value={percent}
             onChange={seek}
             immersive
+            thumbSize={9}
             valueText={`${clock(playbackMs)} / ${clock(durationMs)}`}
           />
           {/* Apple places the clock under the scrubber so the line itself can
@@ -551,6 +552,7 @@ export function NowPlayingTransport({
             value={volume}
             onChange={setVolume}
             immersive
+            thumbSize={7}
             ariaLabel={i18n._(msg`音量`)}
           />
         </div>

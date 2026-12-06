@@ -75,21 +75,21 @@ export function ImmersiveProgressBar({
           className="immersive-progress__fill absolute inset-y-0 left-0"
           style={{ width: `${percent}%` }}
         />
-        {hovering || dragging ? (
-          <div
-            className="absolute top-1/2 h-[10px] w-[10px] -translate-y-1/2 rounded-full"
-            style={{
-              // Inline colours: immersive player themes set a dark descendant
-              // background that overrides the `bg-white` utility on this dot.
-              backgroundColor: '#fff',
-              boxShadow:
-                '0 0 0 1px rgba(0,0,0,0.18), 0 1px 2px rgba(0,0,0,0.32)',
-              // Keep the whole knob inside the bar at 0% and 100% instead of
-              // letting its centre touch the window edge and clip in half.
-              left: `calc(${percent}% - ${(percent / 100) * THUMB_SIZE}px)`,
-            }}
-          />
-        ) : null}
+        <div
+          className="absolute top-1/2 h-[10px] w-[10px] rounded-full transition-[transform,opacity] duration-150"
+          style={{
+            // Inline colours: immersive player themes set a dark descendant
+            // background that overrides the `bg-white` utility on this dot.
+            backgroundColor: '#fff',
+            boxShadow:
+              '0 0 0 1px rgba(0,0,0,0.18), 0 1px 2px rgba(0,0,0,0.32)',
+            // Keep the whole knob inside the bar at 0% and 100% instead of
+            // letting its centre touch the window edge and clip in half.
+            left: `calc(${percent}% - ${(percent / 100) * THUMB_SIZE}px)`,
+            opacity: 1,
+            transform: `translateY(-50%) scale(${hovering || dragging ? 1.12 : 1})`,
+          }}
+        />
       </div>
 
       {hovering && duration > 0 ? (

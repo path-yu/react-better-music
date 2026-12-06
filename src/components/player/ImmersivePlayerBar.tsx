@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { msg } from '@lingui/core/macro'
 import { useLingui } from '@lingui/react'
 import { Trans } from '@lingui/react/macro'
@@ -44,7 +44,7 @@ import { PlayerMenuContent } from './PlayerMenuContent'
 import { PlaylistPicker } from './PlaylistPicker'
 import { ProgressSlider } from './ProgressSlider'
 import { SourcePicker } from './SourcePicker'
-import { VolumeSlider } from './VolumeSlider'
+
 import {
   TRANSPORT_PAUSE_ICON,
   TRANSPORT_PLAY_ICON,
@@ -113,6 +113,7 @@ export function ImmersivePlayerBar({
   const setVideoVolume = useVideoPlaybackStore((state) => state.setVolume)
 
   const [qualityOpen, setQualityOpen] = useState(false)
+  const lastVolumeRef = useRef(100)
   const tint = usePlayerMenuTint(true, currentSong?.al.picUrl)
 
   if (!currentSong) return null
@@ -207,46 +208,54 @@ export function ImmersivePlayerBar({
           )}
         >
           <div className="flex items-center gap-5 max-md:gap-3">
-            <button
-              type="button"
-              aria-label={liked ? i18n._(msg`取消喜欢`) : i18n._(msg`喜欢`)}
-              aria-pressed={liked}
-              title={liked ? i18n._(msg`取消喜欢`) : i18n._(msg`喜欢`)}
-              onClick={() => {
-                if (isLogin) void likeSong(currentSong.id, !liked)
-                else void toggleLocalFavorite(currentSong)
-              }}
-              className="pressable flex h-8 w-8 items-center justify-center transition-colors max-md:hidden"
-            >
-              <Heart
-                className={cn(
-                  'h-4 w-4 transition-colors',
-                  liked
-                    ? 'fill-love text-love'
-                    : 'text-white/35 hover:text-white/70',
-                )}
-              />
-            </button>
-            <button
-              type="button"
-              title={
-                heartMode ? i18n._(msg`关闭心动模式`) : i18n._(msg`心动模式`)
-              }
-              aria-label={i18n._(msg`心动模式`)}
-              aria-pressed={heartMode}
-              disabled={heartLoading}
-              onClick={() => void toggleHeartMode()}
-              className={cn(
-                'pressable flex h-8 w-8 items-center justify-center transition-colors disabled:opacity-50 max-md:hidden',
-                heartMode ? 'text-love' : 'text-white/35 hover:text-white/70',
-              )}
-            >
-              {heartLoading ? (
-                <Loader2 className="h-4 w-4 animate-spin" />
-              ) : (
-                <Sparkles className="h-4 w-4" />
-              )}
-            </button>
+            {!videoActive ? (
+              <>
+                <button
+                  type="button"
+                  aria-label={liked ? i18n._(msg`取消喜欢`) : i18n._(msg`喜欢`)}
+                  aria-pressed={liked}
+                  title={liked ? i18n._(msg`取消喜欢`) : i18n._(msg`喜欢`)}
+                  onClick={() => {
+                    if (isLogin) void likeSong(currentSong.id, !liked)
+                    else void toggleLocalFavorite(currentSong)
+                  }}
+                  className="pressable flex h-8 w-8 items-center justify-center transition-colors max-md:hidden"
+                >
+                  <Heart
+                    className={cn(
+                      'h-4 w-4 transition-colors',
+                      liked
+                        ? 'fill-love text-love'
+                        : 'text-white/35 hover:text-white/70',
+                    )}
+                  />
+                </button>
+                <button
+                  type="button"
+                  title={
+                    heartMode
+                      ? i18n._(msg`关闭心动模式`)
+                      : i18n._(msg`心动模式`)
+                  }
+                  aria-label={i18n._(msg`心动模式`)}
+                  aria-pressed={heartMode}
+                  disabled={heartLoading}
+                  onClick={() => void toggleHeartMode()}
+                  className={cn(
+                    'pressable flex h-8 w-8 items-center justify-center transition-colors disabled:opacity-50 max-md:hidden',
+                    heartMode
+                      ? 'text-love'
+                      : 'text-white/35 hover:text-white/70',
+                  )}
+                >
+                  {heartLoading ? (
+                    <Loader2 className="h-4 w-4 animate-spin" />
+                  ) : (
+                    <Sparkles className="h-4 w-4" />
+                  )}
+                </button>
+              </>
+            ) : null}
             <button
               type="button"
               aria-label={i18n._(msg`上一首`)}
@@ -295,14 +304,16 @@ export function ImmersivePlayerBar({
             >
               {modeIcon}
             </button>
-            <button
-              type="button"
-              onClick={() => toggleQueue()}
-              className="pressable flex h-8 w-8 items-center justify-center text-white/35 transition-colors hover:text-white/70 max-md:hidden"
-              title={i18n._(msg`播放列表`)}
-            >
-              <ListMusic className="h-4 w-4" />
-            </button>
+            {!videoActive ? (
+              <button
+                type="button"
+                onClick={() => toggleQueue()}
+                className="pressable flex h-8 w-8 items-center justify-center text-white/35 transition-colors hover:text-white/70 max-md:hidden"
+                title={i18n._(msg`播放列表`)}
+              >
+                <ListMusic className="h-4 w-4" />
+              </button>
+            ) : null}
           </div>
 
           {!videoActive ? (
@@ -330,97 +341,109 @@ export function ImmersivePlayerBar({
           ) : null}
         </div>
 
-        <div className="flex items-center justify-end gap-2 max-md:hidden">
-          <Popover open={qualityOpen} onOpenChange={setQualityOpen}>
-            <PopoverTrigger asChild>
-              <button
-                type="button"
-                aria-label={i18n._(msg`播放音质`)}
-                title={i18n._(msg`播放音质`)}
-                className="pressable flex h-7 items-center gap-1 rounded-full px-2 text-[11px] text-white/45 transition-colors hover:bg-white/10 hover:text-white/75"
-              >
-                <AudioLines className="h-3.5 w-3.5" />
-                {qualityLabel}
-              </button>
-            </PopoverTrigger>
-            <PlayerMenuContent
-              immersive
-              tint={tint}
-              className="w-[min(190px,calc(100vw-24px))]"
-            >
-              <p className="px-2 py-1 text-[11px] text-white/45">
-                <Trans>播放音质</Trans>
-              </p>
-              {PLAY_QUALITY_OPTIONS.map((option) => (
+        <div className="flex items-center justify-end gap-2 pr-3 max-md:hidden">
+          {!videoActive ? (
+            <Popover open={qualityOpen} onOpenChange={setQualityOpen}>
+              <PopoverTrigger asChild>
                 <button
-                  key={option.value}
                   type="button"
-                  onClick={() => handleQualityChange(option.value)}
-                  className={cn(
-                    'flex w-full items-center justify-between rounded-[6px] px-2 py-1.5 text-left text-[12px] transition-colors',
-                    playLevel === option.value
-                      ? 'bg-white/12 text-white'
-                      : 'text-white/65 hover:bg-white/8',
-                  )}
+                  aria-label={i18n._(msg`播放音质`)}
+                  title={i18n._(msg`播放音质`)}
+                  className="pressable flex h-7 items-center gap-1 rounded-full px-2 text-[11px] text-white/45 transition-colors hover:bg-white/10 hover:text-white/75"
                 >
-                  <span>{i18n._(option.label)}</span>
-                  {playLevel === option.value ? (
-                    <Check className="h-3.5 w-3.5" />
-                  ) : null}
+                  <AudioLines className="h-3.5 w-3.5" />
+                  {qualityLabel}
                 </button>
-              ))}
-            </PlayerMenuContent>
-          </Popover>
-
-          <Popover>
-            <PopoverTrigger asChild>
-              <button
-                type="button"
-                aria-label={i18n._(msg`音量`)}
-                title={i18n._(msg`音量（Alt + ↑ / ↓）`)}
-                className="pressable flex h-7 w-7 items-center justify-center rounded-full text-white/55 transition-colors hover:bg-white/10 hover:text-white"
+              </PopoverTrigger>
+              <PlayerMenuContent
+                immersive
+                tint={tint}
+                className="w-[min(190px,calc(100vw-24px))]"
               >
-                {currentVolume === 0 ? (
-                  <VolumeX className="h-4 w-4" />
-                ) : currentVolume < 45 ? (
-                  <Volume1 className="h-4 w-4" />
-                ) : (
-                  <Volume2 className="h-4 w-4" />
-                )}
-              </button>
-            </PopoverTrigger>
-            <PlayerMenuContent immersive tint={tint} align="center" className="w-[52px]">
-              <div className="flex flex-col items-center gap-2 py-2">
-                <VolumeSlider
-                  value={currentVolume}
-                  onChange={videoActive ? setVideoVolume : setVolume}
-                />
-                <span className="text-[11px] tabular-nums text-white/45">
-                  {currentVolume}
-                </span>
-              </div>
-            </PlayerMenuContent>
-          </Popover>
+                <p className="px-2 py-1 text-[11px] text-white/45">
+                  <Trans>播放音质</Trans>
+                </p>
+                {PLAY_QUALITY_OPTIONS.map((option) => (
+                  <button
+                    key={option.value}
+                    type="button"
+                    onClick={() => handleQualityChange(option.value)}
+                    className={cn(
+                      'flex w-full items-center justify-between rounded-[6px] px-2 py-1.5 text-left text-[12px] transition-colors',
+                      playLevel === option.value
+                        ? 'bg-white/12 text-white'
+                        : 'text-white/65 hover:bg-white/8',
+                    )}
+                  >
+                    <span>{i18n._(option.label)}</span>
+                    {playLevel === option.value ? (
+                      <Check className="h-3.5 w-3.5" />
+                    ) : null}
+                  </button>
+                ))}
+              </PlayerMenuContent>
+            </Popover>
+          ) : null}
 
-          <SourcePicker tint={tint} immersive />
-          <PlaylistPicker
-            song={currentSong}
-            tint={tint}
-            immersive
-            buttonClassName="flex h-7 w-7 items-center justify-center rounded-full hover:bg-white/10"
-          />
+          <div className="flex items-center gap-1.5">
+            <button
+              type="button"
+              aria-label={currentVolume === 0 ? i18n._(msg`取消静音`) : i18n._(msg`静音`)}
+              title={i18n._(msg`静音（M）`)}
+              onClick={() => {
+                const setCurrentVolume = videoActive ? setVideoVolume : setVolume
+                if (currentVolume > 0) {
+                  lastVolumeRef.current = currentVolume
+                  setCurrentVolume(0)
+                } else {
+                  setCurrentVolume(lastVolumeRef.current || 100)
+                }
+              }}
+              className="pressable flex h-7 w-7 items-center justify-center rounded-full text-white/55 transition-colors hover:bg-white/10 hover:text-white"
+            >
+              {currentVolume === 0 ? (
+                <VolumeX className="h-4 w-4" />
+              ) : currentVolume < 45 ? (
+                <Volume1 className="h-4 w-4" />
+              ) : (
+                <Volume2 className="h-4 w-4" />
+              )}
+            </button>
+            <div className="w-20 shrink-0">
+              <ProgressSlider
+                value={currentVolume}
+                onChange={(value) =>
+                  (videoActive ? setVideoVolume : setVolume)(Math.round(value))
+                }
+                immersive
+                thumbSize={7}
+                ariaLabel={i18n._(msg`音量`)}
+                valueText={`${currentVolume}%`}
+              />
+            </div>
+          </div>
 
-          <Popover>
-            <PopoverTrigger asChild>
-              <button
-                type="button"
-                aria-label={i18n._(msg`更多播放选项`)}
-                title={i18n._(msg`更多播放选项`)}
-                className="pressable flex h-7 w-7 items-center justify-center rounded-full text-white/55 transition-colors hover:bg-white/10 hover:text-white"
-              >
-                <Ellipsis className="h-4 w-4" />
-              </button>
-            </PopoverTrigger>
+          {!videoActive ? (
+            <>
+              <SourcePicker tint={tint} immersive />
+              <PlaylistPicker
+                song={currentSong}
+                tint={tint}
+                immersive
+                buttonClassName="flex h-7 w-7 items-center justify-center rounded-full hover:bg-white/10"
+              />
+
+              <Popover>
+                <PopoverTrigger asChild>
+                  <button
+                    type="button"
+                    aria-label={i18n._(msg`更多播放选项`)}
+                    title={i18n._(msg`更多播放选项`)}
+                    className="pressable flex h-7 w-7 items-center justify-center rounded-full text-white/55 transition-colors hover:bg-white/10 hover:text-white"
+                  >
+                    <Ellipsis className="h-4 w-4" />
+                  </button>
+                </PopoverTrigger>
             <PlayerMenuContent
               immersive
               tint={tint}
@@ -475,7 +498,9 @@ export function ImmersivePlayerBar({
                 </div>
               ) : null}
             </PlayerMenuContent>
-          </Popover>
+              </Popover>
+            </>
+          ) : null}
         </div>
       </div>
     </div>

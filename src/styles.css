@@ -1226,6 +1226,60 @@ html.desktop .app-window {
   user-select: none;
 }
 
+/* Desktop selection policy: chrome copy is UI, not document content. Keep
+   buttons, tabs, menus and metadata labels from being selected while dragging
+   or double-clicking, but never block lyrics/comments/inputs/body copy. */
+:where(
+  button,
+  [role='button'],
+  [role='tab'],
+  [role='menuitem'],
+  [role='menuitemradio'],
+  [role='menuitemcheckbox'],
+  label,
+  .eyebrow,
+  .page-subtitle,
+  .song-duration,
+  .song-index,
+  .song-tag,
+  .chip,
+  .pill,
+  .menu-item,
+  .menu-segmented,
+  .sidebar-glass,
+  .app-titlebar,
+  .titlebar,
+  .player-glass,
+  .tag-scroller,
+  .category-item,
+  .settings-page,
+  .settings-page :where(h1, h2, h3, p, span),
+  .lyrics-viewport,
+  .lyrics-track,
+  .lyric-line,
+  .lyric-line__text,
+  .lyric-line__translate
+) {
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+:where(
+  input,
+  textarea,
+  [contenteditable='true'],
+  .select-text,
+  .selectable,
+  .comment-list,
+  .comment-content,
+  .comment-text,
+  .page-description,
+  .song-meta
+) {
+  -webkit-user-select: text;
+  user-select: text;
+}
+
 .hero-fade-mask {
   mask-image: linear-gradient(to bottom, #000 65%, transparent 100%);
 }
@@ -1273,6 +1327,17 @@ html.desktop .app-window {
   width: var(--np-art-size);
   height: var(--np-art-size);
   flex: none;
+  /* A right-button drag starting on the record must not begin a text range in
+     the adjacent lyrics. */
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+.now-art-stage * {
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-user-drag: none;
 }
 
 .now-art-layer {
@@ -5222,6 +5287,26 @@ a.song-tag--outline:focus-visible {
 .seek-slider--apple:hover .seek-slider__thumb,
 .seek-slider--apple .seek-slider__thumb.is-dragging {
   top: 50%;
+  opacity: 1;
+  transform: scale(1.12);
+}
+
+/* Keep the immersive scrubber/volume knobs visible at rest; they only grow
+   while hovered or scrubbed. Video mode inherits the same treatment. */
+.nowplaying-overlay .seek-slider--apple .seek-slider__thumb {
+  opacity: 1;
+  transform: scale(1);
+  transition:
+    opacity 0.16s ease,
+    transform 0.18s cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 0.18s ease;
+}
+
+.nowplaying-overlay .seek-slider--apple:hover .seek-slider__thumb,
+.nowplaying-overlay .seek-slider--apple .seek-slider__thumb.is-dragging,
+.nowplaying-overlay
+  .seek-slider--apple:has(.seek-slider__input:focus-visible)
+  .seek-slider__thumb {
   opacity: 1;
   transform: scale(1.12);
 }

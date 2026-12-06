@@ -2145,6 +2145,7 @@ export function PlayerBar() {
               onChange={(value) =>
                 (videoActive ? setVideoVolume : setVolume)(Math.round(value))
               }
+              thumbSize={8}
               ariaLabel={i18n._(msg`音量`)}
               valueText={`${currentVolume}%`}
             />
@@ -2281,6 +2282,7 @@ function AudioProgressRow({
         value={displayPercent}
         buffered={displayBuffered}
         onChange={onSeek}
+        thumbSize={8}
         valueText={`${formatDuration(displayTime * 1000)} / ${formatDuration(durationMs)}`}
       />
       <TimeToggle

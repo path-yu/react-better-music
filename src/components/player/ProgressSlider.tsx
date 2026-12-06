@@ -13,6 +13,8 @@ interface ProgressSliderProps {
   immersive?: boolean
   /** Accessible name when the same slider is reused for volume. */
   ariaLabel?: string
+  /** Compact knob for narrow sliders such as the inline volume control. */
+  thumbSize?: number
   className?: string
 }
 
@@ -29,6 +31,7 @@ export function ProgressSlider({
   valueText,
   immersive = false,
   ariaLabel,
+  thumbSize = THUMB_SIZE,
   className,
 }: ProgressSliderProps) {
   const { i18n } = useLingui()
@@ -69,7 +72,14 @@ export function ProgressSlider({
       />
       <div
         className={cn('seek-slider__thumb', dragging && 'is-dragging')}
-        style={{ left: `calc(${percent}% - ${THUMB_SIZE / 2}px)` }}
+        style={{
+          // Keep the whole knob inside the track at 0% and 100%; subtracting
+          // half the thumb at every position made the endpoint look off-centre.
+          left: `calc(${percent}% - ${(percent / 100) * thumbSize}px)`,
+          width: thumbSize,
+          height: thumbSize,
+          marginTop: -thumbSize / 2,
+        }}
       />
       <input
         type="range"
