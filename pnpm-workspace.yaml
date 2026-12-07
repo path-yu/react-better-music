@@ -8,3 +8,8 @@ onlyBuiltDependencies:
 allowBuilds:
   esbuild: true
   lightningcss: true
+
+# Windows: the default isolated linker creates a junction per package, and
+# Windows rejects them on this data volume as "untrusted mount points" (Node
+# then cannot resolve any dependency). A hoisted tree uses real folders only.
+nodeLinker: hoisted
