@@ -34,7 +34,7 @@ export interface LocalSubscribedAlbum extends Album {
 }
 
 /** A guest-followed artist; only the fields the sidebar row renders. */
-export interface LocalSubscribedArtist extends ArtistSummary {}
+export type LocalSubscribedArtist = ArtistSummary
 
 /** A guest-followed account; only the fields the sidebar row renders. */
 export interface LocalSubscribedUser {

@@ -298,7 +298,7 @@ export function buildLyricLines(options: {
 function comparableLyricText(value: string) {
   return value
     .toLowerCase()
-    .replace(/[\s，。！？、；：,.!?;:'"“”‘’（）()《》…—\-]/g, '')
+    .replace(/[\s，。！？、；：,.!?;:'"“”‘’（）()《》…—-]/g, '')
 }
 
 /**
