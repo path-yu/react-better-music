@@ -322,8 +322,20 @@ export function MorePlaybackOptions({
     void getMiniPlayerVisible().then(({ visible }) => {
       if (active) setMiniWindowOpen(visible)
     })
+    // The main process broadcasts every show/hide, including closing the HUD
+    // from its own window; polling only on mount left these toggles stale.
+    const onAuxWindows = (event: Event) => {
+      const detail = (
+        event as CustomEvent<{ lyrics?: boolean; mini?: boolean }>
+      ).detail
+      if (!active || !detail) return
+      setLyricsWindowOpen(Boolean(detail.lyrics))
+      setMiniWindowOpen(Boolean(detail.mini))
+    }
+    window.addEventListener('qimiao:aux-windows', onAuxWindows)
     return () => {
       active = false
+      window.removeEventListener('qimiao:aux-windows', onAuxWindows)
     }
   }, [desktopShell])
 

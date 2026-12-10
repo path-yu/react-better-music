@@ -350,11 +350,20 @@ export function PlayerBar() {
         })
         .catch(() => undefined)
     }
+    const onAuxWindows = (event: Event) => {
+      const detail = (event as CustomEvent<{ lyrics?: boolean }>).detail
+      if (active && detail) setDesktopLyricsOpen(Boolean(detail.lyrics))
+    }
     sync()
     window.addEventListener('focus', sync)
+    // Closing the HUD through its own button (or the global shortcut) does not
+    // reliably give the main window focus, so the bridge broadcast is the
+    // authoritative signal for the button's pressed state.
+    window.addEventListener('qimiao:aux-windows', onAuxWindows)
     return () => {
       active = false
       window.removeEventListener('focus', sync)
+      window.removeEventListener('qimiao:aux-windows', onAuxWindows)
     }
   }, [desktopShell])
 
