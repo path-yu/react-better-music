@@ -1055,6 +1055,58 @@ export function NowPlaying() {
     })()
   }
 
+  /** The queue's source line is a real link when that source has a detail page. */
+  const queueSourceClickable = Boolean(
+    queueSource &&
+      (queueSource.kind === 'recent' ||
+        queueSource.kind === 'favorites' ||
+        queueSource.kind === 'daily' ||
+        queueSource.kind === 'latest' ||
+        queueSource.kind === 'search' ||
+        ((queueSource.kind === 'playlist' ||
+          queueSource.kind === 'toplist' ||
+          queueSource.kind === 'local-playlist' ||
+          queueSource.kind === 'album' ||
+          queueSource.kind === 'artist') &&
+          queueSource.id !== undefined)),
+  )
+
+  const openQueueSource = () => {
+    if (!queueSource) return
+    const { kind, id } = queueSource
+    toggleNowPlaying(false)
+    if (kind === 'playlist' || kind === 'toplist') {
+      if (id !== undefined) {
+        void navigate({ to: '/songlists/$id', params: { id: String(id) } })
+      }
+    } else if (kind === 'local-playlist') {
+      if (id !== undefined) {
+        void navigate({
+          to: '/local/playlists/$id',
+          params: { id: String(id) },
+        })
+      }
+    } else if (kind === 'album') {
+      if (id !== undefined) {
+        void navigate({ to: '/albums/$id', params: { id: String(id) } })
+      }
+    } else if (kind === 'artist') {
+      if (id !== undefined) {
+        void navigate({ to: '/artist/$id', params: { id: String(id) } })
+      }
+    } else if (kind === 'recent') {
+      void navigate({ to: '/recent' })
+    } else if (kind === 'favorites') {
+      void navigate({ to: '/local/favorites' })
+    } else if (kind === 'daily') {
+      void navigate({ to: '/daily' })
+    } else if (kind === 'latest') {
+      void navigate({ to: '/latest-music' })
+    } else if (kind === 'search' && typeof id === 'string') {
+      void navigate({ to: '/search', search: { keyword: id, tab: 'songs' } })
+    }
+  }
+
   const closeMvMode = (resumeAudio = true, rememberAudio = true) => {
     setMvMode(false)
     setMvUrl('')
@@ -1663,13 +1715,24 @@ export function NowPlaying() {
               ) : panel === 'queue' ? (
                 <div className="relative flex h-full min-h-0 flex-col">
                   {queueSource ? (
-                    <div className="flex min-w-0 items-center gap-1 px-2 pt-2 text-[10.5px] text-white/45">
+                    <button
+                      type="button"
+                      disabled={!queueSourceClickable}
+                      onClick={openQueueSource}
+                      title={queueSource.subtitle ?? queueSource.name}
+                      className={cn(
+                        'flex max-w-full min-w-0 items-center gap-1 px-2 pt-2 text-left text-[10.5px]',
+                        queueSourceClickable
+                          ? 'cursor-pointer text-white/50 hover:text-white/90'
+                          : 'cursor-default text-white/45',
+                      )}
+                    >
                       <span className="shrink-0">
                         {i18n._(QUEUE_SOURCE_LABELS[queueSource.kind])}
                       </span>
                       <span className="shrink-0 opacity-60">·</span>
                       <span className="truncate">{queueSource.name}</span>
-                    </div>
+                    </button>
                   ) : null}
                   <div className="flex shrink-0 items-center gap-2 px-2 pb-2 pt-2">
                     <div className="relative min-w-0 flex-1">
