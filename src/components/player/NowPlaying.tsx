@@ -532,7 +532,9 @@ export function NowPlaying() {
   )
   const activeVideo = videoLookupDone
     ? (resolvedVideoForSong ??
-      (mvId ? { id: Number(mvId), official: false } : null))
+      // Same reference the song table labels MV — a fuzzy related match must
+      // not downgrade it to the generic 视频 badge.
+      (mvId ? { id: Number(mvId), official: true } : null))
     : null
   const hasMv = Boolean(activeVideo?.id)
   const videoBadgeLabel = activeVideo?.official
@@ -774,8 +776,9 @@ export function NowPlaying() {
     }
   }, [ambientSource, artwork])
 
-  // Resolve official-vs-related once per song. Exact title/artist matches are
-  // labelled MV; everything else gets the generic 视频 label.
+  // Resolve official-vs-related once per song. Exact title/artist matches and
+  // the song's own `mv` id both get the MV label; only fuzzy related clips fall
+  // back to the generic 视频 label.
   useEffect(() => {
     if (!show || !currentSong) return
     const song = currentSong
@@ -791,14 +794,19 @@ export function NowPlaying() {
       .then((videos) => {
         const mv = videos.find((video) => video.kind === 'mv')
         let next: { id: number; official: boolean } | null = null
-        if (mv) {
+        // An exact title/artist match is the best possible result.
+        if (mv?.official) {
           const id = Number(mv.id)
-          if (Number.isFinite(id)) {
-            next = { id, official: Boolean(mv.official) }
-          }
+          if (Number.isFinite(id)) next = { id, official: true }
         }
-        if (!next && mvId) {
-          next = { id: Number(mvId), official: false }
+        // The song's own `mv` id is what the list renders as an MV badge, so it
+        // outranks a merely related (non-exact) video for both label and source.
+        if (!next && mvId && Number(mvId) > 0) {
+          next = { id: Number(mvId), official: true }
+        }
+        if (!next && mv) {
+          const id = Number(mv.id)
+          if (Number.isFinite(id)) next = { id, official: false }
         }
         videoCacheRef.current.set(song.id, next)
         if (active) {

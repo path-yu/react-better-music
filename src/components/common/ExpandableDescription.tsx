@@ -97,7 +97,11 @@ export function ExpandableDescription({
             <button
               type="button"
               onClick={() => setExpanded(false)}
-              className="inline-flex items-center gap-1 rounded-full border border-black/8 bg-white/90 px-2.5 py-1 text-[11px] text-accent shadow-sm backdrop-blur-md transition-colors hover:bg-white dark:border-white/10 dark:bg-black/55 dark:hover:bg-black/70"
+              // Arbitrary colour values on purpose: the shared dark remaps
+              // `.dark [class~="bg-white/90"]` and `[class~="hover:bg-white"]`
+              // are more specific than Tailwind's `dark:` utilities, so they
+              // used to invert this chip back to white with dark text on hover.
+              className="inline-flex items-center gap-1 rounded-full border border-black/8 bg-[rgba(255,255,255,0.9)] px-2.5 py-1 text-[11px] text-accent shadow-sm backdrop-blur-md transition-colors hover:bg-[#ffffff] dark:border-white/10 dark:bg-[rgba(28,28,30,0.92)] dark:hover:bg-[rgba(40,40,42,0.9)]"
             >
               <Trans>收起</Trans>
               <ChevronUp className="h-3 w-3" />

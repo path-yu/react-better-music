@@ -135,12 +135,12 @@ function RecentSongsPage() {
         </div>
       </div>
 
-      <div className="mt-5 flex items-center justify-between gap-3">
+      <div className="mt-5 flex flex-wrap items-center justify-between gap-3">
         <SearchInput
           value={keyword}
           onChange={setKeyword}
           placeholder={i18n._(msg`搜索歌曲、歌手或专辑`)}
-          wrapperClassName="w-[240px] shrink-0"
+          wrapperClassName="w-[240px] shrink-0 max-sm:w-full"
           className="rounded-full text-[12px]"
         />
         {keyword.trim() ? (

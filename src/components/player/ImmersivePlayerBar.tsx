@@ -341,7 +341,10 @@ export function ImmersivePlayerBar({
           ) : null}
         </div>
 
-        <div className="flex items-center justify-end gap-2 pr-3 max-md:hidden">
+        {/* Pin the utilities to the third column: when the transport below the
+            artwork is absent it is `display:none`, so this would otherwise
+            slide into column 2 and leave the right third of the bar empty. */}
+        <div className="col-start-3 flex items-center justify-end gap-2 pr-3 max-md:hidden">
           {!videoActive ? (
             <Popover open={qualityOpen} onOpenChange={setQualityOpen}>
               <PopoverTrigger asChild>

@@ -1003,7 +1003,7 @@ function SearchPage() {
           ) : loading ? (
             <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
               {Array.from({ length: 8 }).map((_, index) => (
-                <Skeleton key={index} className="h-[84px] w-full rounded-[14px]" />
+                <Skeleton key={index} className="h-[82px] w-full rounded-[14px]" />
               ))}
             </div>
           ) : artists.length ? (
@@ -1040,7 +1040,7 @@ function SearchPage() {
                         {artist.alias?.[0] ?? artist.transNames?.[0]}
                       </p>
                     ) : null}
-                    <p className="mt-0.5 text-[11px] text-ink-4">
+                    <p className="mt-0.5 truncate text-[11px] text-ink-4">
                       <Trans>
                         {artist.albumSize ?? 0} 张专辑 · {artist.mvSize ?? 0} 个 MV
                       </Trans>

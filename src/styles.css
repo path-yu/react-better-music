@@ -996,6 +996,10 @@ html.desktop .app-window {
   min-height: 0;
   overflow-y: auto;
   overflow-x: hidden;
+  /* Tabs swap between long lists and empty states. Reserving the 7px scrollbar
+     on both edges keeps centred content (e.g. the search box) from shifting
+     sideways when the scrollbar appears or disappears. */
+  scrollbar-gutter: stable both-edges;
   scroll-behavior: smooth;
 }
 
@@ -1058,13 +1062,6 @@ html.desktop .app-window {
   letter-spacing: -0.022em;
 }
 
-.headline-xl {
-  font-size: 40px;
-  line-height: 1.1;
-  font-weight: 600;
-  letter-spacing: -0.02em;
-}
-
 .headline-lg {
   font-size: 28px;
   line-height: 1.14;
@@ -1077,16 +1074,6 @@ html.desktop .app-window {
   line-height: 1.19;
   font-weight: 600;
   letter-spacing: -0.012em;
-}
-
-.body-apple {
-  font-size: 15px;
-  line-height: 1.5;
-  letter-spacing: -0.01em;
-}
-
-.text-secondary-apple {
-  color: var(--apple-muted);
 }
 
 .section-title {
@@ -1168,25 +1155,6 @@ html.desktop .app-window {
   border-radius: 9999px;
 }
 
-.pill-primary {
-  background: var(--apple-blue);
-  color: #fff;
-}
-
-.pill-primary:hover {
-  background: var(--apple-blue-focus);
-}
-
-.pill-secondary {
-  color: var(--apple-blue);
-  border: 1px solid var(--apple-blue);
-  background: transparent;
-}
-
-.pill-secondary:hover {
-  background: rgb(var(--apple-blue-rgb) / 0.06);
-}
-
 .pressable {
   transition:
     transform 0.12s ease,
@@ -1220,10 +1188,6 @@ html.desktop .app-window {
   -webkit-line-clamp: 3;
   -webkit-box-orient: vertical;
   overflow: hidden;
-}
-
-.no-select {
-  user-select: none;
 }
 
 /* Desktop selection policy: chrome copy is UI, not document content. Keep
@@ -1278,10 +1242,6 @@ html.desktop .app-window {
 ) {
   -webkit-user-select: text;
   user-select: text;
-}
-
-.hero-fade-mask {
-  mask-image: linear-gradient(to bottom, #000 65%, transparent 100%);
 }
 
 @keyframes spin-disc {
@@ -1595,36 +1555,6 @@ html.desktop .app-window {
 }
 
 .dark .song-row::after {
-  background: rgba(255, 255, 255, 0.065);
-}
-
-/* Daily Mix is a two-column card grid, but each card still scans as a row. */
-.daily-song-row::after {
-  content: '';
-  position: absolute;
-  right: 10px;
-  bottom: -4px;
-  left: 10px;
-  height: 1px;
-  background: rgba(0, 0, 0, 0.055);
-  transform: scaleY(0.5);
-  transform-origin: bottom;
-  pointer-events: none;
-}
-
-.daily-song-row:hover::after,
-.daily-song-row.is-active::after,
-.daily-song-row:last-child::after {
-  opacity: 0;
-}
-
-@media (min-width: 768px) {
-  .daily-song-row:nth-last-child(-n + 2)::after {
-    opacity: 0;
-  }
-}
-
-.dark .daily-song-row::after {
   background: rgba(255, 255, 255, 0.065);
 }
 
@@ -2377,10 +2307,6 @@ html.desktop .app-window {
  * ended up with the browser's default light border, which read as a hard edge
  * on the dark pane.
  */
-.queue-view-toggle {
-  border: 1px solid rgba(255, 255, 255, 0.08);
-}
-
 /*
  * Queue covers / rows scrolling under the search row. Only applied while
  * scrolled, so the first row stays crisp at rest; once scrolling starts the
@@ -4547,10 +4473,6 @@ a.song-tag--outline:focus-visible {
   border-color: rgba(255, 255, 255, 0.1);
 }
 
-.dark .hero-fade-mask {
-  mask-image: linear-gradient(to bottom, #000 65%, transparent 100%);
-}
-
 /* ---------- route transition ---------- */
 
 /*
@@ -6590,29 +6512,7 @@ input[type='search']::-webkit-search-decoration {
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 48px;
-  height: 34px;
   margin-top: 4px;
-  border-radius: 6px;
-  background: linear-gradient(145deg, #e5e7eb, #9ca3af);
-  box-shadow: inset 0 0 0 1px rgba(0,0,0,0.14), 0 5px 12px -8px rgba(0,0,0,0.55);
-}
-
-.settings-cassette-window {
-  display: flex;
-  width: 29px;
-  height: 16px;
-  align-items: center;
-  justify-content: space-around;
-  border-radius: 4px;
-  background: rgba(17, 24, 39, 0.72);
-}
-
-.settings-cassette-window span {
-  width: 7px;
-  height: 7px;
-  border: 1px solid rgba(255,255,255,0.4);
-  border-radius: 50%;
 }
 
 /* ---------- player artwork: cover / vinyl / cassette ---------- */
@@ -7150,13 +7050,6 @@ input[type='search']::-webkit-search-decoration {
 }
 
 /* ---------- reference-style cassette ---------- */
-.now-disc--cassette {
-  position: relative;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
 .tape-shell {
   position: relative;
   width: 100%;

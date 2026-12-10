@@ -70,7 +70,9 @@ export function SearchInput({
             onClear?.()
           }}
           className={cn(
-            'pressable electrobun-webkit-app-region-no-drag absolute right-1.5 top-1/2 z-10 flex h-5 w-5 -translate-y-1/2 items-center justify-center rounded-full text-ink-4 transition-colors hover:bg-black/10 hover:text-ink-2 dark:text-white/40 dark:hover:bg-white/15 dark:hover:text-white',
+            // The visible chip stays 20px so it fits the input; the pseudo
+            // element grows the touch target to 36px without moving anything.
+            'pressable electrobun-webkit-app-region-no-drag absolute right-1.5 top-1/2 z-10 flex h-5 w-5 -translate-y-1/2 items-center justify-center rounded-full text-ink-4 transition-colors hover:bg-black/10 hover:text-ink-2 after:absolute after:-inset-2 after:content-[""] dark:text-white/40 dark:hover:bg-white/15 dark:hover:text-white',
             clearClassName,
           )}
         >

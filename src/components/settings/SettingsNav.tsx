@@ -140,7 +140,8 @@ export function SettingsNav({
             // Keep the caret in the field while clearing.
             onMouseDown={(event) => event.preventDefault()}
             onClick={() => onQueryChange('')}
-            className="pressable flex h-4 w-4 shrink-0 items-center justify-center rounded-full transition-colors hover:bg-black/10 hover:text-ink-2 dark:hover:bg-white/15 dark:hover:text-white"
+            // Keep the 30px search row; expand only the hit area (16 + 20).
+            className="pressable relative flex h-4 w-4 shrink-0 items-center justify-center rounded-full transition-colors hover:bg-black/10 hover:text-ink-2 after:absolute after:-inset-2.5 after:content-[''] dark:hover:bg-white/15 dark:hover:text-white"
           >
             <X className="h-3 w-3" />
           </button>

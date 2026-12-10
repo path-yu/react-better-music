@@ -252,7 +252,7 @@ const SongRow = memo(function SongRow({
               aria-label={i18n._(msg`从歌单移除`)}
               title={i18n._(msg`从歌单移除`)}
               onClick={onRemove}
-              className="pressable shrink-0 text-ink-4 opacity-0 transition-opacity hover:text-love focus-visible:opacity-100 group-hover:opacity-100"
+              className="pressable flex h-5 w-5 shrink-0 items-center justify-center text-ink-4 opacity-0 transition-opacity hover:text-love focus-visible:opacity-100 group-hover:opacity-100 max-md:h-10 max-md:w-10 max-md:opacity-100"
             >
               <Trash2 className="h-3.5 w-3.5" />
             </button>
@@ -264,7 +264,7 @@ const SongRow = memo(function SongRow({
             }
             onClick={() => onLike(song, liked)}
             className={cn(
-              'pressable shrink-0 transition-opacity focus-visible:opacity-100',
+              'pressable flex h-5 w-5 shrink-0 items-center justify-center transition-opacity focus-visible:opacity-100 max-md:h-10 max-md:w-10 max-md:opacity-100',
               liked ? 'opacity-100' : 'opacity-0 group-hover:opacity-100',
             )}
           >

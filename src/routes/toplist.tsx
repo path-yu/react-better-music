@@ -22,6 +22,7 @@ import {
   formatNumber,
 } from '../lib/format'
 import { useDocumentTitle } from '../lib/title'
+import { isDesktopShell } from '../lib/desktop'
 import { toast } from '../lib/toast'
 import { usePlayerStore } from '../store/player'
 import type { Toplist } from '../types'
@@ -291,8 +292,13 @@ function ChartTile({
   )
 }
 
+/**
+ * The browser caps `.app-window` at 1440px, so 6/7 columns there squeeze each
+ * tile to ~150px. Only the desktop shell (no width cap) has room for them.
+ */
 const TILE_GRID =
-  'grid grid-cols-2 gap-x-4 gap-y-5 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-5 2xl:grid-cols-6 3xl:grid-cols-7'
+  'grid grid-cols-2 gap-x-4 gap-y-5 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-5' +
+  (isDesktopShell() ? ' 2xl:grid-cols-6 3xl:grid-cols-7' : '')
 const OFFICIAL_GRID =
   'grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5'
 
