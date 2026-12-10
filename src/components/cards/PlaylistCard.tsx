@@ -38,14 +38,19 @@ export function PlaylistCard({ playlist, priority }: PlaylistCardProps) {
           {formatNumber(playlist.playCount)}
         </div>
       </div>
-      <p className="line-clamp-2 h-10 text-[13px] font-medium leading-5 text-ink-1 transition-colors duration-300 group-hover:text-accent">
-        {playlist.name}
-      </p>
-      {playlist.creator?.nickname ? (
-        <p className="-mt-1 truncate text-[12px] text-ink-4">
-          {playlist.creator.nickname}
+      {/* Top-aligned text: the title takes only the lines it needs and the
+          creator sits 4px below it. A fixed two-line title box left a visible
+          gap under one-line titles. */}
+      <div className="flex flex-col gap-1">
+        <p className="line-clamp-2 text-[13px] font-medium leading-5 text-ink-1 transition-colors duration-300 group-hover:text-accent">
+          {playlist.name}
         </p>
-      ) : null}
+        {playlist.creator?.nickname ? (
+          <p className="truncate text-[12px] text-ink-4">
+            {playlist.creator.nickname}
+          </p>
+        ) : null}
+      </div>
     </div>
   )
 }
