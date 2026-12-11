@@ -506,7 +506,7 @@ function SearchPage() {
         if (!controller.signal.aborted) setLoading(false)
       })
     return () => controller.abort()
-  }, [keyword, tab, page, attempt, refreshToken, applyResult])
+  }, [keyword, tab, page, attempt, refreshToken, applyResult, i18n])
 
   /**
    * Song search skips unlicensed tracks entirely. When no hit covers the

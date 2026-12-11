@@ -77,7 +77,7 @@ function EditPlaylistPage() {
     return () => {
       cancelled = true
     }
-  }, [id])
+  }, [id, i18n])
 
   // Must run before the early returns below (rules of hooks).
   const dirty = Boolean(

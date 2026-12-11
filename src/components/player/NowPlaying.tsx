@@ -917,6 +917,9 @@ export function NowPlaying() {
     }
     lastArtSongRef.current = currentSong.id
     artSnapshotRef.current = artSnapshot
+    // artSnapshot is a fresh object every render and currentSong changes on
+    // lyric patches; only the identity fields above may retrigger this.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [currentSong?.id, currentIndex, lastStepDirection, queue.length, show])
 
   useEffect(

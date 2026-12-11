@@ -49,7 +49,7 @@ function LatestMusicPage() {
     return () => {
       cancelled = true
     }
-  }, [type])
+  }, [type, i18n])
 
   return (
     <div className="page">

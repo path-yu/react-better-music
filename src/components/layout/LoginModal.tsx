@@ -125,7 +125,7 @@ export function LoginModal({ open, onOpenChange }: LoginModalProps) {
         toast.error(i18n._(msg`获取二维码失败，请检查本地 API 服务是否启动`))
       }
     }
-  }, [stopTimer])
+  }, [stopTimer, i18n])
 
   // Reset to the verification-code login every time the modal opens.
   useEffect(() => {

@@ -197,8 +197,7 @@ function OfficialChartCard({
             rounded="rounded-[10px]"
             resize="160y160"
             priority={index < 5}
-            className="h-full w-full"
-            imageClassName="transition-transform duration-500 group-hover:scale-[1.05]"
+            className="h-full w-full transition-transform duration-500 group-hover:scale-[1.05]"
           />
           <CoverPlayButton list={list} playback={playback} size="sm" />
         </div>

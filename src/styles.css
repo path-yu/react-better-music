@@ -3288,6 +3288,11 @@ a.song-tag--outline:focus-visible {
 
 .lyrics-viewport {
   container-type: inline-size;
+  /* CJK faces with a native Semibold first: the lyric weight is 600, and a
+     synthetic faux-bold fallback (the browser emboldening 400-weight glyphs)
+     makes Chinese lines look muddy. Latin/digits keep Inter via --font-sans. */
+  font-family: var(--font-sans), 'PingFang SC', 'Microsoft YaHei UI',
+    'Noto Sans SC', 'Microsoft YaHei', sans-serif;
   /* Apple's lyric tokens: current line `--systemPrimary-onDark` (#ffffffeb),
      context `#ffffff40`-`#ffffff80`. */
   /* White lyrics sit on a bright artwork wash; a soft shadow keeps them legible. */
@@ -6375,22 +6380,16 @@ input[type='search']::-webkit-search-decoration {
 }
 
 /* Keep the swatch density independent from utility ordering in the bundle. */
+/* 2 and 5 columns both divide the ten palettes evenly. A 3-column step left
+   the last row with a single orphaned card (3+3+3+1); keep the jump straight
+   to 5 once the wide desktop layout has room. */
 .settings-palette-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 8px;
+  gap: 10px;
 }
 
-@media (min-width: 640px) {
-  .settings-palette-grid {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-}
-
-/* Five columns fit comfortably from ~900px once the sidebar is subtracted; at
-   1024px the grid still fell back to three columns and pushed the card past
-   the panel height. */
-@media (min-width: 900px) {
+@media (min-width: 1024px) {
   .settings-palette-grid {
     grid-template-columns: repeat(5, minmax(0, 1fr));
   }

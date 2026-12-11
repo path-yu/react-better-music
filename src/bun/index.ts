@@ -1903,7 +1903,9 @@ function bridgeHeaders(request: Request) {
     origin.startsWith('views://') || origin === 'null' || DEV_ORIGIN.test(origin)
   return {
     ...(allowed ? { 'Access-Control-Allow-Origin': origin, Vary: 'Origin' } : {}),
-    'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
+    // DELETE clears cached audio from the settings page; the preflight must
+    // admit it or every browser-mode cache deletion fails CORS.
+    'Access-Control-Allow-Methods': 'GET, POST, DELETE, OPTIONS',
     'Access-Control-Allow-Headers': 'Content-Type, X-Bridge-Token',
     'Access-Control-Allow-Private-Network': 'true',
   }

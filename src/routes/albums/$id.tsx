@@ -27,6 +27,10 @@ export const Route = createFileRoute('/albums/$id')({
   component: AlbumDetailPage,
 })
 
+// A fresh `?? []` fallback would change identity every render while the album
+// is loading and re-run the song memos on nothing.
+const EMPTY_SONGS: AlbumDetail['songs'] = []
+
 function AlbumDetailPage() {
   const { i18n } = useLingui()
   const { id } = Route.useParams()
@@ -149,9 +153,9 @@ function AlbumDetailPage() {
       })
 
     return () => controller.abort()
-  }, [id])
+  }, [id, i18n])
 
-  const songs = album?.songs ?? []
+  const songs = album?.songs ?? EMPTY_SONGS
 
   const unblockCount = useMemo(
     () => songs.filter(needsUnblock).length,

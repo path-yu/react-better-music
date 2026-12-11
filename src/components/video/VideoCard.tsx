@@ -20,8 +20,7 @@ export function VideoCard({ item, onClick, priority }: VideoCardProps) {
           rounded="rounded-[14px]"
           resize="320y180"
           priority={priority}
-          className="aspect-video w-full"
-          imageClassName="transition-transform duration-500 group-hover:scale-[1.04]"
+          className="aspect-video w-full transition-transform duration-500 group-hover:scale-[1.04]"
         />
         <div className="absolute inset-0 bg-gradient-to-t from-black/45 via-transparent to-transparent opacity-70" />
         {/* No kind badge: this card is only rendered inside the search MV and

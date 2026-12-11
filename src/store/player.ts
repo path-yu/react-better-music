@@ -1384,6 +1384,11 @@ export const usePlayerStore = create<PlayerState>()(
             matchedSource !== 'copyright-rcmd'
           ) {
             const restored = await originalSongFields(song.id)
+            // The queue may have moved on while the detail request was in
+            // flight: writing the old track's restored metadata would land on
+            // whichever song now sits at this index.
+            if (get().loadRequestId !== requestId) return true
+            if (get().queue[index]?.id !== song.id) return true
             if (restored) {
               const resetLyrics: Partial<Song> = {
                 lyric: '',
@@ -1417,6 +1422,9 @@ export const usePlayerStore = create<PlayerState>()(
           // Announce once per song, even when the URL was patched earlier by a
           // prefetch or a retry (those paths never showed the notice).
           if (unblocked && !unblockAnnounced.has(song.id)) {
+            // One tiny entry per song; still bound the set so a marathon
+            // session cannot grow it forever.
+            if (unblockAnnounced.size > 1000) unblockAnnounced.clear()
             unblockAnnounced.add(song.id)
             // Video mode has no audible audio source, so the source-match
             // notice would be noise over the MV. Keep it for audio playback.

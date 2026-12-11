@@ -27,8 +27,7 @@ export function MvCard({ mv, className, priority }: MvCardProps) {
           rounded="rounded-[14px]"
           resize="320y180"
           priority={priority}
-          className="aspect-video w-full"
-          imageClassName="transition-transform duration-500 group-hover:scale-[1.04]"
+          className="aspect-video w-full transition-transform duration-500 group-hover:scale-[1.04]"
         />
         <div className="absolute inset-0 bg-gradient-to-t from-black/45 via-transparent to-transparent opacity-70" />
         <div className="absolute right-2 top-2 flex items-center gap-1 rounded-full bg-black/30 px-1.5 py-0.5 text-[11px] text-white backdrop-blur-sm">

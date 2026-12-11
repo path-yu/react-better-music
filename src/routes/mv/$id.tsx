@@ -127,7 +127,7 @@ function MvDetailPage() {
     return () => {
       cancelled = true
     }
-  }, [id])
+  }, [id, i18n])
 
   if (loading) {
     return (
@@ -279,9 +279,8 @@ function MvDetailPage() {
                   src={mv.cover}
                   alt={mv.name}
                   rounded="rounded-[10px]"
-                  className="aspect-video w-[112px] shrink-0"
+                  className="aspect-video w-[112px] shrink-0 transition-transform duration-500 group-hover:scale-105"
                   resize="320y180"
-                  imageClassName="transition-transform duration-500 group-hover:scale-105"
                 />
                 <div className="min-w-0 flex-1">
                   <p className="line-clamp-2 text-[12px] leading-snug text-ink-2 group-hover:text-accent">

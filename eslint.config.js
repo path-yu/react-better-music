@@ -6,7 +6,15 @@ import tseslint from 'typescript-eslint'
 
 export default tseslint.config(
   {
-    ignores: ['dist', 'server', 'node_modules', '.hutch', 'origin'],
+    ignores: [
+      'dist',
+      'server',
+      'node_modules',
+      '.hutch',
+      'origin',
+      // Compiled lingui output; a single minified line per locale.
+      'src/locales',
+    ],
   },
   {
     files: ['src/**/*.{ts,tsx}'],

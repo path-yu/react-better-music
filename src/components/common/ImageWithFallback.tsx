@@ -3,6 +3,8 @@ import { Music2 } from 'lucide-react'
 import { cn } from '../../lib/format'
 import { getCachedCoverUrl } from '../../lib/coverCache'
 import { resizedImageUrl } from '../../lib/image'
+import { withAlpha } from '../../lib/color'
+import { getCachedPlayerMenuTint } from '../../lib/menuSurface'
 
 interface ImageWithFallbackProps {
   src?: string | null
@@ -84,6 +86,11 @@ export const ImageWithFallback = memo(function ImageWithFallback({
     })
   }
 
+  // Apple Music-style placeholder: the artwork's cached dominant colour when
+  // it is known (the player samples it for its menus), otherwise the neutral
+  // theme surface. The wash is kept faint so it never competes with the cover.
+  const placeholderTint = getCachedPlayerMenuTint(src)
+
   return (
     <div
       className={cn(
@@ -91,9 +98,14 @@ export const ImageWithFallback = memo(function ImageWithFallback({
         rounded,
         className,
       )}
+      style={
+        placeholderTint
+          ? { backgroundColor: withAlpha(placeholderTint, 0.14) }
+          : undefined
+      }
     >
       {failed || !displaySrc ? (
-        <div className="image-fallback flex h-full w-full items-center justify-center bg-gradient-to-br from-[#ececf0] to-[#dedee4] text-ink-4">
+        <div className="image-fallback flex h-full w-full items-center justify-center text-ink-4">
           <Music2 className="h-8 w-8" strokeWidth={1.75} />
         </div>
       ) : (
@@ -113,10 +125,11 @@ export const ImageWithFallback = memo(function ImageWithFallback({
             instant
               ? 'opacity-100'
               : cn(
-                  'transition-[opacity,filter,transform] duration-[360ms] ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none',
-                  loaded
-                    ? 'scale-100 opacity-100 blur-[0px]'
-                    : 'scale-[1.015] opacity-0 blur-[6px] will-change-[opacity,filter,transform]',
+                  // iOS loads artwork with a plain cross-dissolve: no blur
+                  // reveal, no scale settle. Opacity-only also keeps long
+                  // cover grids free of filter/transform compositing layers.
+                  'transition-opacity duration-300 ease-out motion-reduce:transition-none',
+                  loaded ? 'opacity-100' : 'opacity-0',
                 ),
             imageClassName,
           )}

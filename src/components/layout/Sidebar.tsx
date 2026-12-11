@@ -611,7 +611,15 @@ export function Sidebar() {
                 : 'text-ink-3 hover:bg-black/6 hover:text-ink-2',
             )}
           >
-            <Heart className="h-4 w-4" strokeWidth={1.75} />
+            <Heart
+              className={cn(
+                'h-4 w-4',
+                // Match the full sidebar's pink heart; the accent colour wins
+                // while this row is the active one.
+                isActive('/local/favorites') ? '' : 'text-love',
+              )}
+              strokeWidth={1.75}
+            />
           </button>
 
           <button
@@ -1649,7 +1657,7 @@ function GroupHeading({
         type="button"
         aria-expanded={open}
         onClick={onToggle}
-        className="sidebar-subheading flex min-w-0 items-center gap-1 rounded-[6px] transition-colors hover:text-ink-2"
+        className="sidebar-subheading -mx-1 flex min-w-0 items-center gap-1 rounded-[6px] px-1 transition-colors hover:bg-black/4 hover:text-ink-2 dark:hover:bg-white/6"
       >
         <span className="truncate">{label}</span>
         <ChevronDown

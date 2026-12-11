@@ -87,7 +87,7 @@ function LatestMvPage() {
       cancelled = true
       controller.abort()
     }
-  }, [area, type, order, page])
+  }, [area, type, order, page, i18n])
 
   const changeFilter = (setter: (value: string) => void, value: string) => {
     setter(value)

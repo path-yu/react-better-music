@@ -95,6 +95,15 @@ const MOOD_TAGS = new Set([
   '翻唱',
 ])
 
+/** Local count sort, shared by the initial render and the load-more merge. */
+function sortByCount(list: Playlist[], order: 'default' | 'desc' | 'asc') {
+  if (order === 'default') return list
+  return [...list].sort((a, b) => {
+    const difference = (a.playCount ?? 0) - (b.playCount ?? 0)
+    return order === 'asc' ? difference : -difference
+  })
+}
+
 function SonglistsPage() {
   const { i18n } = useLingui()
   useDocumentTitle(i18n._(msg`推荐歌单`))
@@ -184,7 +193,7 @@ function SonglistsPage() {
     return () => {
       cancelled = true
     }
-  }, [activeTag, attempt, cursor])
+  }, [activeTag, attempt, cursor, i18n])
 
   const retry = () => {
     // /top/playlist is cached for two minutes; a refresh button must bypass it.
@@ -194,13 +203,10 @@ function SonglistsPage() {
     setAttempt((value) => value + 1)
   }
 
-  const sortedPlaylists = useMemo(() => {
-    if (sortOrder === 'default') return playlists
-    return [...playlists].sort((a, b) => {
-      const difference = (a.playCount ?? 0) - (b.playCount ?? 0)
-      return sortOrder === 'asc' ? difference : -difference
-    })
-  }, [playlists, sortOrder])
+  const sortedPlaylists = useMemo(
+    () => sortByCount(playlists, sortOrder),
+    [playlists, sortOrder],
+  )
 
   const tagLabel = (tag: string) =>
     tag === '全部'
@@ -238,7 +244,9 @@ function SonglistsPage() {
         limit: 20,
         before: last.updateTime,
       })
-      setPlaylists((prev) => [...prev, ...result.playlists])
+      // Append the cursor page, then re-apply the local count sort so the
+      // merge does not silently break the order the user chose.
+      setPlaylists((prev) => sortByCount([...prev, ...result.playlists], sortOrder))
       setMore(result.more)
     } catch {
       toast.error(i18n._(msg`加载更多失败`))
@@ -312,6 +320,9 @@ function SonglistsPage() {
                   {sortOrder === value ? <Check className="h-3.5 w-3.5" /> : null}
                 </button>
               ))}
+              <p className="mt-1 border-t border-[var(--app-border)] px-2.5 pb-1 pt-2 text-[11px] leading-relaxed text-ink-4">
+                <Trans>播放量排序作用于当前已加载的歌单</Trans>
+              </p>
             </PopoverContent>
           </Popover>
           <button
@@ -461,7 +472,7 @@ function SonglistsPage() {
           onRetry={retry}
         />
       ) : loading ? (
-        <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
+        <div className="mt-4 grid grid-cols-2 gap-x-4 gap-y-6 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
           {Array.from({ length: 15 }).map((_, index) => (
             <div key={index} className="apple-card p-2.5">
               <Skeleton className="aspect-square w-full rounded-[10px]" />
@@ -470,7 +481,7 @@ function SonglistsPage() {
           ))}
         </div>
       ) : (
-        <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
+        <div className="mt-4 grid grid-cols-2 gap-x-4 gap-y-6 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
           {sortedPlaylists.map((playlist, index) => (
             <PlaylistCard
               key={`${playlist.id}-${playlist.updateTime ?? ''}`}

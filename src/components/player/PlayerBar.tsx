@@ -735,6 +735,9 @@ export function PlayerBar() {
       mixerRef.current?.destroy()
     }
     // The elements mount and unmount with the bar itself.
+    // The deck helpers read only refs; their per-render identity must not
+    // re-run this once-only setup.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
   // Blob URLs created for prefetched / cached tracks are owned by the audio
@@ -959,6 +962,9 @@ export function PlayerBar() {
     }
 
     if (!usePlayerStore.getState().playing) return
+    // The deck helpers read only refs; re-running on their per-render
+    // identity would restart hand-offs mid-transition.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [playToken, audioUrl, currentSong?.id, setAudioReady, setBuffered, setCurrentTime])
 
   // A pending seek belongs to the track it was made on. Error retries are also
@@ -1077,6 +1083,9 @@ export function PlayerBar() {
     } else {
       load()
     }
+    // The deck helpers read only refs; re-running on their per-render
+    // identity would restart source loads mid-fade.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [
     audioUrl,
     sourceReloadToken,
@@ -1131,6 +1140,9 @@ export function PlayerBar() {
       if (usePlayerStore.getState().playing) return
       pausePlayback()
     })
+    // fadeTransport/pausePlayback read only refs; re-running on their
+    // per-render identity would cut a pause fade in progress.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [playing, sourceReady, audioUrl])
 
   useEffect(() => {
@@ -1180,6 +1192,7 @@ export function PlayerBar() {
     audioReady,
     audioUrl,
     currentSong?.id,
+    i18n,
     playing,
     refreshCurrentUrl,
     setAudioReady,

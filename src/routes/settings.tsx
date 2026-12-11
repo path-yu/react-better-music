@@ -741,7 +741,7 @@ function SettingsPage() {
                     title={i18n._(option.description)}
                     aria-pressed={selected}
                     onClick={() => setPalette(option.id)}
-                    className={`group flex min-w-0 flex-col items-center gap-1.5 rounded-[14px] border px-2 py-2 transition-colors ${
+                    className={`group flex min-w-0 items-center gap-2.5 rounded-[12px] border px-3 py-2 transition-colors ${
                       selected
                         ? 'border-accent/30 bg-accent/5'
                         : 'border-black/5 bg-black/[0.02] hover:bg-black/[0.045] dark:border-white/8 dark:bg-white/[0.03] dark:hover:bg-white/[0.06]'
@@ -749,23 +749,26 @@ function SettingsPage() {
                   >
                     <span
                       aria-hidden="true"
-                      className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-black/10 transition-transform duration-200 group-hover:scale-105 dark:border-white/15"
+                      className="flex h-[22px] w-[22px] shrink-0 items-center justify-center rounded-full transition-transform duration-200 group-hover:scale-105"
                       style={{
-                        backgroundColor: preview.accent,
+                        // Accent on top-left, page background tint on the
+                        // bottom-right: one glance shows both the highlight
+                        // colour and the wash the whole app will take on.
+                        background: `linear-gradient(135deg, ${preview.accent} 0%, ${preview.accent} 55%, ${preview.background} 55%)`,
                         boxShadow: selected
-                          ? `inset 0 1px 2px rgba(255,255,255,0.4), 0 4px 10px -4px rgba(0,0,0,0.35), 0 0 0 2px var(--app-card), 0 0 0 4px ${preview.accent}66, 0 0 18px ${preview.accent}55`
-                          : 'inset 0 1px 2px rgba(255,255,255,0.4), 0 4px 10px -4px rgba(0,0,0,0.3)',
+                          ? `inset 0 0 0 1px rgba(255,255,255,0.25), 0 0 0 2px var(--app-card), 0 0 0 3.5px ${preview.accent}55`
+                          : 'inset 0 0 0 1px rgba(0,0,0,0.08)',
                       }}
                     >
                       {selected ? (
                         <Check
-                          className="h-4 w-4 text-white drop-shadow-[0_1px_2px_rgba(0,0,0,0.35)]"
-                          strokeWidth={2.5}
+                          className="h-3 w-3 text-white drop-shadow-[0_1px_2px_rgba(0,0,0,0.35)]"
+                          strokeWidth={3}
                         />
                       ) : null}
                     </span>
                     <span
-                      className={`min-w-0 max-w-full truncate text-[11px] ${
+                      className={`min-w-0 max-w-full truncate text-[12px] ${
                         selected
                           ? 'font-medium text-ink-1'
                           : 'text-ink-2'
@@ -785,11 +788,6 @@ function SettingsPage() {
                 <p className="text-[13px] font-medium text-ink-2">
                   <Trans>播放页背景</Trans>
                 </p>
-                {/* <p className="mt-1 max-w-[560px] text-[11px] leading-relaxed text-ink-3">
-                  <Trans>
-                    CSS 渐变最省电；WebGL 雾化用 GPU 绘制封面色彩雾气；Apple Music 是把封面扭曲、模糊后缓慢旋转的流动背景。后两种不支持 WebGL 时自动回退到 CSS 渐变。
-                  </Trans>
-                </p> */}
               </div>
               <Select
                 value={backdropStyle}
@@ -881,11 +879,6 @@ function SettingsPage() {
               <p className="text-[13px] font-medium text-ink-2">
                 <Trans>交叉渐入渐出</Trans>
               </p>
-              <p className="mt-1 text-[11px] leading-relaxed text-ink-3">
-                <Trans>
-                  自然播放结束时上一首逐渐淡出、下一首逐渐淡入。手动切歌会立即切换。
-                </Trans>
-              </p>
             </div>
             <ToggleSwitch
               checked={crossfadeEnabled}
@@ -918,11 +911,6 @@ function SettingsPage() {
               <p className="text-[13px] font-medium text-ink-2">
                 <Trans>音量均衡</Trans>
               </p>
-              <p className="mt-1  text-[11px] leading-relaxed text-ink-3">
-                <Trans>
-                  实时分析播放响度，自动压低过响的部分并补足偏轻的歌曲，减少切歌时的音量跳变。部分设备或受保护音源可能无法分析。
-                </Trans>
-              </p>
             </div>
             <ToggleSwitch
               checked={volumeNormalization}
@@ -936,7 +924,6 @@ function SettingsPage() {
               <p className="text-[13px] font-medium text-ink-2">
                 <Trans>进度条显示剩余时间</Trans>
               </p>
-             
             </div>
             <ToggleSwitch
               checked={showRemainingTime}
@@ -950,11 +937,6 @@ function SettingsPage() {
               <div>
                 <p className="text-[13px] font-medium text-ink-2">
                   <Trans>Apple Music 歌词动效</Trans>
-                </p>
-                <p className="mt-1 text-[11px] leading-relaxed text-ink-3">
-                  <Trans>
-                    开启后歌词逐字柔和擦亮、长音发光、弹簧滚动，间奏显示省略点；只有整行时间的歌词按整行高亮。关闭则使用经典逐字填充效果。
-                  </Trans>
                 </p>
               </div>
               <ToggleSwitch
@@ -1020,11 +1002,6 @@ function SettingsPage() {
                 <div className="min-w-0">
                   <p className="text-[12px] font-medium text-ink-2 dark:text-white/80">
                     Python 3.9 · TensorFlow 2.9 · Spleeter 2.4
-                  </p>
-                  <p className="mt-1 text-[11px] leading-relaxed text-ink-3 dark:text-white/45">
-                    <Trans>
-                      安装约 1 GB，需要联网，通常耗时数分钟。模型会在第一次生成伴奏时下载。
-                    </Trans>
                   </p>
                 </div>
                 <div className="flex shrink-0 flex-wrap items-center gap-2">
@@ -1249,11 +1226,6 @@ function SettingsPage() {
                 <HardDrive className="h-4 w-4 text-accent" />
                 <Trans>音乐缓存</Trans>
               </h2>
-              {/* <p className="mt-1 max-w-[560px] text-[12px] leading-relaxed text-ink-3">
-                <Trans>
-                  播放过的歌曲会转码为 Opus 缓存到本地；修改品质只影响之后缓存的新歌曲，已缓存的歌曲保持原品质。
-                </Trans>
-              </p> */}
             </div>
             <button
               type="button"
@@ -1305,9 +1277,6 @@ function SettingsPage() {
                 }))}
                 className="settings-select "
               />
-              <p className="mt-2 text-[11px] leading-relaxed text-ink-4">
-                <Trans>默认 200 MB，超出后按缓存时间从旧到新清理。</Trans>
-              </p>
             </div>
             <div className="rounded-[14px] border border-[var(--app-border)] bg-[var(--app-card)] px-4 py-3">
               <p className="text-[11px] text-ink-3">
@@ -1390,11 +1359,6 @@ function SettingsPage() {
                 <RefreshCw className="h-4 w-4 text-accent" />
                 <Trans>音源匹配</Trans>
               </h2>
-              <p className="mt-1 max-w-[560px] text-[12px] leading-relaxed text-ink-3">
-                <Trans>
-                  VIP 歌曲无法播放或仅能试听时，自动尝试匹配其他音源
-                </Trans>
-              </p>
             </div>
             <ToggleSwitch
               checked={autoReplaceVipSource}
@@ -1408,11 +1372,6 @@ function SettingsPage() {
               <div className="min-w-0">
                 <p className="text-[13px] font-medium text-ink-2">
                   <Trans>优先调用解灰接口</Trans>
-                </p>
-                <p className="mt-1 max-w-[720px] text-[11px] leading-relaxed text-ink-3">
-                  <Trans>
-                    先请求 /song/url/match，没有可用结果时再尝试官方推荐的其他可播放版本；关闭后顺序相反。
-                  </Trans>
                 </p>
               </div>
               <ToggleSwitch
@@ -1431,11 +1390,6 @@ function SettingsPage() {
                 <ListMusic className="h-4 w-4 text-accent" />
                 <Trans>听歌打卡</Trans>
               </h2>
-              <p className="mt-1 max-w-[560px] text-[12px] leading-relaxed text-ink-3">
-                <Trans>
-                  开启后，真实播放达到歌曲的 50% 或 4 分钟后，向网易云上报一次听歌记录。默认关闭。
-                </Trans>
-              </p>
             </div>
             <ToggleSwitch
               checked={autoScrobble}
@@ -1453,12 +1407,6 @@ function SettingsPage() {
                   <Shield className="h-4 w-4 text-accent" />
                   <Trans>桌面端</Trans>
                 </h2>
-                <p className="mt-1 max-w-[560px] text-[12px] leading-relaxed text-ink-3">
-                  <Trans>
-                    禁用后，右键菜单与 F12 / Ctrl+Shift+I 等入口不再打开开发者工具。
-                    当前窗口立即生效，WebView2 层面需要重启应用。
-                  </Trans>
-                </p>
               </div>
               <ToggleSwitch
                 checked={disableDevTools}
@@ -1466,11 +1414,6 @@ function SettingsPage() {
                 aria-label={i18n._(msg`禁用开发者工具`)}
               />
             </div>
-            <p className="mt-4 rounded-[10px] bg-black/4 px-3 py-2 text-[11px] leading-relaxed text-ink-3">
-              <Trans>
-                桌面歌词：Ctrl / ⌘ + Shift + L 显示或隐藏，窗口始终置顶，可拖动到任意位置。
-              </Trans>
-            </p>
           </section>
         ) : null}
 
@@ -1650,9 +1593,6 @@ function SettingsPage() {
             <Keyboard className="h-4 w-4 text-accent" />
             <Trans>快捷键</Trans>
             </h2>
-          {/* <p className="mt-1 text-[12px] leading-relaxed text-ink-3">
-            <Trans>在页面任意位置可用（输入框内保留系统默认行为）。</Trans>
-          </p> */}
           <dl className="mt-4 grid gap-2 sm:grid-cols-2">
             {SHORTCUTS.map((shortcut) => (
               <div

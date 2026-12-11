@@ -171,7 +171,7 @@ function PlaylistDetailPage() {
     void load()
 
     return () => controller.abort()
-  }, [id, refreshKey, playlistMutationVersion])
+  }, [id, refreshKey, playlistMutationVersion, i18n])
 
   useEffect(() => {
     const controller = new AbortController()

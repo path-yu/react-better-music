@@ -337,8 +337,7 @@ function ChartCard({ list }: { list: Toplist }) {
           alt={list.name}
           rounded="rounded-[10px]"
           resize="200y200"
-          className="h-full w-full"
-          imageClassName="transition-transform duration-500 group-hover:scale-[1.04]"
+          className="h-full w-full transition-transform duration-500 group-hover:scale-[1.04]"
         />
       </div>
       <div className="min-w-0 flex-1">

@@ -282,7 +282,7 @@ function ArtistPage() {
       cancelled = true
       controller.abort()
     }
-  }, [id])
+  }, [id, i18n])
 
   // Rebuild the album list to the length a previous visit had. Without this the
   // detail-page round trip would drop back to the first page, and AppShell's

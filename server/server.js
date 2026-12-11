@@ -112,6 +112,28 @@ async function getModulesDefinitions(
 }
 
 /**
+ * Compare two dotted version strings numerically. Segments compare as
+ * numbers with a missing segment as 0; a prerelease suffix (`-beta.1`) is
+ * dropped, which is enough for the update-available notice.
+ */
+function compareVersions(a, b) {
+  const parse = (value) => {
+    // Prerelease suffixes may span further dot segments (`-beta.1`), so strip
+    // everything from the first `-` instead of per segment.
+    const core = String(value).split('-')[0]
+    return core.split('.').map((segment) => Number.parseInt(segment, 10) || 0)
+  }
+  const left = parse(a)
+  const right = parse(b)
+  const length = Math.max(left.length, right.length)
+  for (let index = 0; index < length; index += 1) {
+    const difference = (left[index] ?? 0) - (right[index] ?? 0)
+    if (difference !== 0) return difference
+  }
+  return 0
+}
+
+/**
  * Check if the version of this API is latest.
  *
  * @returns {Promise<VersionCheckResult>} If true, this API is up-to-date;
@@ -135,7 +157,7 @@ async function checkVersion() {
           })
 
         resolveStatus(
-          packageJSON.version < version
+          compareVersions(packageJSON.version, version) < 0
             ? VERSION_CHECK_RESULT.NOT_LATEST
             : VERSION_CHECK_RESULT.LATEST,
         )
@@ -453,13 +475,21 @@ async function constructServer(moduleDefs) {
       return
     }
     const { spawn } = require('child_process')
+    // Pass the normalised URL and never go through cmd.exe: `start` parses
+    // `&`/`^`/`|` as command separators, so a URL like
+    // `https://youtu.be/watch?v=a&calc.exe` would run `calc.exe`. rundll32
+    // takes argv verbatim and lets the OS open the default browser.
+    const target = parsed.href
     const command =
       process.platform === 'win32'
-        ? 'cmd'
+        ? 'rundll32'
         : process.platform === 'darwin'
           ? 'open'
           : 'xdg-open'
-    const args = process.platform === 'win32' ? ['/c', 'start', '', raw] : [raw]
+    const args =
+      process.platform === 'win32'
+        ? ['url.dll,FileProtocolHandler', target]
+        : [target]
     try {
       spawn(command, args, { detached: true, stdio: 'ignore' }).unref()
       res.json({ code: 200 })
@@ -841,8 +871,10 @@ async function constructServer(moduleDefs) {
         )
 
         // 夹带私货部分：如果开启了通用解锁，并且是获取歌曲URL的接口，则尝试解锁（如果需要的话）ヾ(≧▽≦*)o
+        // Routes registered directly on the app have an empty `req.baseUrl`
+        // (it only exists on mounted routers), so match on `req.path`.
         if (
-          req.baseUrl === '/song/url/v1' &&
+          req.path === '/song/url/v1' &&
           process.env.ENABLE_GENERAL_UNBLOCK === 'true'
         ) {
           const song = moduleResponse.body.data[0]
