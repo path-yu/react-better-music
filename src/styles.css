@@ -653,9 +653,24 @@ html.desktop .app-window {
   display: flex;
   flex-direction: column;
   overflow: hidden;
-  background: var(--app-sidebar);
-  backdrop-filter: saturate(180%) blur(30px);
-  border-right: 1px solid var(--app-border);
+  /*
+   * 前后景深：侧栏是一层次级面板，叠一层自上而下的柔光，和主内容区
+   * （纯色留白）拉开材质差异；右侧用内高光 + 外投影替代单一的细线边界，
+   * 主内容区因此看起来浮在侧栏之上。
+   */
+  background:
+    linear-gradient(
+      180deg,
+      rgba(255, 255, 255, 0.55) 0%,
+      rgba(255, 255, 255, 0.14) 38%,
+      rgba(255, 255, 255, 0) 100%
+    ),
+    var(--app-sidebar);
+  backdrop-filter: saturate(190%) blur(34px);
+  border-right: 1px solid color-mix(in srgb, var(--app-border) 70%, transparent);
+  box-shadow:
+    inset -1px 0 0 rgba(255, 255, 255, 0.35),
+    12px 0 32px -24px rgba(0, 0, 0, 0.22);
   transition:
     width 260ms cubic-bezier(0.22, 1, 0.36, 1),
     opacity 180ms ease-out,
@@ -1021,11 +1036,36 @@ html.desktop .app-window {
   bottom: 0;
   left: 0;
   z-index: 30;
-  background: color-mix(in srgb, var(--app-content) 85%, transparent);
+  /* 播放条是最靠近用户的一层：更厚一点的磨砂 + 顶部受光 + 向上的柔投影，
+     封面从下方穿过时能明显感到它"悬"在内容之上。 */
+  background:
+    linear-gradient(
+      180deg,
+      rgba(255, 255, 255, 0.38) 0%,
+      rgba(255, 255, 255, 0) 55%
+    ),
+    color-mix(in srgb, var(--app-content) 76%, transparent);
+  backdrop-filter: saturate(190%) blur(26px);
+  border-top-color: color-mix(in srgb, var(--app-border) 65%, transparent);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.6),
+    0 -10px 30px -18px rgba(0, 0, 0, 0.18);
 }
 
 .dark .main-column > .player-glass {
-  background: color-mix(in srgb, var(--app-content) 88%, transparent);
+  /* 播放条要比内容区略亮（前景一层），但顶边不能是一条发光的白线：描边压到
+     0.06，内高光 0.035，投影改为更宽更淡的黑影。 */
+  background:
+    linear-gradient(
+      180deg,
+      rgba(255, 255, 255, 0.045) 0%,
+      rgba(255, 255, 255, 0) 55%
+    ),
+    color-mix(in srgb, var(--app-content) 90%, transparent);
+  border-top-color: rgba(255, 255, 255, 0.06);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.035),
+    0 -16px 40px -22px rgba(0, 0, 0, 0.8);
 }
 
 .main-column:has(> .player-glass) > .apple-content {
@@ -4115,8 +4155,21 @@ a.song-tag--outline:focus-visible {
 }
 
 .dark .sidebar-glass {
-  background: var(--app-sidebar);
-  border-right-color: var(--app-border);
+  /* 深色里"高光发丝线 + 亮投影"会变成一圈发光描边，读起来像选中的边框。
+     改成：侧栏比内容区更暗（后退一层）、极淡的顶部渐变、几乎看不见的内描边，
+     深度靠明度差而不是白线。 */
+  background:
+    linear-gradient(
+      180deg,
+      rgba(255, 255, 255, 0.03) 0%,
+      rgba(255, 255, 255, 0.01) 42%,
+      rgba(255, 255, 255, 0) 100%
+    ),
+    color-mix(in srgb, var(--app-sidebar) 88%, #000);
+  border-right-color: rgba(255, 255, 255, 0.055);
+  box-shadow:
+    inset -1px 0 0 rgba(255, 255, 255, 0.025),
+    10px 0 28px -22px rgba(0, 0, 0, 0.75);
 }
 
 .dark .main-column {
@@ -8105,4 +8158,29 @@ input[type='search']::-webkit-search-decoration {
   transform: translateX(-12px);
   overflow: hidden;
   pointer-events: none;
+}
+
+/* ---------- chrome depth: reduced transparency fallback ---------- */
+/*
+ * 侧栏与播放条的层次依赖模糊；系统开启「降低透明度」时退回接近实色的面板，
+ * 只保留发丝线边界，避免半透明叠加在低对比度背景上变成脏灰。
+ */
+@media (prefers-reduced-transparency: reduce) {
+  .sidebar-glass,
+  .dark .sidebar-glass,
+  .main-column > .player-glass,
+  .dark .main-column > .player-glass {
+    backdrop-filter: none;
+    box-shadow: none;
+  }
+
+  .sidebar-glass,
+  .dark .sidebar-glass {
+    background: var(--app-sidebar);
+  }
+
+  .main-column > .player-glass,
+  .dark .main-column > .player-glass {
+    background: var(--app-player);
+  }
 }
