@@ -19,7 +19,7 @@ export const PALETTE_OPTIONS: PaletteOption[] = [
     id: 'ocean',
     label: msg`海盐蓝`,
     description: msg`清透的蓝色，接近系统默认`,
-    light: { accent: '#0066cc', surface: '#ffffff', background: '#f5f5f7' },
+    light: { accent: '#0a84ff', surface: '#ffffff', background: '#f5f5f7' },
     dark: { accent: '#2997ff', surface: '#232325', background: '#1c1c1e' },
   },
   {

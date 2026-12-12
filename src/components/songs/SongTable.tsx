@@ -17,7 +17,7 @@ import { Heart, LocateFixed, Pause, Play, Trash2 } from 'lucide-react'
 import { ImageWithFallback } from '../common/ImageWithFallback'
 import { ArtistLinks } from '../common/ArtistLinks'
 import { EmptyState } from '../common/EmptyState'
-import { SongRowContextMenu } from './SongContextMenu'
+import { SongRowMenu } from './SongRowMenu'
 import { AddSelectedToPlaylist } from './AddSelectedToPlaylist'
 import { Button, Skeleton } from '@pikoloo/darwin-ui'
 import { usePlayerStore } from '../../store/player'
@@ -541,7 +541,7 @@ export function SongTable({
   const renderRow = (song: Song, index: number, virtual = false) => {
     const active = currentSong?.id === song.id
     return (
-      <SongRowContextMenu
+      <SongRowMenu
         key={`${song.id}-${index}`}
         song={song}
         liked={likedSet.has(song.id)}
@@ -568,7 +568,7 @@ export function SongTable({
           onLike={handleLike}
           onRemove={onRemoveSong ? () => onRemoveSong(song) : undefined}
         />
-      </SongRowContextMenu>
+      </SongRowMenu>
     )
   }
 

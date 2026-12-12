@@ -120,11 +120,11 @@
   --accent: 210 100% 96%;
   --accent-foreground: 210 100% 30%;
 
-  --apple-blue: #0066cc;
+  --apple-blue: #0a84ff;
   --apple-blue-focus: #0071e3;
   --apple-blue-dark: #2997ff;
   /* RGB channels keep translucent tints in sync with the accent token. */
-  --apple-blue-rgb: 0 102 204;
+  --apple-blue-rgb: 10 132 255;
   /* Accent for content that stays on a white surface in both themes. */
   --apple-blue-on-light: #0066cc;
   /*
@@ -134,7 +134,7 @@
    * flip `--apple-blue` there; `data-theme` only lives on <html>, so this one
    * always describes the app theme.
    */
-  --app-accent: #0066cc;
+  --app-accent: #0a84ff;
   --app-switch-off: rgba(0, 0, 0, 0.16);
   /* Neutral separator tone. Deliberately not palette-tinted: a pink or amber
      divider reads as a highlight instead of a divider. */
@@ -5929,17 +5929,54 @@ html.dark[data-theme='dark'] body {
  * darwin-ui's primary Button and link Button hard-code Tailwind blues instead
  * of a theme token. Rebind those utilities to the active palette so "播放全部"
  * and other primary actions follow the appearance setting.
+ *
+ * Its hover only shifts #3b82f6 → #2563eb, and the palette equivalent
+ * (#0a84ff → #409cff) is visually almost identical — the button looked like it
+ * had no hover at all. Darken (light theme) or lighten (dark theme) the fill by
+ * ~12% instead, and give the press state its own step: darwin ships neither.
  */
 .bg-blue-500 {
   background-color: var(--apple-blue);
 }
 
 .hover\:bg-blue-600:hover {
-  background-color: var(--apple-blue-focus);
+  background-color: color-mix(in srgb, var(--apple-blue) 85%, #000);
+}
+
+.dark .hover\:bg-blue-600:hover {
+  background-color: color-mix(in srgb, var(--apple-blue) 86%, #fff);
+}
+
+.bg-blue-500:active {
+  background-color: color-mix(in srgb, var(--apple-blue) 80%, #000);
+}
+
+.dark .bg-blue-500:active {
+  background-color: color-mix(in srgb, var(--apple-blue) 78%, #fff);
 }
 
 .text-blue-600 {
   color: var(--apple-blue);
+}
+
+/*
+ * darwin 官网把 hover 的「轻微上移」写在了演示页的外层 div 上（devtools 里那条
+ * 内联 transform: translateY(-2px)），Button 组件本身没有。这里补上同一手感：
+ * 悬停抬 2px，按下落回，并让 background 与 transform 同步过渡。
+ */
+button.bg-blue-500 {
+  transition:
+    background-color 0.15s ease-out,
+    transform 0.15s ease-out,
+    box-shadow 0.15s ease-out;
+}
+
+button.bg-blue-500:hover {
+  transform: translateY(-2px);
+}
+
+button.bg-blue-500:active {
+  transform: translateY(0);
 }
 
 .dark .text-blue-400 {

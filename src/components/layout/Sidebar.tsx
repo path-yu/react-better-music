@@ -1,5 +1,4 @@
 import {
-  Fragment,
   forwardRef,
   useEffect,
   useMemo,
@@ -39,7 +38,6 @@ import {
 } from 'lucide-react'
 import {
   Button,
-  ContextMenu,
   Dialog,
   DialogBody,
   DialogContent,
@@ -84,6 +82,7 @@ import type {
 import { invalidateApiCache } from '../../lib/http'
 import { composePlaylistCover } from '../../lib/playlistCover'
 import { cn } from '../../lib/format'
+import { RowContextMenu, type RowMenuAction } from '../common/RowContextMenu'
 import { toast } from '../../lib/toast'
 import type {
   ArtistSummary,
@@ -529,7 +528,7 @@ export function Sidebar() {
 
   const icon = (Icon: LucideIcon) => <Icon className="h-3.5 w-3.5 text-ink-3" />
 
-  const playItem = (onSelect: () => void): SidebarMenuAction => ({
+  const playItem = (onSelect: () => void): RowMenuAction => ({
     key: 'play',
     label: <Trans>播放全部</Trans>,
     icon: icon(Play),
@@ -537,7 +536,7 @@ export function Sidebar() {
     disabled: Boolean(loadingKey),
   })
 
-  const localMenu = (playlist: LocalPlaylist): SidebarMenuAction[] => [
+  const localMenu = (playlist: LocalPlaylist): RowMenuAction[] => [
     playItem(() =>
       void playSongs(`local-${playlist.id}`, () => playlist.songs, {
         key: `local-${playlist.id}`,
@@ -1248,7 +1247,7 @@ export function Sidebar() {
                               )
                               .map((entry) => entry.album)
                           : [album]
-                        const mergeItem: SidebarMenuAction = {
+                        const mergeItem: RowMenuAction = {
                           key: 'merge',
                           label:
                             mergeTargets.length > 1
@@ -1258,7 +1257,7 @@ export function Sidebar() {
                               : i18n._(msg`用这张专辑新建歌单`),
                           onSelect: () => openMergeDialog(mergeTargets),
                         }
-                        const unsubscribeItem: SidebarMenuAction = local
+                        const unsubscribeItem: RowMenuAction = local
                           ? {
                               key: 'unsubscribe',
                               label: <Trans>取消收藏</Trans>,
@@ -1510,52 +1509,6 @@ export function Sidebar() {
  * slot (covers are 20px with negative margins so the text lines up), and the
  * song count only on hover / when selected.
  */
-type SidebarMenuAction = {
-  key: string
-  label: ReactNode
-  icon?: ReactNode
-  disabled?: boolean
-  destructive?: boolean
-  separatorBefore?: boolean
-  onSelect: () => void
-}
-
-/**
- * One right-click menu for every sidebar row, built from darwin's ContextMenu
- * so playlists, albums and the rail share the same surface, radius and
- * keyboard behaviour.
- */
-function RowContextMenu({
-  items,
-  children,
-}: {
-  items: SidebarMenuAction[]
-  children: ReactNode
-}) {
-  return (
-    <ContextMenu>
-      <ContextMenu.Trigger asChild>{children}</ContextMenu.Trigger>
-      <ContextMenu.Content glass>
-        {items.map((item) => (
-          <Fragment key={item.key}>
-            {item.separatorBefore ? <ContextMenu.Separator /> : null}
-            <ContextMenu.Item
-              disabled={item.disabled}
-              destructive={item.destructive}
-              onSelect={item.onSelect}
-            >
-              <span className="flex items-center gap-2">
-                {item.icon}
-                {item.label}
-              </span>
-            </ContextMenu.Item>
-          </Fragment>
-        ))}
-      </ContextMenu.Content>
-    </ContextMenu>
-  )
-}
-
 const SidebarRow = forwardRef<
   HTMLButtonElement,
   {

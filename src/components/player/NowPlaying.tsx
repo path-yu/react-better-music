@@ -27,7 +27,7 @@ import {
 import { ImageWithFallback } from '../common/ImageWithFallback'
 import { ArtistLinks } from '../common/ArtistLinks'
 import { ViewToggle } from '../common/ViewToggle'
-import { cachePlayerMenuTint, menuSurfaceStyle } from '../../lib/menuSurface'
+import { cachePlayerMenuTint } from '../../lib/menuSurface'
 import { LyricsPanel } from './LyricsPanel'
 import { EAT_QUEUE_MIN_SONGS, EatThisQueue } from './EatThisQueue'
 import { useQueueReorder } from './useQueueReorder'
@@ -48,7 +48,7 @@ import { QUEUE_SOURCE_LABELS } from '../../lib/queueSource'
 import { preloadCover } from '../../lib/coverPreload'
 import { useScrollEdgeHints } from '../../lib/useScrollEdgeHints'
 import { CommentSection, useCommentTotal } from '../comments/CommentSection'
-import { SongRowContextMenu } from '../songs/SongContextMenu'
+import { SongRowMenu } from '../songs/SongRowMenu'
 import { fetchMvUrl, fetchRelatedVideos, fetchSongDetail } from '../../api'
 import { useDelayedBusy } from '../../lib/useDelayedBusy'
 import { selectOverlayTime, usePlayerStore } from '../../store/player'
@@ -222,10 +222,6 @@ export function NowPlaying() {
   // row above.
   const [queueScrolled, setQueueScrolled] = useState(false)
   const [palette, setPalette] = useState<Palette>(FALLBACK_PALETTE)
-  const queueMenuStyle = useMemo(
-    () => menuSurfaceStyle(palette.colors[0] ?? '#232325'),
-    [palette.colors],
-  )
   const [videoLoading, setVideoLoading] = useState(false)
   const [mvMode, setMvMode] = useState(false)
   const [mvUrl, setMvUrl] = useState('')
@@ -1834,7 +1830,7 @@ export function NowPlaying() {
                             const originalIndex = entry.index
                             const active = originalIndex === currentIndex
                             return (
-                              <SongRowContextMenu
+                              <SongRowMenu
                                 key={`${song.id}-${originalIndex}`}
                                 song={song}
                                 liked={
@@ -1844,9 +1840,6 @@ export function NowPlaying() {
                                         (item) => item.id === song.id,
                                       )
                                 }
-                                dark
-                                menuStyle={queueMenuStyle}
-                                appleSurface={backdropStyle === 'apple'}
                               >
                               <div
                                 role="button"
@@ -1947,7 +1940,7 @@ export function NowPlaying() {
                                   {formatDuration(song.dt)}
                                 </span>
                               </div>
-                              </SongRowContextMenu>
+                              </SongRowMenu>
                             )
                           })}
                         </div>
@@ -2031,7 +2024,7 @@ export function NowPlaying() {
                                   {rowEntries.map(({ song, index }) => {
                                     const active = index === currentIndex
                                     return (
-                                      <SongRowContextMenu
+                                      <SongRowMenu
                                         key={`${song.id}-${index}`}
                                         song={song}
                                         liked={
@@ -2041,9 +2034,6 @@ export function NowPlaying() {
                                                 (item) => item.id === song.id,
                                               )
                                         }
-                                        dark
-                                        menuStyle={queueMenuStyle}
-                                        appleSurface={backdropStyle === 'apple'}
                                       >
                                       <button
                                         type="button"
@@ -2075,7 +2065,7 @@ export function NowPlaying() {
                                           </span>
                                         </span>
                                       </button>
-                                      </SongRowContextMenu>
+                                      </SongRowMenu>
                                     )
                                   })}
                                 </div>
