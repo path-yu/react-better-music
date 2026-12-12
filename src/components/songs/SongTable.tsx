@@ -102,6 +102,16 @@ const SongRow = memo(function SongRow({
 }: SongRowProps) {
   const { i18n } = useLingui()
   const note = availabilityTag(song)
+  // Keep the row mounted for one short collapse so the list never jumps: the
+  // parent only drops the song once the animation has finished.
+  const [removing, setRemoving] = useState(false)
+  const handleRemove = () => {
+    if (!onRemove || removing) return
+    setRemoving(true)
+    window.setTimeout(() => {
+      Promise.resolve(onRemove()).catch(() => setRemoving(false))
+    }, 180)
+  }
   return (
     <div
       onClick={(event) => {
@@ -120,6 +130,7 @@ const SongRow = memo(function SongRow({
       className={cn(
         SONG_GRID,
         'song-row group relative rounded-[10px] px-3 py-2 transition-colors',
+        removing && 'is-removing',
         virtual && 'h-full',
         selected
           ? 'bg-accent/12 ring-1 ring-accent/30'
@@ -251,7 +262,7 @@ const SongRow = memo(function SongRow({
               type="button"
               aria-label={i18n._(msg`从歌单移除`)}
               title={i18n._(msg`从歌单移除`)}
-              onClick={onRemove}
+              onClick={handleRemove}
               className="pressable flex h-5 w-5 shrink-0 items-center justify-center text-ink-4 opacity-0 transition-opacity hover:text-love focus-visible:opacity-100 group-hover:opacity-100 max-md:h-10 max-md:w-10 max-md:opacity-100"
             >
               <Trash2 className="h-3.5 w-3.5" />
@@ -358,6 +369,17 @@ export function SongTable({
     // Guest/desktop mode writes favourites to the local library file.
     void useLocalLibraryStore.getState().toggleFavorite(song)
   }, [])
+
+  // Stable identity: `${song.id}-${index}` remounted every row below a deleted
+  // one, which reloaded all the covers and made the list flash.
+  const rowKeys = useMemo(() => {
+    const seen = new Map<number, number>()
+    return songs.map((song) => {
+      const occurrence = seen.get(song.id) ?? 0
+      seen.set(song.id, occurrence + 1)
+      return `${song.id}#${occurrence}`
+    })
+  }, [songs])
 
   const isVirtual = songs.length > VIRTUAL_THRESHOLD
   const hasRows = !loading && songs.length > 0
@@ -542,7 +564,7 @@ export function SongTable({
     const active = currentSong?.id === song.id
     return (
       <SongRowMenu
-        key={`${song.id}-${index}`}
+        key={rowKeys[index]}
         song={song}
         liked={likedSet.has(song.id)}
         onRemoveFromPlaylist={
@@ -634,7 +656,7 @@ export function SongTable({
                 if (!song) return null
                 return (
                   <div
-                    key={`${song.id}-${virtualRow.index}`}
+                    key={rowKeys[virtualRow.index]}
                     style={{
                       position: 'absolute',
                       top: 0,
@@ -675,7 +697,7 @@ export function SongTable({
         {header}
         <div ref={listRef} className="py-1">
           {songs.map((song, index) => (
-            <div key={`${song.id}-${index}`} data-song-id={song.id}>
+            <div key={rowKeys[index]} data-song-id={song.id}>
               {renderRow(song, index)}
             </div>
           ))}

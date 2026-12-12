@@ -8081,3 +8081,28 @@ input[type='search']::-webkit-search-decoration {
 .settings-group > :not(:last-child) {
   border-bottom-color: var(--app-divider);
 }
+
+/* ---------- song row removal ---------- */
+/*
+ * 删除一行时先淡出 + 左移 + 收拢高度，父级 180ms 后才真正删数据，列表因此
+ * 不会在点击瞬间整体跳一格；配合稳定 key（见 SongTable），其余行也不再重挂
+ * 载、封面不会闪。
+ */
+.song-row {
+  max-height: 200px;
+  transition:
+    max-height 0.18s ease,
+    padding 0.18s ease,
+    opacity 0.14s ease,
+    transform 0.14s ease,
+    background-color 0.15s ease;
+}
+
+.song-row.is-removing {
+  max-height: 0;
+  padding-block: 0;
+  opacity: 0;
+  transform: translateX(-12px);
+  overflow: hidden;
+  pointer-events: none;
+}
