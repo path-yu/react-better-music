@@ -1,5 +1,7 @@
-import type { ReactNode } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { useNavigate } from '@tanstack/react-router'
+import { ensureAlbumPrefetch } from '../../lib/detailPrefetch'
+import { cn } from '../../lib/format'
 import { msg } from '@lingui/core/macro'
 import { useLingui } from '@lingui/react'
 import { Trans } from '@lingui/react/macro'
@@ -25,15 +27,60 @@ export function AlbumCard({
     ? formatDate(album.publishTime).slice(0, 4)
     : ''
   const subtitle = album.artist?.name || year
+  const [opening, setOpening] = useState(false)
+  const hoverTimer = useRef<number | null>(null)
+
+  useEffect(() => {
+    return () => {
+      if (hoverTimer.current !== null) window.clearTimeout(hoverTimer.current)
+    }
+  }, [])
+
+  const warm = () => {
+    if (hoverTimer.current !== null) return
+    hoverTimer.current = window.setTimeout(() => {
+      hoverTimer.current = null
+      void ensureAlbumPrefetch(album.id)
+    }, 120)
+  }
+
+  const cancelWarm = () => {
+    if (hoverTimer.current === null) return
+    window.clearTimeout(hoverTimer.current)
+    hoverTimer.current = null
+  }
+  // Resolve the album (cover + tracks) before navigating.
+  const open = async () => {
+    if (opening) return
+    setOpening(true)
+    try {
+      cancelWarm()
+      await Promise.race([
+        ensureAlbumPrefetch(album.id),
+        new Promise((resolve) => window.setTimeout(resolve, 1500)),
+      ])
+    } catch {
+      // Navigate anyway; the page surfaces its own error state.
+    } finally {
+      setOpening(false)
+    }
+    void navigate({ to: '/albums/$id', params: { id: String(album.id) } })
+  }
 
   return (
     <button
       type="button"
-      onClick={() =>
-        void navigate({ to: '/albums/$id', params: { id: String(album.id) } })
-      }
+      onClick={() => void open()}
+      aria-busy={opening || undefined}
       aria-label={i18n._(msg`打开专辑 ${album.name}`)}
-      className="apple-card group p-2.5 text-left"
+      className={cn(
+        'apple-card group p-2.5 text-left transition-opacity',
+        opening && 'cursor-progress opacity-90',
+      )}
+      onPointerEnter={warm}
+      onPointerLeave={cancelWarm}
+      onPointerDown={warm}
+      onFocus={() => void ensureAlbumPrefetch(album.id)}
     >
       <div className="album-card-cover relative rounded-[10px]">
         <ImageWithFallback

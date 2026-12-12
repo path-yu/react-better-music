@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { createFileRoute, useNavigate } from '@tanstack/react-router'
 import { msg } from '@lingui/core/macro'
 import { useLingui } from '@lingui/react'
@@ -21,6 +21,7 @@ import { formatDate, matchesKeyword } from '../../lib/format'
 import { needsUnblock } from '../../lib/songs'
 import { useUnblockFilter } from '../../lib/useUnblockFilter'
 import { useDocumentTitle } from '../../lib/title'
+import { takeAlbumPrefetch } from '../../lib/detailPrefetch'
 import { toast } from '../../lib/toast'
 
 export const Route = createFileRoute('/albums/$id')({
@@ -35,8 +36,11 @@ function AlbumDetailPage() {
   const { i18n } = useLingui()
   const { id } = Route.useParams()
   const navigate = useNavigate()
-  const [album, setAlbum] = useState<AlbumDetail | null>(null)
-  const [loading, setLoading] = useState(true)
+  // Card prefetch: the page can paint complete on its first frame.
+  const [seed] = useState(() => takeAlbumPrefetch(id))
+  const seedRef = useRef(seed)
+  const [album, setAlbum] = useState<AlbumDetail | null>(seed ?? null)
+  const [loading, setLoading] = useState(!seed)
   const [keyword, setKeyword] = useState('')
   /** Keep only rows NetEase cannot play directly (无版权 / 其它版本可播). */
   const [unblockOnly, setUnblockOnly] = useUnblockFilter(`album:${id}`)
@@ -133,6 +137,15 @@ function AlbumDetailPage() {
 
   useEffect(() => {
     const controller = new AbortController()
+
+    // First run after a prefetched card click: the album (with its tracks) is
+    // already here, so there is nothing to fetch.
+    if (seedRef.current) {
+      seedRef.current = null
+      setLoading(false)
+      return
+    }
+
     setLoading(true)
     setAlbum(null)
     setKeyword('')

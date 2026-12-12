@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { createFileRoute, useNavigate } from '@tanstack/react-router'
 import { msg } from '@lingui/core/macro'
 import { useLingui } from '@lingui/react'
@@ -48,6 +48,7 @@ import { useLocalLibraryStore } from '../../store/localLibrary'
 import { toast } from '../../lib/toast'
 import { invalidateApiCache } from '../../lib/http'
 import { useDocumentTitle } from '../../lib/title'
+import { takePlaylistPrefetch } from '../../lib/detailPrefetch'
 import { formatDate, formatNumber, matchesKeyword } from '../../lib/format'
 import { useUnblockFilter } from '../../lib/useUnblockFilter'
 import { needsUnblock } from '../../lib/songs'
@@ -68,10 +69,14 @@ function PlaylistDetailPage() {
   const { i18n } = useLingui()
   const { id } = Route.useParams()
   const navigate = useNavigate()
-  const [detail, setDetail] = useState<Playlist | null>(null)
-  const [songs, setSongs] = useState<Song[]>([])
-  const [loading, setLoading] = useState(true)
-  const [tracksReady, setTracksReady] = useState(false)
+  // The card fetched this payload before navigating, so the first frame can be
+  // the real page instead of a skeleton (and the cover morph has a target).
+  const [seed] = useState(() => takePlaylistPrefetch(id))
+  const seedRef = useRef(seed)
+  const [detail, setDetail] = useState<Playlist | null>(seed?.detail ?? null)
+  const [songs, setSongs] = useState<Song[]>(seed?.songs ?? [])
+  const [loading, setLoading] = useState(!seed)
+  const [tracksReady, setTracksReady] = useState(Boolean(seed))
   const tabStorageKey = `songlist-tab:${id}`
   const [tab, setTab] = useState(
     () => sessionStorage.getItem(tabStorageKey) ?? 'songs',
@@ -119,6 +124,43 @@ function PlaylistDetailPage() {
 
   useEffect(() => {
     const controller = new AbortController()
+
+    // First run after a prefetched card click: the page is already complete.
+    const prefetched = seedRef.current
+    if (prefetched) {
+      seedRef.current = null
+      void (async () => {
+        try {
+          if (prefetched.detail.trackCount > prefetched.songs.length) {
+            const { songs: rest, failedPages } =
+              await fetchRemainingPlaylistTracks(
+                id,
+                prefetched.detail.trackCount,
+                controller.signal,
+              )
+            if (controller.signal.aborted) return
+            setSongs([...prefetched.songs, ...rest])
+            if (failedPages > 0) {
+              const missing = Math.max(
+                0,
+                prefetched.detail.trackCount - prefetched.songs.length - rest.length,
+              )
+              toast.warning(
+                missing > 0
+                  ? i18n._(msg`有 ${missing} 首歌曲加载失败，可点击「刷新」重试`)
+                  : i18n._(msg`部分歌曲加载失败，可点击「刷新」重试`),
+              )
+            }
+          }
+        } catch {
+          // Keep the prefetched first page.
+        } finally {
+          if (!controller.signal.aborted) setTracksReady(true)
+        }
+      })()
+      return () => controller.abort()
+    }
+
     setLoading(true)
     setDetail(null)
     setSongs([])
