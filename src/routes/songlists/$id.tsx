@@ -118,8 +118,25 @@ function PlaylistDetailPage() {
   const cacheLocalSubscribedPlaylist = useLocalLibraryStore(
     (state) => state.cacheSubscribedPlaylist,
   )
-  const playlistMutationVersion = usePlaylistMutationStore(
-    (state) => state.version,
+  // Liking a song (or an edit to any other playlist) bumps the shared counter.
+  // Only a change to *this* playlist may reload the list, and it is refreshed
+  // in place: before, every heart press cleared the page and re-fetched it.
+  const [playlistMutationSignal, setPlaylistMutationSignal] = useState(0)
+  const quietReloadRef = useRef(false)
+  useEffect(
+    () =>
+      usePlaylistMutationStore.subscribe((state, previous) => {
+        if (state.version === previous.version) return
+        if (
+          state.playlistId === undefined ||
+          String(state.playlistId) !== id
+        ) {
+          return
+        }
+        quietReloadRef.current = true
+        setPlaylistMutationSignal((value) => value + 1)
+      }),
+    [id],
   )
 
   useEffect(() => {
@@ -161,11 +178,17 @@ function PlaylistDetailPage() {
       return () => controller.abort()
     }
 
-    setLoading(true)
-    setDetail(null)
-    setSongs([])
-    setTracksReady(false)
-    setKeyword('')
+    // A mutation refresh keeps the rows already on screen; only navigation or
+    // the 刷新 button swaps them for the skeleton.
+    const quiet = quietReloadRef.current
+    quietReloadRef.current = false
+    if (!quiet) {
+      setLoading(true)
+      setDetail(null)
+      setSongs([])
+      setTracksReady(false)
+      setKeyword('')
+    }
     // The 「仅看可换源」 switch is restored from sessionStorage by
     // `useUnblockFilter`; resetting it here would wipe that on every remount
     // (the route mounts again when you come back from another page).
@@ -202,7 +225,9 @@ function PlaylistDetailPage() {
         }
       } catch {
         if (controller.signal.aborted) return
-        toast.error(i18n._(msg`歌单加载失败`))
+        // A quiet refresh leaves the list it already has; a failure toast would
+        // claim the page itself failed to load.
+        if (!quiet) toast.error(i18n._(msg`歌单加载失败`))
         setLoading(false)
       } finally {
         // The count must only be published after every page has settled,
@@ -213,7 +238,7 @@ function PlaylistDetailPage() {
     void load()
 
     return () => controller.abort()
-  }, [id, refreshKey, playlistMutationVersion, i18n])
+  }, [id, refreshKey, playlistMutationSignal, i18n])
 
   useEffect(() => {
     const controller = new AbortController()

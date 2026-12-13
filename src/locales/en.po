@@ -42,7 +42,7 @@ msgid "{0} 位粉丝"
 msgstr "{0} followers"
 
 #. placeholder {0}: formatDate(detail.createTime)
-#: src/routes/songlists/$id.tsx:526
+#: src/routes/songlists/$id.tsx:551
 msgid "{0} 创建"
 msgstr "Created {0}"
 
@@ -74,7 +74,7 @@ msgstr "{0}"
 
 #. placeholder {0}: formatNumber(detail.playCount)
 #: src/routes/mv/$id.tsx:213
-#: src/routes/songlists/$id.tsx:533
+#: src/routes/songlists/$id.tsx:558
 msgid "{0} 次播放"
 msgstr "{0} plays"
 
@@ -133,7 +133,7 @@ msgstr "{0} not matched"
 #. placeholder {0}: detail.trackCount
 #. placeholder {0}: songs.length
 #: src/routes/albums/$id.tsx:276
-#: src/routes/songlists/$id.tsx:530
+#: src/routes/songlists/$id.tsx:555
 msgid "{0} 首歌曲"
 msgstr "{0} songs"
 
@@ -1063,7 +1063,7 @@ msgstr ""
 msgid "出错了"
 msgstr "Something went wrong"
 
-#: src/routes/songlists/$id.tsx:630
+#: src/routes/songlists/$id.tsx:655
 msgid "分享"
 msgstr "Share"
 
@@ -1157,8 +1157,8 @@ msgstr "Failed to delete playlist"
 #: src/components/layout/LoginModal.tsx:363
 #: src/components/player/SourceResultsPanel.tsx:77
 #: src/routes/settings.tsx:1233
-#: src/routes/songlists/$id.tsx:591
-#: src/routes/songlists/$id.tsx:592
+#: src/routes/songlists/$id.tsx:616
+#: src/routes/songlists/$id.tsx:617
 msgid "刷新"
 msgstr "Refresh"
 
@@ -1344,7 +1344,7 @@ msgstr "Remove from library"
 #: src/components/layout/Sidebar.tsx:366
 #: src/components/layout/Sidebar.tsx:375
 #: src/components/layout/Sidebar.tsx:396
-#: src/routes/songlists/$id.tsx:376
+#: src/routes/songlists/$id.tsx:401
 msgid "取消收藏失败"
 msgstr "Failed to remove from library"
 
@@ -1423,7 +1423,7 @@ msgstr "Browse categories to the right"
 msgid "向左浏览分类"
 msgstr "Browse categories to the left"
 
-#: src/routes/songlists/$id.tsx:720
+#: src/routes/songlists/$id.tsx:745
 msgid "听友评论"
 msgstr "Listener comments"
 
@@ -1525,7 +1525,7 @@ msgstr "Region"
 msgid "场景与情绪"
 msgstr "Moods & occasions"
 
-#: src/routes/songlists/$id.tsx:415
+#: src/routes/songlists/$id.tsx:440
 msgid "复制链接失败"
 msgstr "Failed to copy the link"
 
@@ -1815,12 +1815,12 @@ msgstr "Removed from Liked Songs"
 #: src/components/layout/Sidebar.tsx:386
 #: src/components/layout/Sidebar.tsx:393
 #: src/routes/albums/$id.tsx:130
-#: src/routes/songlists/$id.tsx:362
 #: src/routes/songlists/$id.tsx:387
+#: src/routes/songlists/$id.tsx:412
 msgid "已取消收藏"
 msgstr "Removed from library"
 
-#: src/routes/songlists/$id.tsx:411
+#: src/routes/songlists/$id.tsx:436
 msgid "已复制网易云歌单链接"
 msgstr "NetEase playlist link copied"
 
@@ -1868,7 +1868,7 @@ msgstr "Started downloading 「{0}」"
 
 #: src/routes/albums/$id.tsx:102
 #: src/routes/albums/$id.tsx:333
-#: src/routes/songlists/$id.tsx:618
+#: src/routes/songlists/$id.tsx:643
 msgid "已收藏"
 msgstr "Saved"
 
@@ -2367,7 +2367,7 @@ msgstr "Search suggestions"
 msgid "搜索待播歌曲"
 msgstr "Search upcoming songs"
 
-#: src/routes/songlists/$id.tsx:669
+#: src/routes/songlists/$id.tsx:694
 msgid "搜索歌单歌曲"
 msgstr "Search playlist tracks"
 
@@ -2560,7 +2560,7 @@ msgstr "Now Playing Transition"
 #: src/routes/albums/$id.tsx:126
 #: src/routes/albums/$id.tsx:132
 #: src/routes/artist/$id.tsx:416
-#: src/routes/songlists/$id.tsx:390
+#: src/routes/songlists/$id.tsx:415
 #: src/routes/users/$id.tsx:222
 #: src/store/user.ts:400
 msgid "操作失败"
@@ -2568,7 +2568,7 @@ msgstr "Action failed"
 
 #: src/routes/albums/$id.tsx:333
 #: src/routes/library.tsx:689
-#: src/routes/songlists/$id.tsx:618
+#: src/routes/songlists/$id.tsx:643
 msgid "收藏"
 msgstr "Save"
 
@@ -2601,7 +2601,7 @@ msgstr "Add to playlist"
 #: src/components/songs/AddSelectedToPlaylist.tsx:150
 #: src/components/songs/SongContextMenu.tsx:262
 #: src/components/songs/SongContextMenu.tsx:271
-#: src/routes/songlists/$id.tsx:376
+#: src/routes/songlists/$id.tsx:401
 #: src/store/localLibrary.ts:162
 #: src/store/localLibrary.ts:194
 #: src/store/localLibrary.ts:220
@@ -2609,8 +2609,8 @@ msgstr "Add to playlist"
 msgid "收藏失败"
 msgstr "Failed to save"
 
-#: src/routes/songlists/$id.tsx:362
 #: src/routes/songlists/$id.tsx:387
+#: src/routes/songlists/$id.tsx:412
 msgid "收藏成功"
 msgstr "Saved to library"
 
@@ -2741,7 +2741,7 @@ msgstr "Cannot choose a download folder"
 msgid "无法选择缓存目录"
 msgstr "Cannot choose a cache folder"
 
-#: src/lib/songs.ts:138
+#: src/lib/songs.ts:141
 msgid "无版权"
 msgstr "Unavailable"
 
@@ -2906,7 +2906,7 @@ msgstr "No lyrics. Enjoy the music."
 msgid "暂无热门单曲"
 msgstr "No popular tracks yet"
 
-#: src/routes/songlists/$id.tsx:755
+#: src/routes/songlists/$id.tsx:780
 msgid "暂无相似歌单"
 msgstr "No similar playlists yet"
 
@@ -2991,8 +2991,8 @@ msgstr "Songs failed to load for {0} albums"
 msgid "有 {0} 张专辑的歌曲获取失败（接口限流）"
 msgstr "Songs failed to load for {0} albums (rate limited)"
 
-#: src/routes/songlists/$id.tsx:150
-#: src/routes/songlists/$id.tsx:198
+#: src/routes/songlists/$id.tsx:167
+#: src/routes/songlists/$id.tsx:221
 msgid "有 {missing} 首歌曲加载失败，可点击「刷新」重试"
 msgstr "{missing} tracks failed to load. Click Refresh to try again."
 
@@ -3154,7 +3154,7 @@ msgid "标准 · 64kbps"
 msgstr "Standard · 64kbps"
 
 #: src/routes/songlists/$id.edit.tsx:249
-#: src/routes/songlists/$id.tsx:540
+#: src/routes/songlists/$id.tsx:565
 msgid "标签"
 msgstr "Tags"
 
@@ -3240,7 +3240,7 @@ msgstr "Western"
 #: src/routes/library.tsx:177
 #: src/routes/search.tsx:758
 #: src/routes/songlists/$id.tsx:94
-#: src/routes/songlists/$id.tsx:487
+#: src/routes/songlists/$id.tsx:512
 #: src/routes/users/$id.tsx:360
 msgid "歌单"
 msgstr "Playlists"
@@ -3249,7 +3249,7 @@ msgstr "Playlists"
 msgid "歌单、专辑、歌手与关注，一处查看"
 msgstr "Playlists, albums, artists and follows in one place"
 
-#: src/routes/songlists/$id.tsx:311
+#: src/routes/songlists/$id.tsx:336
 msgid "歌单不存在或无法访问"
 msgstr "Playlist unavailable"
 
@@ -3263,7 +3263,7 @@ msgstr "Playlist saved"
 #: src/components/songs/SongContextMenu.tsx:218
 #: src/routes/search.tsx:910
 #: src/routes/songlists/$id.edit.tsx:72
-#: src/routes/songlists/$id.tsx:205
+#: src/routes/songlists/$id.tsx:230
 #: src/routes/songlists/index.tsx:188
 #: src/routes/songlists/index.tsx:470
 #: src/routes/toplist.tsx:82
@@ -3295,7 +3295,7 @@ msgstr "Playlist name"
 msgid "歌单导入失败"
 msgstr "Could not import the playlist"
 
-#: src/routes/songlists/$id.tsx:711
+#: src/routes/songlists/$id.tsx:736
 msgid "歌单暂时没有歌曲"
 msgstr "This playlist has no tracks yet"
 
@@ -3342,7 +3342,7 @@ msgid "歌曲"
 msgstr "Song"
 
 #: src/routes/albums/$id.tsx:342
-#: src/routes/songlists/$id.tsx:641
+#: src/routes/songlists/$id.tsx:666
 msgid "歌曲列表"
 msgstr "Tracks"
 
@@ -3660,7 +3660,7 @@ msgstr "No matching tracks could be imported"
 #: src/routes/artist/$id.tsx:952
 #: src/routes/recent.tsx:166
 #: src/routes/recent.tsx:201
-#: src/routes/songlists/$id.tsx:710
+#: src/routes/songlists/$id.tsx:735
 msgid "没有匹配的歌曲"
 msgstr "No matching tracks"
 
@@ -3789,7 +3789,7 @@ msgstr "Add to shortcuts"
 msgid "添加到我喜欢的音乐"
 msgstr ""
 
-#: src/routes/songlists/$id.tsx:569
+#: src/routes/songlists/$id.tsx:594
 msgid "添加简介"
 msgstr "Add a description"
 
@@ -3900,7 +3900,7 @@ msgstr "Like, {0} likes"
 msgid "热搜榜"
 msgstr "Trending"
 
-#: src/routes/songlists/$id.tsx:647
+#: src/routes/songlists/$id.tsx:672
 msgid "热议"
 msgstr "Hot"
 
@@ -4022,8 +4022,8 @@ msgstr "Sign in to unlock"
 msgid "相似"
 msgstr "Similar"
 
-#: src/routes/songlists/$id.tsx:651
-#: src/routes/songlists/$id.tsx:738
+#: src/routes/songlists/$id.tsx:676
+#: src/routes/songlists/$id.tsx:763
 msgid "相似歌单"
 msgstr "Similar playlists"
 
@@ -4299,7 +4299,7 @@ msgstr "Edit 「{0}」"
 
 #: src/components/layout/Sidebar.tsx:1144
 #: src/routes/songlists/$id.edit.tsx:53
-#: src/routes/songlists/$id.tsx:494
+#: src/routes/songlists/$id.tsx:519
 msgid "编辑歌单"
 msgstr "Edit playlist"
 
@@ -4435,7 +4435,7 @@ msgstr "Settings categories"
 #: src/components/comments/CommentSection.tsx:409
 #: src/components/comments/CommentSection.tsx:824
 #: src/components/player/NowPlaying.tsx:1297
-#: src/routes/songlists/$id.tsx:645
+#: src/routes/songlists/$id.tsx:670
 msgid "评论"
 msgstr "Comments"
 
@@ -4649,8 +4649,8 @@ msgstr "Workout"
 #: src/routes/artist/$id.tsx:701
 #: src/routes/local/playlists/$id.tsx:130
 #: src/routes/mv/$id.tsx:174
-#: src/routes/songlists/$id.tsx:470
-#: src/routes/songlists/$id.tsx:471
+#: src/routes/songlists/$id.tsx:495
+#: src/routes/songlists/$id.tsx:496
 #: src/routes/users/$id.tsx:280
 #: src/routes/video/$id.tsx:107
 msgid "返回"
@@ -4660,7 +4660,7 @@ msgstr "Back"
 msgid "返回上一页"
 msgstr "Go back"
 
-#: src/routes/songlists/$id.tsx:319
+#: src/routes/songlists/$id.tsx:344
 msgid "返回推荐歌单"
 msgstr "Back to playlists"
 
@@ -4761,7 +4761,7 @@ msgstr "These songs are already in that playlist"
 msgid "这局吃掉了 {score} 首"
 msgstr ""
 
-#: src/routes/songlists/$id.tsx:763
+#: src/routes/songlists/$id.tsx:788
 msgid "这是你的「我喜欢的音乐」"
 msgstr "This is your Liked Songs"
 
@@ -4886,8 +4886,8 @@ msgstr "The remote port is already in use. Close the program using it, then turn
 msgid "部分歌手信息加载失败"
 msgstr "Some artist details failed to load"
 
-#: src/routes/songlists/$id.tsx:151
-#: src/routes/songlists/$id.tsx:199
+#: src/routes/songlists/$id.tsx:168
+#: src/routes/songlists/$id.tsx:222
 msgid "部分歌曲加载失败，可点击「刷新」重试"
 msgstr "Some tracks failed to load. Click Refresh to try again."
 
@@ -4963,7 +4963,7 @@ msgstr "Retry"
 msgid "链接可能已失效，或内容已被移除。"
 msgstr "The link may have expired, or the content was removed."
 
-#: src/routes/songlists/$id.tsx:412
+#: src/routes/songlists/$id.tsx:437
 msgid "链接已复制"
 msgstr "Link copied"
 
