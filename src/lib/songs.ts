@@ -64,6 +64,9 @@ export function normalizePlaylist(raw: Playlist): Playlist {
   return {
     ...raw,
     coverImgUrl: raw.coverImgUrl ?? raw.picUrl ?? '',
+    // `/recommend/resource` reports `playcount` while every other endpoint
+    // uses `playCount`, so the home recommendation cards showed 0 plays.
+    playCount: raw.playCount ?? raw.playcount ?? 0,
     tags: raw.tags ?? [],
   }
 }

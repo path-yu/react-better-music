@@ -8185,3 +8185,21 @@ input[type='search']::-webkit-search-decoration {
   }
 }
 
+
+/*
+ * darwin-ui's base layer paints every border with `hsl(var(--border))` from an
+ * unlayered `*, ::before, ::after` rule, which beats the Tailwind border
+ * utilities. Its dark token block is emitted as `:root` *before* the light one,
+ * so `--border` always resolved to the light grey (#e4e4e7) and every bordered
+ * surface — most visibly the comment reply modal — drew a white hairline in
+ * dark mode. Declare the token per theme so both its base layer and its
+ * `.border-border` utilities follow the theme.
+ */
+:root {
+  --border: 240 5.9% 90%;
+}
+
+[data-theme='dark'],
+.dark {
+  --border: 240 3.7% 20%;
+}

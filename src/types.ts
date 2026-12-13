@@ -193,6 +193,8 @@ export interface Playlist {
   description?: string
   trackCount: number
   playCount: number
+  /** `/recommend/resource` and a few other endpoints send this lowercase. */
+  playcount?: number
   subscribedCount?: number
   shareCount?: number
   subscribed?: boolean
