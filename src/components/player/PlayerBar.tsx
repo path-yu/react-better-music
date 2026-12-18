@@ -35,7 +35,7 @@ import { PlaylistPicker } from './PlaylistPicker'
 import { useDelayedBusy } from '../../lib/useDelayedBusy'
 import { useSmartStemStore } from '../../store/smartStem'
 import { ImmersiveProgressBar } from './ImmersiveProgressBar'
-import { ProgressSlider } from './ProgressSlider'
+import { PLAYER_THUMB_SIZE, ProgressSlider } from './ProgressSlider'
 import {
   TRANSPORT_BUSY_ICON,
   TRANSPORT_PAUSE_ICON,
@@ -2167,7 +2167,7 @@ export function PlayerBar() {
               onChange={(value) =>
                 (videoActive ? setVideoVolume : setVolume)(Math.round(value))
               }
-              thumbSize={8}
+              thumbSize={PLAYER_THUMB_SIZE}
               ariaLabel={i18n._(msg`音量`)}
               valueText={`${currentVolume}%`}
             />
@@ -2304,7 +2304,7 @@ function AudioProgressRow({
         value={displayPercent}
         buffered={displayBuffered}
         onChange={onSeek}
-        thumbSize={8}
+        thumbSize={PLAYER_THUMB_SIZE}
         valueText={`${formatDuration(displayTime * 1000)} / ${formatDuration(durationMs)}`}
       />
       <TimeToggle

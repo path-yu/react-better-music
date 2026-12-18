@@ -42,7 +42,7 @@ import { ToggleSwitch } from '../common/ToggleSwitch'
 import { ImmersiveProgressBar } from './ImmersiveProgressBar'
 import { PlayerMenuContent } from './PlayerMenuContent'
 import { PlaylistPicker } from './PlaylistPicker'
-import { ProgressSlider } from './ProgressSlider'
+import { PLAYER_THUMB_SIZE, ProgressSlider } from './ProgressSlider'
 import { SourcePicker } from './SourcePicker'
 
 import {
@@ -326,6 +326,7 @@ export function ImmersivePlayerBar({
                 value={percent}
                 onChange={seek}
                 immersive
+                thumbSize={PLAYER_THUMB_SIZE}
                 valueText={`${clock(playbackMs)} / ${clock(durationMs)}`}
               />
               <TimeToggle
@@ -419,7 +420,7 @@ export function ImmersivePlayerBar({
                   (videoActive ? setVideoVolume : setVolume)(Math.round(value))
                 }
                 immersive
-                thumbSize={7}
+                thumbSize={PLAYER_THUMB_SIZE}
                 ariaLabel={i18n._(msg`音量`)}
                 valueText={`${currentVolume}%`}
               />

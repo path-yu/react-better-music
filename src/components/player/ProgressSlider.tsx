@@ -24,6 +24,15 @@ interface ProgressSliderProps {
  */
 const THUMB_SIZE = 13
 
+/**
+ * Playbar knob base size (px). CSS shows it at ×1.5 while hovered or dragged
+ * (`.player-glass .seek-slider:hover .seek-slider__thumb`), i.e. 12px.
+ */
+export const PLAYER_THUMB_SIZE = 8
+
+/** On-screen diameter of the playbar knob: 8px × the CSS 1.5 show scale. */
+export const SONG_DETAIL_THUMB_SIZE = 12
+
 export function ProgressSlider({
   value,
   buffered = 0,

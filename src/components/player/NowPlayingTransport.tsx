@@ -47,7 +47,7 @@ import { useSettingsStore } from '../../store/settings'
 import { useSmartStemStore } from '../../store/smartStem'
 import { useVideoPlaybackStore } from '../../store/videoPlayback'
 import { MorePlaybackOptions } from './MorePlaybackOptions'
-import { ProgressSlider } from './ProgressSlider'
+import { ProgressSlider, SONG_DETAIL_THUMB_SIZE } from './ProgressSlider'
 
 import {
   TRANSPORT_BUSY_ICON,
@@ -516,7 +516,7 @@ export function NowPlayingTransport({
             value={percent}
             onChange={seek}
             immersive
-            thumbSize={9}
+            thumbSize={SONG_DETAIL_THUMB_SIZE}
             valueText={`${clock(playbackMs)} / ${clock(durationMs)}`}
           />
           {/* Apple places the clock under the scrubber so the line itself can
@@ -552,7 +552,7 @@ export function NowPlayingTransport({
             value={volume}
             onChange={setVolume}
             immersive
-            thumbSize={7}
+            thumbSize={SONG_DETAIL_THUMB_SIZE}
             ariaLabel={i18n._(msg`音量`)}
           />
         </div>

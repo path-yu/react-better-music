@@ -906,7 +906,7 @@ msgstr "关闭"
 msgid "关闭到托盘"
 msgstr "关闭到托盘"
 
-#: src/components/player/ImmersivePlayerBar.tsx:464
+#: src/components/player/ImmersivePlayerBar.tsx:465
 #: src/components/player/MorePlaybackOptions.tsx:707
 msgid "关闭后只高亮整行，不做逐字动画"
 msgstr "关闭后只高亮整行，不做逐字动画"
@@ -1352,7 +1352,7 @@ msgstr "取消收藏失败"
 msgid "取消选择"
 msgstr "取消选择"
 
-#: src/components/player/ImmersivePlayerBar.tsx:394
+#: src/components/player/ImmersivePlayerBar.tsx:395
 #: src/components/player/PlayerBar.tsx:2157
 msgid "取消静音"
 msgstr "取消静音"
@@ -2502,11 +2502,11 @@ msgstr "播放过的歌曲会自动记录在这里。"
 #~ msgstr "播放过的歌曲会转码为 Opus 缓存到本地；修改品质只影响之后缓存的新歌曲，已缓存的歌曲保持原品质。"
 
 #: src/components/player/ImmersiveProgressBar.tsx:110
-#: src/components/player/ProgressSlider.tsx:90
+#: src/components/player/ProgressSlider.tsx:99
 msgid "播放进度"
 msgstr "播放进度"
 
-#: src/components/player/ImmersivePlayerBar.tsx:456
+#: src/components/player/ImmersivePlayerBar.tsx:457
 msgid "播放选项"
 msgstr "播放选项"
 
@@ -2531,9 +2531,9 @@ msgstr "播放队列"
 msgid "播放队列为空"
 msgstr "播放队列为空"
 
-#: src/components/player/ImmersivePlayerBar.tsx:353
 #: src/components/player/ImmersivePlayerBar.tsx:354
-#: src/components/player/ImmersivePlayerBar.tsx:367
+#: src/components/player/ImmersivePlayerBar.tsx:355
+#: src/components/player/ImmersivePlayerBar.tsx:368
 #: src/components/player/MorePlaybackOptions.tsx:465
 msgid "播放音质"
 msgstr "播放音质"
@@ -2946,8 +2946,8 @@ msgstr "暂时没有可推荐歌曲，请稍后再试"
 msgid "更多"
 msgstr "更多"
 
-#: src/components/player/ImmersivePlayerBar.tsx:443
 #: src/components/player/ImmersivePlayerBar.tsx:444
+#: src/components/player/ImmersivePlayerBar.tsx:445
 #: src/components/player/NowPlayingTransport.tsx:496
 #: src/components/player/NowPlayingTransport.tsx:497
 #: src/components/player/PlayerBar.tsx:2216
@@ -3395,7 +3395,7 @@ msgstr "歌词字号"
 #~ msgid "歌词已重新加载"
 #~ msgstr "歌词已重新加载"
 
-#: src/components/player/ImmersivePlayerBar.tsx:477
+#: src/components/player/ImmersivePlayerBar.tsx:478
 #: src/components/player/MorePlaybackOptions.tsx:738
 msgid "歌词显示"
 msgstr "歌词显示"
@@ -4851,8 +4851,8 @@ msgstr "选择目录失败 ({0})"
 msgid "选择音源"
 msgstr "选择音源"
 
-#: src/components/player/ImmersivePlayerBar.tsx:461
-#: src/components/player/ImmersivePlayerBar.tsx:471
+#: src/components/player/ImmersivePlayerBar.tsx:462
+#: src/components/player/ImmersivePlayerBar.tsx:472
 #: src/components/player/MorePlaybackOptions.tsx:706
 msgid "逐字播放"
 msgstr "逐字播放"
@@ -5006,7 +5006,7 @@ msgstr "需要安装 yt-dlp"
 msgid "需要本机安装 yt-dlp"
 msgstr "需要本机安装 yt-dlp"
 
-#: src/components/player/ImmersivePlayerBar.tsx:394
+#: src/components/player/ImmersivePlayerBar.tsx:395
 #: src/components/player/PlayerBar.tsx:2157
 msgid "静音"
 msgstr "静音"
@@ -5015,7 +5015,7 @@ msgstr "静音"
 msgid "静音 / 取消静音"
 msgstr "静音 / 取消静音"
 
-#: src/components/player/ImmersivePlayerBar.tsx:395
+#: src/components/player/ImmersivePlayerBar.tsx:396
 #: src/components/player/PlayerBar.tsx:2158
 msgid "静音（M）"
 msgstr "静音（M）"
@@ -5047,7 +5047,7 @@ msgstr "音源匹配"
 msgid "音轨下载失败 ({0})"
 msgstr "音轨下载失败 ({0})"
 
-#: src/components/player/ImmersivePlayerBar.tsx:423
+#: src/components/player/ImmersivePlayerBar.tsx:424
 #: src/components/player/NowPlayingTransport.tsx:556
 #: src/components/player/PlayerBar.tsx:2171
 #: src/components/player/PlayerBar.tsx:2187

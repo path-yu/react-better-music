@@ -5200,7 +5200,8 @@ a.song-tag--outline:focus-visible {
     .seek-slider__thumb {
     top: 2.5px;
     opacity: 1;
-    transform: scale(1.4);
+    /* 8px × 1.5 = 12px, the song detail page's knob size. */
+    transform: scale(1.5);
   }
 
   /* `.seek-slider:hover` repeated so these beat the thumb rules above,
@@ -5215,7 +5216,7 @@ a.song-tag--outline:focus-visible {
     .seek-slider__thumb {
     top: 2.5px;
     opacity: 1;
-    transform: scale(1.4);
+    transform: scale(1.5);
   }
 }
 
@@ -5288,7 +5289,9 @@ a.song-tag--outline:focus-visible {
   .seek-slider--apple:has(.seek-slider__input:focus-visible)
   .seek-slider__thumb {
   opacity: 1;
-  transform: scale(1.12);
+  /* Keep the knob at its resting 12px: the playbar's knob shows at 12px
+     (8px × its 1.5 grow), so both bars read the same size. */
+  transform: scale(1);
 }
 
 .seek-slider:has(.seek-slider__input:focus-visible) .seek-slider__thumb,

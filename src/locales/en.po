@@ -906,7 +906,7 @@ msgstr "Close"
 msgid "关闭到托盘"
 msgstr "Close to tray"
 
-#: src/components/player/ImmersivePlayerBar.tsx:464
+#: src/components/player/ImmersivePlayerBar.tsx:465
 #: src/components/player/MorePlaybackOptions.tsx:707
 msgid "关闭后只高亮整行，不做逐字动画"
 msgstr "When off, only the whole line is highlighted; no word-by-word animation"
@@ -1352,7 +1352,7 @@ msgstr "Failed to remove from library"
 msgid "取消选择"
 msgstr "Clear selection"
 
-#: src/components/player/ImmersivePlayerBar.tsx:394
+#: src/components/player/ImmersivePlayerBar.tsx:395
 #: src/components/player/PlayerBar.tsx:2157
 msgid "取消静音"
 msgstr "Unmute"
@@ -2502,11 +2502,11 @@ msgstr "Played songs are recorded here automatically."
 #~ msgstr "Played tracks are transcoded to Opus and cached locally; changing the quality only affects tracks cached afterwards, existing ones keep their quality."
 
 #: src/components/player/ImmersiveProgressBar.tsx:110
-#: src/components/player/ProgressSlider.tsx:90
+#: src/components/player/ProgressSlider.tsx:99
 msgid "播放进度"
 msgstr "Playback progress"
 
-#: src/components/player/ImmersivePlayerBar.tsx:456
+#: src/components/player/ImmersivePlayerBar.tsx:457
 msgid "播放选项"
 msgstr "Playback options"
 
@@ -2531,9 +2531,9 @@ msgstr "Queue"
 msgid "播放队列为空"
 msgstr "The queue is empty"
 
-#: src/components/player/ImmersivePlayerBar.tsx:353
 #: src/components/player/ImmersivePlayerBar.tsx:354
-#: src/components/player/ImmersivePlayerBar.tsx:367
+#: src/components/player/ImmersivePlayerBar.tsx:355
+#: src/components/player/ImmersivePlayerBar.tsx:368
 #: src/components/player/MorePlaybackOptions.tsx:465
 msgid "播放音质"
 msgstr "Playback quality"
@@ -2946,8 +2946,8 @@ msgstr "No recommendations are available right now. Please try again later."
 msgid "更多"
 msgstr "More"
 
-#: src/components/player/ImmersivePlayerBar.tsx:443
 #: src/components/player/ImmersivePlayerBar.tsx:444
+#: src/components/player/ImmersivePlayerBar.tsx:445
 #: src/components/player/NowPlayingTransport.tsx:496
 #: src/components/player/NowPlayingTransport.tsx:497
 #: src/components/player/PlayerBar.tsx:2216
@@ -3395,7 +3395,7 @@ msgstr "Lyric Size"
 #~ msgid "歌词已重新加载"
 #~ msgstr "Lyrics reloaded"
 
-#: src/components/player/ImmersivePlayerBar.tsx:477
+#: src/components/player/ImmersivePlayerBar.tsx:478
 #: src/components/player/MorePlaybackOptions.tsx:738
 msgid "歌词显示"
 msgstr "Lyrics display"
@@ -4851,8 +4851,8 @@ msgstr "Couldn't choose the folder ({0})"
 msgid "选择音源"
 msgstr "Choose source"
 
-#: src/components/player/ImmersivePlayerBar.tsx:461
-#: src/components/player/ImmersivePlayerBar.tsx:471
+#: src/components/player/ImmersivePlayerBar.tsx:462
+#: src/components/player/ImmersivePlayerBar.tsx:472
 #: src/components/player/MorePlaybackOptions.tsx:706
 msgid "逐字播放"
 msgstr "Word-by-word playback"
@@ -5006,7 +5006,7 @@ msgstr "yt-dlp is required"
 msgid "需要本机安装 yt-dlp"
 msgstr "Requires yt-dlp on this machine"
 
-#: src/components/player/ImmersivePlayerBar.tsx:394
+#: src/components/player/ImmersivePlayerBar.tsx:395
 #: src/components/player/PlayerBar.tsx:2157
 msgid "静音"
 msgstr "Mute"
@@ -5015,7 +5015,7 @@ msgstr "Mute"
 msgid "静音 / 取消静音"
 msgstr "Mute / unmute"
 
-#: src/components/player/ImmersivePlayerBar.tsx:395
+#: src/components/player/ImmersivePlayerBar.tsx:396
 #: src/components/player/PlayerBar.tsx:2158
 msgid "静音（M）"
 msgstr "Mute (M)"
@@ -5047,7 +5047,7 @@ msgstr "Source matching"
 msgid "音轨下载失败 ({0})"
 msgstr "Couldn't download the track ({0})"
 
-#: src/components/player/ImmersivePlayerBar.tsx:423
+#: src/components/player/ImmersivePlayerBar.tsx:424
 #: src/components/player/NowPlayingTransport.tsx:556
 #: src/components/player/PlayerBar.tsx:2171
 #: src/components/player/PlayerBar.tsx:2187
