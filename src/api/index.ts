@@ -376,6 +376,59 @@ export async function removeSongFromPlaylist(
   }).finally(invalidatePlaylistReads)
 }
 
+/**
+ * `/playlist/track/all` rows carry no `privileges`, so a delisted track can
+ * still arrive with `st: 0` and no `noCopyrightRcmd` (e.g. 「眼泪的错觉」):
+ * `isCopyrightBlocked` misses it, the row shows neither 无版权 nor gets counted
+ * by 可换源, and `canCollectOnline` wrongly allows it into online playlists.
+ *
+ * Free rows (`fee === 0`) and ghost-album rows are the only ones that can be
+ * unplayable without a flag, so probe just those in batched `/song/url/v1`
+ * calls and mark the 404 answers as `st: -1` — the exact shape
+ * `availabilityTag` / `needsUnblock` / `canCollectOnline` already understand.
+ * VIP rows (`fee === 1`) are deliberately skipped: they are paywalled, not
+ * delisted, and must not turn into "无版权".
+ */
+const AVAILABILITY_BATCH_SIZE = 200
+
+async function markDelistedTracks(
+  songs: Song[],
+  signal?: AbortSignal,
+): Promise<Song[]> {
+  const suspects = songs.filter(
+    (song) =>
+      !(typeof song.st === 'number' && song.st < 0) &&
+      !song.noCopyrightRcmd &&
+      (song.fee === 0 || !song.al.id),
+  )
+  if (!suspects.length) return songs
+
+  const delisted = new Set<number>()
+  for (let index = 0; index < suspects.length; index += AVAILABILITY_BATCH_SIZE) {
+    const chunk = suspects.slice(index, index + AVAILABILITY_BATCH_SIZE)
+    try {
+      const res = await get<{
+        data?: Array<{ id: number; url?: string | null; code?: number }>
+      }>(
+        '/song/url/v1',
+        { id: chunk.map((song) => song.id).join(','), level: 'standard' },
+        signal,
+      )
+      for (const item of res.data ?? []) {
+        // 404 = NetEase has no license for the track; -110 means paid-album
+        // only, which stays untouched so it is not mislabelled 无版权.
+        if (item.code === 404 && !item.url) delisted.add(item.id)
+      }
+    } catch {
+      // Best effort: a failed probe must never break a track listing.
+    }
+  }
+  if (!delisted.size) return songs
+  return songs.map((song) =>
+    delisted.has(song.id) ? { ...song, st: -1 } : song,
+  )
+}
+
 export async function fetchPlaylistTracks(
   id: string | number,
   limit = TRACK_PAGE_SIZE,
@@ -387,7 +440,7 @@ export async function fetchPlaylistTracks(
     { id, limit, offset, timestamp: Date.now() },
     signal,
   )
-  return normalizeSongs(res.songs)
+  return markDelistedTracks(normalizeSongs(res.songs), signal)
 }
 
 /** Pause before retrying failed pages; the local API rate-limits bursts. */
