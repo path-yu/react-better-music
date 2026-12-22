@@ -4,6 +4,7 @@ import {
   useMemo,
   useRef,
   useState,
+  type CSSProperties,
   type FormEvent,
   type MouseEvent as ReactMouseEvent,
   type ReactNode,
@@ -82,6 +83,7 @@ import type {
 import { invalidateApiCache } from '../../lib/http'
 import { composePlaylistCover } from '../../lib/playlistCover'
 import { cn } from '../../lib/format'
+import { usePlayerMenuTint } from '../../lib/menuSurface'
 import { RowContextMenu, type RowMenuAction } from '../common/RowContextMenu'
 import { toast } from '../../lib/toast'
 import type {
@@ -108,6 +110,17 @@ export function Sidebar() {
   const pathname = useRouterState({ select: (state) => state.location.pathname })
   const navigate = useNavigate()
   const openLogin = useUiStore((state) => state.openLogin)
+  // Ambient light: the playing cover's dominant colour tints the panel's top
+  // and bottom edges at very low opacity (see .sidebar-glass::before).
+  const playingCover = usePlayerStore((state) =>
+    state.currentIndex >= 0
+      ? (state.queue[state.currentIndex]?.al.picUrl ?? null)
+      : null,
+  )
+  const sidebarGlow = usePlayerMenuTint(Boolean(playingCover), playingCover)
+  const sidebarStyle = sidebarGlow
+    ? ({ '--sidebar-glow': sidebarGlow } as CSSProperties)
+    : undefined
   const openImportPlaylist = useUiStore((state) => state.openImportPlaylist)
   const collapsedGroups = useUiStore((state) => state.sidebarCollapsedGroups)
   const toggleGroup = useUiStore((state) => state.toggleSidebarGroup)
@@ -568,6 +581,7 @@ export function Sidebar() {
       <aside
         className="sidebar-glass sidebar-glass--rail select-none"
         aria-label={i18n._(msg`导航`)}
+        style={sidebarStyle}
       >
         <div className="flex flex-1 flex-col items-center gap-1 py-4">
           {primaryNav.map((item) => {
@@ -587,7 +601,7 @@ export function Sidebar() {
                 className={cn(
                   'pressable flex h-9 w-9 items-center justify-center rounded-[10px] transition-colors',
                   isActive(item.to)
-                    ? 'bg-accent/12 text-accent'
+                    ? 'sidebar-pill is-active'
                     : 'text-ink-3 hover:bg-black/6 hover:text-ink-2',
                 )}
               >
@@ -606,7 +620,7 @@ export function Sidebar() {
             className={cn(
               'pressable flex h-9 w-9 items-center justify-center rounded-[10px] transition-colors',
               isActive('/local/favorites')
-                ? 'bg-accent/12 text-accent'
+                ? 'sidebar-pill is-active'
                 : 'text-ink-3 hover:bg-black/6 hover:text-ink-2',
             )}
           >
@@ -629,7 +643,7 @@ export function Sidebar() {
             className={cn(
               'pressable flex h-9 w-9 items-center justify-center rounded-[10px] transition-colors',
               isActive('/recent')
-                ? 'bg-accent/12 text-accent'
+                ? 'sidebar-pill is-active'
                 : 'text-ink-3 hover:bg-black/6 hover:text-ink-2',
             )}
           >
@@ -775,7 +789,7 @@ export function Sidebar() {
   )
 
   return (
-    <aside className="sidebar-glass select-none">
+    <aside className="sidebar-glass select-none" style={sidebarStyle}>
       <div className="flex-1 overflow-y-auto px-3 pb-4 pt-4">
         <p className="eyebrow px-2.5 pb-1.5">
           <Trans>浏览</Trans>
@@ -1534,16 +1548,16 @@ const SidebarRow = forwardRef<
       aria-current={active ? 'page' : undefined}
       aria-pressed={selected || undefined}
       className={cn(
-        'group flex h-[30px] items-center gap-2.5 rounded-[10px] px-2.5 text-left text-[13px] transition-colors max-md:h-10',
+        'sidebar-row group flex h-[30px] items-center gap-2.5 rounded-[10px] px-2.5 text-left text-[13px] transition-colors max-md:h-10',
         selected
           ? 'bg-accent/12 font-medium text-accent'
           : active
-            ? 'bg-black/8 font-medium text-ink-1'
+            ? 'is-active font-medium'
             : 'text-ink-2 hover:bg-black/4 hover:text-ink-1',
       )}
     >
       {icon}
-      <span className="min-w-0 flex-1 truncate">{label}</span>
+      <span className="sidebar-row__label min-w-0 flex-1 truncate">{label}</span>
       {busy ? (
         <Loader2 className="h-3.5 w-3.5 shrink-0 animate-spin text-accent" />
       ) : count ? (
@@ -1573,7 +1587,7 @@ function RowIcon({
 }) {
   return (
     <Icon
-      className={cn('h-4 w-4 shrink-0', active ? 'text-accent' : 'text-ink-3', className)}
+      className={cn('h-4 w-4 shrink-0', active ? '' : 'text-ink-3', className)}
       strokeWidth={1.75}
     />
   )

@@ -647,36 +647,110 @@ html.desktop .app-window {
   min-height: 0;
 }
 
+/* Cover-tinted ambient glow inside the sidebar (set from the playing track). */
+@property --sidebar-glow {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: transparent;
+}
+
 .sidebar-glass {
+  position: relative;
+  isolation: isolate;
   width: 232px;
   flex: none;
   display: flex;
   flex-direction: column;
   overflow: hidden;
   /*
-   * 前后景深：侧栏是一层次级面板，叠一层自上而下的柔光，和主内容区
-   * （纯色留白）拉开材质差异；右侧用内高光 + 外投影替代单一的细线边界，
-   * 主内容区因此看起来浮在侧栏之上。
+   * 冷白 / 冰蓝灰毛玻璃：极浅冷调底 + 顶部一层柔光，不再用整条线性渐变。
+   * 边缘只有顶部 1px 内高光、极淡右侧分割线和一层很轻的外投影。
    */
   background:
-    linear-gradient(
-      180deg,
-      rgba(255, 255, 255, 0.55) 0%,
-      rgba(255, 255, 255, 0.14) 38%,
-      rgba(255, 255, 255, 0) 100%
+    radial-gradient(
+      120% 46% at 50% -8%,
+      rgba(255, 255, 255, 0.82) 0%,
+      rgba(255, 255, 255, 0) 70%
     ),
-    var(--app-sidebar);
-  backdrop-filter: saturate(190%) blur(34px);
-  border-right: 1px solid color-mix(in srgb, var(--app-border) 70%, transparent);
+    color-mix(in srgb, var(--app-sidebar) 86%, #eef2f8);
+  backdrop-filter: blur(20px) saturate(130%);
+  -webkit-backdrop-filter: blur(20px) saturate(130%);
+  border-right: 1px solid rgba(15, 23, 42, 0.055);
   box-shadow:
-    inset -1px 0 0 rgba(255, 255, 255, 0.35),
-    12px 0 32px -24px rgba(0, 0, 0, 0.22);
+    inset 0 1px 0 rgba(255, 255, 255, 0.65),
+    inset -1px 0 0 rgba(255, 255, 255, 0.28),
+    12px 0 30px -24px rgba(15, 23, 42, 0.16);
   transition:
     width 260ms cubic-bezier(0.22, 1, 0.36, 1),
     opacity 180ms ease-out,
     border-color 180ms ease-out,
     border-right-width 260ms cubic-bezier(0.22, 1, 0.36, 1),
+    --sidebar-glow 760ms cubic-bezier(0.22, 1, 0.36, 1),
     visibility 0s linear 0s;
+}
+
+/*
+ * Top-only ambient light: the playing cover's colour is diluted into a pastel
+ * (18% colour + 82% cool white, i.e. well under 15% saturation) and laid at
+ * roughly 9–11% effective alpha. The list area below stays on the clean glass
+ * base so playlist text and covers keep their contrast.
+ */
+.sidebar-glass::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(
+      120% 42% at 82% -2%,
+      color-mix(
+        in srgb,
+        color-mix(in srgb, var(--sidebar-glow, #e4ecf7) 18%, #eef3fa) 62%,
+        transparent
+      ) 0%,
+      transparent 72%
+    );
+}
+
+.dark .sidebar-glass::before {
+  background:
+    radial-gradient(
+      120% 42% at 82% -2%,
+      color-mix(
+        in srgb,
+        color-mix(in srgb, var(--sidebar-glow, #1e2635) 22%, #14161c) 52%,
+        transparent
+      ) 0%,
+      transparent 72%
+    );
+}
+
+/* Selected destination: the same grey wash as hover (a touch firmer) with
+   the palette accent on text and icon so the current page reads at a glance;
+   no shadow on purpose. */
+.sidebar-row,
+.sidebar-pill {
+  transition:
+    background-color 180ms ease,
+    color 180ms ease;
+}
+
+.sidebar-row.is-active,
+.sidebar-pill.is-active {
+  background: rgba(15, 23, 42, 0.06);
+  color: var(--app-accent);
+}
+
+.sidebar-row.is-active .sidebar-row__label,
+.sidebar-pill.is-active {
+  font-weight: 600;
+}
+
+.dark .sidebar-row.is-active,
+.dark .sidebar-pill.is-active {
+  background: rgba(255, 255, 255, 0.1);
+  color: var(--app-accent);
 }
 
 /* Keep labels on one line while the rail width animates; otherwise text
@@ -4155,20 +4229,18 @@ a.song-tag--outline:focus-visible {
 }
 
 .dark .sidebar-glass {
-  /* 深色里"高光发丝线 + 亮投影"会变成一圈发光描边，读起来像选中的边框。
-     改成：侧栏比内容区更暗（后退一层）、极淡的顶部渐变、几乎看不见的内描边，
-     深度靠明度差而不是白线。 */
+  /* Dark counterpart of the cool glass: a slightly cool black mix plus a faint
+     top sheen, hairline right divider and a 1px inner highlight. */
   background:
-    linear-gradient(
-      180deg,
-      rgba(255, 255, 255, 0.03) 0%,
-      rgba(255, 255, 255, 0.01) 42%,
-      rgba(255, 255, 255, 0) 100%
+    radial-gradient(
+      120% 46% at 50% -8%,
+      rgba(255, 255, 255, 0.06) 0%,
+      rgba(255, 255, 255, 0) 70%
     ),
-    color-mix(in srgb, var(--app-sidebar) 88%, #000);
-  border-right-color: rgba(255, 255, 255, 0.055);
+    color-mix(in srgb, var(--app-sidebar) 90%, #0b0d12);
+  border-right-color: rgba(255, 255, 255, 0.06);
   box-shadow:
-    inset -1px 0 0 rgba(255, 255, 255, 0.025),
+    inset 0 1px 0 rgba(255, 255, 255, 0.06),
     10px 0 28px -22px rgba(0, 0, 0, 0.75);
 }
 
@@ -8175,6 +8247,11 @@ input[type='search']::-webkit-search-decoration {
   .dark .main-column > .player-glass {
     backdrop-filter: none;
     box-shadow: none;
+  }
+
+  .sidebar-glass::before,
+  .dark .sidebar-glass::before {
+    display: none;
   }
 
   .sidebar-glass,
