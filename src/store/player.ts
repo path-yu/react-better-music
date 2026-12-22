@@ -13,6 +13,10 @@ import {
   fetchSongDetail,
   fetchSongUrlInfo,
   fetchVideoSourceUrl,
+  fetchAlbumDetail,
+  fetchPlaylistDetail,
+  fetchPlaylistTracks,
+  fetchRemainingPlaylistTracks,
 } from '../api'
 import {
   buildLyricLines,
@@ -45,7 +49,7 @@ import {
   saveCachedLyrics,
   type LyricsPatch,
 } from '../lib/lyricsCache'
-import { createCoalescedStorage } from '../lib/persistStorage'
+import { createIndexedDbStorage } from '../lib/persistStorage'
 import { toast } from '../lib/toast'
 import { apiErrorMessage } from '../lib/apiErrors'
 import { i18n } from '../i18n'
@@ -846,7 +850,11 @@ function hasFreshUrl(song: Song) {
 type PersistedPlayerState = Pick<
   PlayerState,
   'queue' | 'currentIndex' | 'playlistId' | 'queueSource' | 'mode' | 'volume'
->
+> & {
+  /** Window of a longer queue: first persisted index and the original size. */
+  queueOffset?: number
+  queueTotal?: number
+}
 
 const MAX_PERSISTED_QUEUE = 1000
 
@@ -890,26 +898,20 @@ function takeRestoredPosition(song: Song | undefined) {
 
 let persistedWindow: {
   source: Song[]
-  index: number
   queue: Song[]
-  offset: number
 } | null = null
 
-/** Persisted songs keep only what restore needs; lyrics and media URLs are re-fetched. */
-function persistQueue(queue: Song[], currentIndex: number) {
+/**
+ * Persisted songs keep only what restore needs; lyrics and media URLs are
+ * re-fetched. The queue is stored in full (IndexedDB has no 5 MB text quota),
+ * so nothing is windowed around the current track anymore.
+ */
+function persistQueue(queue: Song[]) {
   const cached = persistedWindow
-  if (cached && cached.source === queue && cached.index === currentIndex) {
+  if (cached && cached.source === queue) {
     return cached
   }
-  const size = Math.min(queue.length, MAX_PERSISTED_QUEUE)
-  const offset =
-    queue.length > MAX_PERSISTED_QUEUE
-      ? Math.min(
-          Math.max(0, currentIndex - Math.floor(MAX_PERSISTED_QUEUE / 2)),
-          queue.length - MAX_PERSISTED_QUEUE,
-        )
-      : 0
-  const compacted: Song[] = queue.slice(offset, offset + size).map((song) => ({
+  const compacted: Song[] = queue.map((song) => ({
     id: song.id,
     name: song.name,
     ar: song.ar,
@@ -933,8 +935,114 @@ function persistQueue(queue: Song[], currentIndex: number) {
     alternativeSongId: song.alternativeSongId,
     alternativeVersion: song.alternativeVersion,
   }))
-  persistedWindow = { source: queue, index: currentIndex, queue: compacted, offset }
+  persistedWindow = { source: queue, queue: compacted }
   return persistedWindow
+}
+
+
+/**
+ * Legacy fallback: builds saved before the IndexedDB migration stored queues
+ * longer than MAX_PERSISTED_QUEUE as a 1000-song window (and localStorage
+ * still carries that payload until it is migrated). After rehydration the
+ * full list is rebuilt from the queue source (playlist / album) while the
+ * user has not touched the queue yet. New IndexedDB records store the whole
+ * queue, so this never runs for them.
+ */
+interface RestoredWindowMeta {
+  source: QueueSource | null
+  total: number | null
+}
+
+let restoredWindow: RestoredWindowMeta | null = null
+
+async function loadFullQueue(source: QueueSource): Promise<Song[] | null> {
+  const id = source.id ?? source.key
+  if (!id) return null
+  if (source.kind === 'playlist') {
+    const key = String(id)
+    const [detail, first] = await Promise.all([
+      fetchPlaylistDetail(key),
+      fetchPlaylistTracks(key, 300, 0),
+    ])
+    const total = Math.max(detail?.trackCount ?? 0, first.length)
+    if (total <= first.length) return first
+    const { songs: rest } = await fetchRemainingPlaylistTracks(key, total)
+    return [...first, ...rest]
+  }
+  if (source.kind === 'album') {
+    const album = await fetchAlbumDetail(id)
+    if (!album) return null
+    return album.songs.map((song) => ({
+      ...song,
+      al: { ...song.al, picUrl: song.al?.picUrl ?? album.picUrl },
+    }))
+  }
+  return null
+}
+
+const RESTORE_PATCH_FIELDS = [
+  'like',
+  'url',
+  'urlFetchedAt',
+  'trialEnd',
+  'unblocked',
+  'matchedSource',
+  'matchedWebUrl',
+  'alternativeSongId',
+  'alternativeVersion',
+] as const
+
+type RestorePatchField = (typeof RESTORE_PATCH_FIELDS)[number]
+
+function expandRestoredQueue(initialQueue: Song[], initialIndex: number) {
+  const meta = restoredWindow
+  if (!meta?.source) {
+    restoredWindow = null
+    return
+  }
+  const source = meta.source
+  if (source.kind !== 'playlist' && source.kind !== 'album') {
+    restoredWindow = null
+    return
+  }
+  void (async () => {
+    try {
+      const current = usePlayerStore.getState()
+      if (current.queue !== initialQueue) return
+      const full = await loadFullQueue(source)
+      if (!full || full.length <= initialQueue.length) return
+      const state = usePlayerStore.getState()
+      // Abort if the user already changed the queue while we were fetching.
+      if (state.queue !== initialQueue) return
+      const patches = new Map<number, Partial<Pick<Song, RestorePatchField>>>()
+      for (const song of initialQueue) {
+        const patch: Partial<Pick<Song, RestorePatchField>> = {}
+        for (const field of RESTORE_PATCH_FIELDS) {
+          const value = song[field]
+          if (value !== undefined) {
+            ;(patch as Record<string, unknown>)[field] = value
+          }
+        }
+        if (Object.keys(patch).length) patches.set(song.id, patch)
+      }
+      const merged = full.map((song) => {
+        const patch = patches.get(song.id)
+        return patch ? { ...song, ...patch } : song
+      })
+      const active = state.queue[state.currentIndex] ?? initialQueue[initialIndex]
+      let target = active
+        ? merged.findIndex((song) => song.id === active.id)
+        : -1
+      if (target < 0) {
+        target = Math.min(merged.length - 1, Math.max(0, state.currentIndex))
+      }
+      usePlayerStore.setState({ queue: merged, currentIndex: target })
+    } catch {
+      // Keep the restored window if the source cannot be fetched.
+    } finally {
+      restoredWindow = null
+    }
+  })()
 }
 
 export const usePlayerStore = create<PlayerState>()(
@@ -2522,21 +2630,42 @@ export const usePlayerStore = create<PlayerState>()(
         if (version < 1 && state?.mode === 'order') return { ...state, mode: 'loop' }
         return state
       },
-      storage: createCoalescedStorage(),
+      storage: createIndexedDbStorage(),
+      merge: (persistedState, currentState) => {
+        const persisted = persistedState as Partial<PersistedPlayerState> | undefined
+        if (!persisted) return currentState
+        const queueTotal = persisted.queueTotal
+        const rest = { ...persisted }
+        delete rest.queueOffset
+        delete rest.queueTotal
+        const queue = rest.queue ?? []
+        // Legacy stores (before queueTotal existed) also mark truncation by
+        // hitting the old 1000-song cap.
+        const truncated =
+          (typeof queueTotal === 'number' && queueTotal > queue.length) ||
+          (queueTotal === undefined && queue.length >= MAX_PERSISTED_QUEUE)
+        restoredWindow = truncated
+          ? {
+              source: rest.queueSource ?? null,
+              total: typeof queueTotal === 'number' ? queueTotal : null,
+            }
+          : null
+        return { ...currentState, ...rest } as typeof currentState
+      },
       partialize: (state): PersistedPlayerState => {
-        const persisted = persistQueue(state.queue, state.currentIndex)
+        const persisted = persistQueue(state.queue)
         return {
           queue: persisted.queue,
           currentIndex: persisted.queue.length
-            ? Math.min(
-                persisted.queue.length - 1,
-                Math.max(0, state.currentIndex - persisted.offset),
-              )
+            ? Math.min(persisted.queue.length - 1, Math.max(0, state.currentIndex))
             : 0,
           playlistId: state.playlistId,
           queueSource: state.queueSource,
           mode: state.mode,
           volume: state.volume,
+          // Full queues write their own length; a legacy windowed payload has
+          // a larger total (or none at all) and is expanded after rehydration.
+          queueTotal: Math.max(state.queue.length, restoredWindow?.total ?? 0),
         }
       },
       onRehydrateStorage: () => (state) => {
@@ -2544,6 +2673,12 @@ export const usePlayerStore = create<PlayerState>()(
           state.lyricLines = readLyrics(state.queue[state.currentIndex])
           // Show the remembered position on the progress bar before playback.
           state.resumeAt = peekRestoredPosition(state.queue[state.currentIndex])
+          if (restoredWindow) {
+            const queue = state.queue
+            const index = state.currentIndex
+            // Defer until zustand finishes the rehydration set().
+            setTimeout(() => expandRestoredQueue(queue, index), 0)
+          }
         }
       },
     },
