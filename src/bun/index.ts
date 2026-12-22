@@ -1294,7 +1294,11 @@ function createLyricsWindow() {
     url: `http://127.0.0.1:${BRIDGE_PORT}/lyrics?token=${encodeURIComponent(BRIDGE_TOKEN)}`,
     frame: { width, height, x, y },
     // Transparent + frameless: the page draws a translucent glass plaque.
-    titleBarStyle: 'hiddenInset',
+    // `hidden` (WS_POPUP) instead of `hiddenInset`: since Electrobun 2.0.8 the
+    // latter adds WS_SYSMENU | WS_MINIMIZEBOX | WS_MAXIMIZEBOX and transparent
+    // windows use WS_EX_NOREDIRECTIONBITMAP, so DWM started painting a native
+    // close button and a 1px frame border over this overlay.
+    titleBarStyle: 'hidden',
     transparent: true,
     activate: false,
   })
@@ -1386,7 +1390,9 @@ function createMiniWindow() {
     title: '迷你播放器',
     url: `http://127.0.0.1:${BRIDGE_PORT}/mini?token=${encodeURIComponent(BRIDGE_TOKEN)}`,
     frame: { width, height, x, y },
-    titleBarStyle: 'hiddenInset',
+    // Same reasoning as the lyrics window: a transparent overlay must be a
+    // WS_POPUP, otherwise 2.0.8's hiddenInset chrome draws DWM caption/border.
+    titleBarStyle: 'hidden',
     transparent: true,
     activate: false,
   })

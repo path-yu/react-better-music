@@ -3,7 +3,7 @@ import type { MessageDescriptor } from '@lingui/core'
 import { msg } from '@lingui/core/macro'
 import { useLingui } from '@lingui/react'
 import { Trans } from '@lingui/react/macro'
-import { Loader2,  RefreshCw, Smartphone } from 'lucide-react'
+import { Loader2, RefreshCw, Smartphone, X } from 'lucide-react'
 import {
   Button,
   Modal,
@@ -238,7 +238,20 @@ export function LoginModal({ open, onOpenChange }: LoginModalProps) {
       title={i18n._(msg`登录`)}
       size="sm"
       glass
+      className="login-modal relative"
     >
+      {/* darwin's Modal only ships the macOS traffic-light dot as its close
+          control (hidden for this dialog via `.login-modal`); the explicit ×
+          below is the close control. */}
+      <button
+        type="button"
+        aria-label={i18n._(msg`关闭`)}
+        title={i18n._(msg`关闭`)}
+        onClick={() => onOpenChange(false)}
+        className="pressable absolute right-3 top-1 z-10 flex h-7 w-7 items-center justify-center rounded-full text-ink-3 transition-colors hover:bg-black/5 hover:text-ink-1 dark:hover:bg-white/10"
+      >
+        <X className="h-4 w-4" />
+      </button>
       <Tabs
         value={mode}
         onValueChange={(value) => {

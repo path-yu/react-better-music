@@ -6,6 +6,6 @@ export default {
       'hutch electrobun sync && pnpm build:electrobun && hutch electrobun build --env=stable',
   },
   electrobun: {
-    version: '2.0.4',
+    version: '2.0.8',
   },
 }

@@ -8206,3 +8206,14 @@ input[type='search']::-webkit-search-decoration {
 .dark {
   --border: 240 3.7% 20%;
 }
+
+/* ---------- login modal ---------- */
+/* darwin's Modal always renders a macOS traffic-light dot as its close button;
+   the login dialog hides it and uses its own × on the right instead. */
+.login-modal [aria-label='Close'] {
+  display: none;
+}
+
+.login-modal [id='modal-title'] {
+  margin-left: 0;
+}
