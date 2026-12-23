@@ -39,6 +39,8 @@ export type NowPlayingTransition =
   | 'scale'
   | 'cover'
   | 'none'
+/** Route-level navigation transition, selectable in Settings. */
+export type RouteTransition = 'fade' | 'slide' | 'zoom' | 'sheet' | 'none'
 export type PlayerStyle = 'cover' | 'vinyl' | 'cassette'
 /** Original audio or Spleeter-backed smart accompaniment. */
 export type StemMode = 'off' | 'smart'
@@ -81,6 +83,17 @@ export const NOW_PLAYING_TRANSITION_OPTIONS: Array<{
   { value: 'slide-up', label: msg`从底部滑入` },
   { value: 'scale', label: msg`缩放淡入` },
   { value: 'cover', label: msg`从封面展开` },
+  { value: 'none', label: msg`无动画` },
+]
+
+export const ROUTE_TRANSITION_OPTIONS: Array<{
+  value: RouteTransition
+  label: MessageDescriptor
+}> = [
+  { value: 'fade', label: msg`淡入` },
+  { value: 'slide', label: msg`iOS 推入` },
+  { value: 'zoom', label: msg`iOS 缩放` },
+  { value: 'sheet', label: msg`iOS 弹出` },
   { value: 'none', label: msg`无动画` },
 ]
 
@@ -157,6 +170,8 @@ interface SettingsState {
   nowPlayingMode: NowPlayingMode
   /** Entrance animation for the full-screen now-playing page. */
   nowPlayingTransition: NowPlayingTransition
+  /** Transition animation between routes. */
+  routeTransition: RouteTransition
   /** Artwork treatment on the full-screen now-playing page. */
   playerStyle: PlayerStyle
   /** Dynamically even out per-track loudness during playback. */
@@ -206,6 +221,7 @@ interface SettingsState {
   setPreferredSource: (value: string) => void
   setNowPlayingMode: (value: NowPlayingMode) => void
   setNowPlayingTransition: (value: NowPlayingTransition) => void
+  setRouteTransition: (value: RouteTransition) => void
   setPlayerStyle: (value: PlayerStyle) => void
   setVolumeNormalization: (value: boolean) => void
   setCrossfadeEnabled: (value: boolean) => void
@@ -249,6 +265,7 @@ export const useSettingsStore = create<SettingsState>()(
       preferredSource: 'auto',
       nowPlayingMode: 'audio',
       nowPlayingTransition: 'fade',
+      routeTransition: 'fade',
       playerStyle: 'cover',
       // Matches the reference player's default: analyse and even out loudness
       // without requiring ReplayGain tags in every file.
@@ -289,6 +306,7 @@ export const useSettingsStore = create<SettingsState>()(
       setNowPlayingMode: (nowPlayingMode) => set({ nowPlayingMode }),
       setNowPlayingTransition: (nowPlayingTransition) =>
         set({ nowPlayingTransition }),
+      setRouteTransition: (routeTransition) => set({ routeTransition }),
       setPlayerStyle: (playerStyle) => set({ playerStyle }),
       setVolumeNormalization: (volumeNormalization) =>
         set({ volumeNormalization }),

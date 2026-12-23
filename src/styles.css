@@ -4620,8 +4620,182 @@ a.song-tag--outline:focus-visible {
   }
 }
 
+/*
+ * iOS-style route transitions (Settings → 页面切换动画).
+ * The router mounts a fresh subtree per navigation, so each transition enters
+ * the new page from the direction a native navigation controller would:
+ * push comes from the trailing edge, back returns from the leading edge.
+ */
+@keyframes route-slide-forward-in {
+  from {
+    transform: translate3d(100%, 0, 0);
+    box-shadow: -18px 0 40px rgba(0, 0, 0, 0.18);
+  }
+  to {
+    transform: translate3d(0, 0, 0);
+    box-shadow: 0 0 0 rgba(0, 0, 0, 0);
+  }
+}
+
+@keyframes route-slide-back-in {
+  from {
+    transform: translate3d(-28%, 0, 0);
+    box-shadow: 18px 0 40px rgba(0, 0, 0, 0.18);
+  }
+  to {
+    transform: translate3d(0, 0, 0);
+    box-shadow: 0 0 0 rgba(0, 0, 0, 0);
+  }
+}
+
+/* The outgoing page layer for the push transition. Forward: the previous
+   level recedes left and dims beneath the incoming page. Back: the current
+   page slides off to the right over the previous level underneath. */
+@keyframes route-snapshot-push-out {
+  from {
+    transform: translate3d(0, 0, 0);
+    filter: brightness(1);
+  }
+  to {
+    transform: translate3d(-28%, 0, 0);
+    filter: brightness(0.82);
+  }
+}
+
+@keyframes route-snapshot-pop-out {
+  from {
+    transform: translate3d(0, 0, 0);
+    box-shadow: -18px 0 40px rgba(0, 0, 0, 0);
+  }
+  to {
+    transform: translate3d(100%, 0, 0);
+    box-shadow: -18px 0 40px rgba(0, 0, 0, 0.18);
+  }
+}
+
+@keyframes route-zoom-forward-in {
+  from {
+    transform: scale(0.94);
+    opacity: 0.35;
+  }
+  to {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+@keyframes route-zoom-back-in {
+  from {
+    transform: scale(1.04);
+    opacity: 0.5;
+  }
+  to {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+@keyframes route-sheet-in {
+  from {
+    transform: translate3d(0, 100%, 0);
+    border-radius: 20px 20px 0 0;
+    box-shadow: 0 -18px 48px rgba(0, 0, 0, 0.18);
+  }
+  to {
+    transform: translate3d(0, 0, 0);
+    border-radius: 0;
+    box-shadow: 0 0 0 rgba(0, 0, 0, 0);
+  }
+}
+
 .route-fade {
   animation: route-fade-in 0.12s ease both;
+}
+
+.route-fade[data-route-transition='none'] {
+  animation: none;
+}
+
+/* Cold start keeps the quiet fade; a slide that replaced history has no
+   meaningful direction and fades as well. */
+.route-fade[data-route-direction='enter']:not([data-route-transition='none']),
+.route-fade[data-route-transition='slide'][data-route-direction='replace'] {
+  animation: route-fade-in 0.12s ease both;
+}
+
+.route-fade[data-route-transition='slide'] {
+  background: var(--app-content);
+  animation: route-slide-forward-in 0.36s cubic-bezier(0.32, 0.72, 0, 1) both;
+}
+
+.route-fade[data-route-transition='slide'][data-route-direction='back'] {
+  animation-name: route-slide-back-in;
+}
+
+.route-fade[data-route-transition='slide'][data-route-direction='replace'],
+.route-fade[data-route-transition='slide'][data-route-direction='enter'] {
+  background: transparent;
+}
+
+.route-fade[data-route-transition='zoom'] {
+  transform-origin: center center;
+  animation: route-zoom-forward-in 0.28s cubic-bezier(0.32, 0.72, 0, 1) both;
+}
+
+.route-fade[data-route-transition='zoom'][data-route-direction='back'] {
+  animation-name: route-zoom-back-in;
+}
+
+.route-fade[data-route-transition='sheet'] {
+  overflow: clip;
+  background: var(--app-content);
+  animation: route-sheet-in 0.42s cubic-bezier(0.32, 0.72, 0, 1) both;
+}
+
+.route-fade[data-route-transition='sheet'][data-route-direction='enter'],
+.route-fade[data-route-transition='sheet'][data-route-direction='replace'] {
+  overflow: visible;
+  background: transparent;
+}
+
+/* Viewport-clipped host slots for the outgoing page snapshot. The "below"
+   host paints under the route content, the "above" host paints over it. */
+.route-snapshot-host {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.route-snapshot-layer {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  overflow: hidden;
+  pointer-events: none;
+  background: var(--app-content);
+}
+
+/* Frozen outgoing DOM must not replay its own entry animations. */
+.route-snapshot-layer * {
+  animation: none !important;
+  transition: none !important;
+}
+
+.route-snapshot-layer[data-route-motion='forward'] {
+  animation: route-snapshot-push-out 0.36s cubic-bezier(0.32, 0.72, 0, 1) both;
+}
+
+.route-snapshot-layer[data-route-motion='back'] {
+  animation: route-snapshot-pop-out 0.36s cubic-bezier(0.32, 0.72, 0, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .route-fade,
+  .route-fade[data-route-transition],
+  .route-snapshot-layer {
+    animation: none !important;
+  }
 }
 
 /* While a saved scroll offset is being restored, the entering route stays

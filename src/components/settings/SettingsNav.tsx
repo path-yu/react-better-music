@@ -19,7 +19,27 @@ const TABS: Array<{
 ]
 
 const SEARCH_TERMS: Record<SettingsTab, string[]> = {
-  general: ['外观', '主题', '配色', '语言', 'appearance', 'theme', 'palette', 'language'],
+  general: [
+    '外观',
+    '主题',
+    '配色',
+    '语言',
+    '页面切换动画',
+    '切换动画',
+    '过渡动画',
+    '推入',
+    '缩放',
+    '弹出',
+    'animation',
+    'transition',
+    'slide',
+    'zoom',
+    'sheet',
+    'appearance',
+    'theme',
+    'palette',
+    'language',
+  ],
   playback: [
     'Spleeter',
     '智能伴奏',

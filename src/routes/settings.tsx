@@ -38,8 +38,10 @@ import {
   CACHE_QUALITY_OPTIONS,
   CROSSFADE_DURATION_OPTIONS,
   NOW_PLAYING_TRANSITION_OPTIONS,
+  ROUTE_TRANSITION_OPTIONS,
   BACKDROP_STYLE_OPTIONS,
   type BackdropStyle,
+  type RouteTransition,
   useSettingsStore,
   type NowPlayingTransition,
 } from '../store/settings'
@@ -233,6 +235,10 @@ function SettingsPage() {
   )
   const setNowPlayingTransition = useSettingsStore(
     (state) => state.setNowPlayingTransition,
+  )
+  const routeTransition = useSettingsStore((state) => state.routeTransition)
+  const setRouteTransition = useSettingsStore(
+    (state) => state.setRouteTransition,
   )
 
   const autoScrobble = useSettingsStore((state) => state.autoScrobble)
@@ -814,6 +820,25 @@ function SettingsPage() {
                   )
                 }
                 options={NOW_PLAYING_TRANSITION_OPTIONS.map((option) => ({
+                  value: option.value,
+                  label: i18n._(option.label),
+                }))}
+                className="settings-select w-[160px] shrink-0"
+              />
+            </div>
+
+            <div className="flex flex-col gap-3 px-4 py-3.5 sm:flex-row sm:items-center sm:justify-between">
+              <div className="min-w-0">
+                <p className="text-[13px] font-medium text-ink-2">
+                  <Trans>页面切换动画</Trans>
+                </p>
+              </div>
+              <Select
+                value={routeTransition}
+                onChange={(event) =>
+                  setRouteTransition(event.target.value as RouteTransition)
+                }
+                options={ROUTE_TRANSITION_OPTIONS.map((option) => ({
                   value: option.value,
                   label: i18n._(option.label),
                 }))}

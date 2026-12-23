@@ -9,7 +9,7 @@ import {
 } from 'react'
 import { msg } from '@lingui/core/macro'
 import { useLingui } from '@lingui/react'
-import { useRouterState } from '@tanstack/react-router'
+import { useRouter, useRouterState } from '@tanstack/react-router'
 import { Sidebar } from './Sidebar'
 import { TopBar } from './TopBar'
 import { PlayerBar } from '../player/PlayerBar'
@@ -65,9 +65,103 @@ const SCROLL_RESTORE_TIMEOUT_MS = 6000
 /** Scroll events caused by our own writes arrive within a frame or two. */
 const PROGRAMMATIC_SCROLL_GRACE_MS = 250
 
+type RouteDirection = 'enter' | 'forward' | 'back' | 'replace'
+type SlideDirection = 'forward' | 'back'
+
+function historyIndexOf(location: { state?: unknown } | undefined) {
+  const state = location?.state as { __TSR_index?: number } | null | undefined
+  return typeof state?.__TSR_index === 'number' ? state.__TSR_index : 0
+}
+
+/**
+ * Copy live form values and inner scroll offsets into a detached route clone.
+ * Runs after the clone is attached so scrollTop can be clamped against real
+ * layout.
+ */
+function syncSnapshotInterior(source: HTMLElement, clone: HTMLElement) {
+  const sourceNodes = source.querySelectorAll('*')
+  const cloneNodes = clone.querySelectorAll('*')
+  if (sourceNodes.length !== cloneNodes.length) return
+  sourceNodes.forEach((sourceNode, index) => {
+    if (!(sourceNode instanceof HTMLElement)) return
+    const cloneNode = cloneNodes[index]
+    if (!(cloneNode instanceof HTMLElement)) return
+    if (sourceNode.scrollTop || sourceNode.scrollLeft) {
+      cloneNode.scrollTop = sourceNode.scrollTop
+      cloneNode.scrollLeft = sourceNode.scrollLeft
+    }
+    if (
+      sourceNode instanceof HTMLInputElement &&
+      cloneNode instanceof HTMLInputElement
+    ) {
+      cloneNode.checked = sourceNode.checked
+      if (sourceNode.type !== 'file') cloneNode.value = sourceNode.value
+    } else if (
+      sourceNode instanceof HTMLTextAreaElement &&
+      cloneNode instanceof HTMLTextAreaElement
+    ) {
+      cloneNode.value = sourceNode.value
+    } else if (
+      sourceNode instanceof HTMLSelectElement &&
+      cloneNode instanceof HTMLSelectElement
+    ) {
+      cloneNode.value = sourceNode.value
+    }
+  })
+}
+
+/**
+ * Freeze the outgoing route into a viewport-sized layer for the iOS push
+ * transition. The layer is kept detached from React's tree (hosts are empty
+ * siblings) and animates under/over the incoming route depending on direction.
+ */
+function captureSlideSnapshot(
+  main: HTMLElement,
+  host: HTMLElement,
+  direction: SlideDirection,
+) {
+  const oldRoute = main.querySelector<HTMLElement>(':scope > .route-fade')
+  if (!oldRoute) return null
+  // Video frames are not cloned; those routes fall back to the enter-only slide.
+  if (oldRoute.querySelector('video')) return null
+
+  const layer = document.createElement('div')
+  layer.className = 'route-snapshot-layer'
+  layer.setAttribute('aria-hidden', 'true')
+  layer.dataset.routeSlide = direction
+  layer.style.height = `${main.clientHeight}px`
+
+  const clone = oldRoute.cloneNode(true) as HTMLElement
+  clone.classList.remove('route-fade')
+  clone.removeAttribute('data-route-transition')
+  clone.removeAttribute('data-route-direction')
+  clone.style.animation = 'none'
+  clone.style.margin = '0'
+
+  const mainRect = main.getBoundingClientRect()
+  const oldRect = oldRoute.getBoundingClientRect()
+  clone.style.position = 'absolute'
+  clone.style.left = `${oldRect.left - mainRect.left}px`
+  clone.style.top = `${oldRect.top - mainRect.top}px`
+  clone.style.width = `${oldRect.width}px`
+
+  layer.appendChild(clone)
+  host.appendChild(layer)
+  syncSnapshotInterior(oldRoute, clone)
+  return layer
+}
+
 export function AppShell({ children }: { children: ReactNode }) {
   const { i18n } = useLingui()
+  const router = useRouter()
   const pathname = useRouterState({ select: (state) => state.location.pathname })
+  // History entries carry TanStack's running index; comparing consecutive
+  // values gives push/back direction for the iOS-style slide transition.
+  const historyIndex = useRouterState({
+    select: (state) =>
+      (state.location.state as { __TSR_index?: number } | undefined)
+        ?.__TSR_index ?? 0,
+  })
   // Playback/user detail pages are destinations, not list positions. They must
   // start at the top and must not write a scroll entry that would be restored
   // when the same page is opened again.
@@ -76,6 +170,12 @@ export function AppShell({ children }: { children: ReactNode }) {
     pathname.startsWith('/video/') ||
     pathname.startsWith('/users/')
   const contentRef = useRef<HTMLElement>(null)
+  // Empty positioned siblings that hold the frozen outgoing page layer, so
+  // React never reconciles our imperative snapshot DOM.
+  const snapshotBelowRef = useRef<HTMLDivElement>(null)
+  const snapshotAboveRef = useRef<HTMLDivElement>(null)
+  const routeSnapshotRef = useRef<HTMLDivElement | null>(null)
+  const routeSnapshotTimerRef = useRef<number | undefined>(undefined)
   // True while a saved scroll offset is being restored: scroll events from
   // the restore must not overwrite the saved offset with a clamped value.
   const restoringRef = useRef(false)
@@ -84,6 +184,27 @@ export function AppShell({ children }: { children: ReactNode }) {
   const programmaticScrollUntilRef = useRef(0)
   // Held while the entering page is still too short for its saved offset.
   const [restorePending, setRestorePending] = useState(false)
+  // Direction is frozen for the lifetime of the route wrapper so re-renders
+  // during a page's load cannot restart or flip its enter animation.
+  const routeMotionRef = useRef<{
+    pathname: string
+    index: number
+    direction: RouteDirection
+  }>({ pathname, index: historyIndex, direction: 'enter' })
+  if (routeMotionRef.current.pathname !== pathname) {
+    const previousIndex = routeMotionRef.current.index
+    routeMotionRef.current = {
+      pathname,
+      index: historyIndex,
+      direction:
+        historyIndex > previousIndex
+          ? 'forward'
+          : historyIndex < previousIndex
+            ? 'back'
+            : 'replace',
+    }
+  }
+  const routeDirection = routeMotionRef.current.direction
   const loginOpen = useUiStore((state) => state.loginOpen)
   const importPlaylistOpen = useUiStore((state) => state.importPlaylistOpen)
   const closeImportPlaylist = useUiStore((state) => state.closeImportPlaylist)
@@ -101,10 +222,61 @@ export function AppShell({ children }: { children: ReactNode }) {
   const ensureLyrics = usePlayerStore((state) => state.ensureLyrics)
   const loadLocalLibrary = useLocalLibraryStore((state) => state.load)
   const disableDevTools = useSettingsStore((state) => state.disableDevTools)
+  const routeTransition = useSettingsStore((state) => state.routeTransition)
 
   useDesktopLyricsPublisher()
   useDesktopCommands()
   useRemoteBridge()
+
+  // iOS push: freeze the outgoing page before the router unmounts it, then
+  // animate it out alongside the incoming page. Runs only for the slide mode.
+  useEffect(() => {
+    const unsubscribe = router.subscribe('onBeforeNavigate', (event) => {
+      if (routeSnapshotTimerRef.current !== undefined) {
+        window.clearTimeout(routeSnapshotTimerRef.current)
+        routeSnapshotTimerRef.current = undefined
+      }
+      routeSnapshotRef.current?.remove()
+      routeSnapshotRef.current = null
+
+      if (!event.pathChanged) return
+      if (useSettingsStore.getState().routeTransition !== 'slide') return
+      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+
+      const fromIndex = historyIndexOf(event.fromLocation)
+      const toIndex = historyIndexOf(event.toLocation)
+      const direction: SlideDirection | null =
+        toIndex > fromIndex ? 'forward' : toIndex < fromIndex ? 'back' : null
+      if (!direction) return
+
+      const main = contentRef.current
+      const host =
+        direction === 'forward'
+          ? snapshotBelowRef.current
+          : snapshotAboveRef.current
+      if (!main || !host) return
+
+      const layer = captureSlideSnapshot(main, host, direction)
+      if (!layer) return
+      routeSnapshotRef.current = layer
+      // A cancelled navigation never reaches its commit layout effect; drop
+      // the unused snapshot instead of leaving a frozen layer on screen.
+      routeSnapshotTimerRef.current = window.setTimeout(() => {
+        layer.remove()
+        if (routeSnapshotRef.current === layer) routeSnapshotRef.current = null
+        routeSnapshotTimerRef.current = undefined
+      }, 1000)
+    })
+    return () => {
+      unsubscribe()
+      if (routeSnapshotTimerRef.current !== undefined) {
+        window.clearTimeout(routeSnapshotTimerRef.current)
+        routeSnapshotTimerRef.current = undefined
+      }
+      routeSnapshotRef.current?.remove()
+      routeSnapshotRef.current = null
+    }
+  }, [router])
 
   // Diagnostics only: no heartbeat/reload watchdog here. A renderer reload
   // interrupts audio, so page lifetime is logged for investigation instead.
@@ -375,6 +547,32 @@ export function AppShell({ children }: { children: ReactNode }) {
     }
   }, [pathname, resetScrollOnEnter])
 
+  // Start the frozen outgoing page's exit on the same paint the new route's
+  // enter animation begins. The layer direction was decided at navigation
+  // start; data-route-motion triggers the CSS animation.
+  useLayoutEffect(() => {
+    const layer = routeSnapshotRef.current
+    if (!layer) return
+    routeSnapshotRef.current = null
+    if (routeSnapshotTimerRef.current !== undefined) {
+      window.clearTimeout(routeSnapshotTimerRef.current)
+      routeSnapshotTimerRef.current = undefined
+    }
+
+    layer.dataset.routeMotion =
+      layer.dataset.routeSlide === 'back' ? 'back' : 'forward'
+
+    const removeLayer = () => {
+      layer.remove()
+      if (routeSnapshotTimerRef.current !== undefined) {
+        window.clearTimeout(routeSnapshotTimerRef.current)
+        routeSnapshotTimerRef.current = undefined
+      }
+    }
+    layer.addEventListener('animationend', removeLayer, { once: true })
+    routeSnapshotTimerRef.current = window.setTimeout(removeLayer, 700)
+  }, [pathname])
+
   useEffect(() => {
     const element = contentRef.current
     if (!element) return
@@ -430,6 +628,11 @@ export function AppShell({ children }: { children: ReactNode }) {
         >
           <Sidebar />
           <div className="main-column relative overflow-hidden">
+            <div
+              ref={snapshotBelowRef}
+              className="route-snapshot-host"
+              aria-hidden="true"
+            />
             <main ref={contentRef} className="apple-content relative">
               {/* Route modules are code-split: while the next page's chunk is
                   in flight the old view is already gone, so without a fallback
@@ -437,7 +640,12 @@ export function AppShell({ children }: { children: ReactNode }) {
                   first visit). Suspense keeps the skeleton in place instead. */}
               <Suspense fallback={<RoutePending />}>
                 {/* Keyed by route so each navigation fades in from scratch. */}
-                <div key={pathname} className="route-fade">
+                <div
+                  key={pathname}
+                  className="route-fade"
+                  data-route-transition={routeTransition}
+                  data-route-direction={routeDirection}
+                >
                   {children}
                 </div>
               </Suspense>
@@ -448,6 +656,11 @@ export function AppShell({ children }: { children: ReactNode }) {
               ) : null}
             </main>
             {hasQueue && <PlayerBar />}
+            <div
+              ref={snapshotAboveRef}
+              className="route-snapshot-host"
+              aria-hidden="true"
+            />
           </div>
         </div>
         {sidebarOpen ? (
