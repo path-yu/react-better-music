@@ -132,6 +132,8 @@ export function UpdateCard() {
               <Trans>开发版</Trans>
             ) : state?.local?.version ? (
               <Trans>当前版本 {state.local.version}</Trans>
+            ) : state ? (
+              <Trans>无法读取当前版本</Trans>
             ) : (
               <Trans>读取当前版本…</Trans>
             )}

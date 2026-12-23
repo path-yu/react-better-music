@@ -503,7 +503,7 @@ msgstr "下载失败"
 #~ msgid "下载完成后可选择重启安装。"
 #~ msgstr "下载完成后可选择重启安装。"
 
-#: src/components/settings/UpdateCard.tsx:250
+#: src/components/settings/UpdateCard.tsx:252
 msgid "下载更新"
 msgstr "下载更新"
 
@@ -1289,7 +1289,7 @@ msgstr "双语对照"
 #~ msgstr "发现同一版本的新构建 {0}"
 
 #. placeholder {0}: remote.version
-#: src/components/settings/UpdateCard.tsx:231
+#: src/components/settings/UpdateCard.tsx:233
 msgid "发现新版本 {0}"
 msgstr "发现新版本 {0}"
 
@@ -1700,11 +1700,11 @@ msgstr "封面更新成功"
 msgid "将 {0} 张专辑的歌曲合并到一个新的本地歌单。"
 msgstr "将 {0} 张专辑的歌曲合并到一个新的本地歌单。"
 
-#: src/components/settings/UpdateCard.tsx:239
+#: src/components/settings/UpdateCard.tsx:241
 msgid "将下载完整安装包，下载完成后运行安装程序完成更新。"
 msgstr "将下载完整安装包，下载完成后运行安装程序完成更新。"
 
-#: src/components/settings/UpdateCard.tsx:235
+#: src/components/settings/UpdateCard.tsx:237
 msgid "将下载完整安装包（{sizeLabel}），下载完成后运行安装程序完成更新。"
 msgstr "将下载完整安装包（{sizeLabel}），下载完成后运行安装程序完成更新。"
 
@@ -1963,7 +1963,7 @@ msgstr "已补齐全部专辑歌曲"
 msgid "已设为下一首播放"
 msgstr "已设为下一首播放"
 
-#: src/components/settings/UpdateCard.tsx:284
+#: src/components/settings/UpdateCard.tsx:286
 msgid "已超过 30 秒没有新进度，可能是无法连接 GitHub。请检查网络或代理设置，60 秒无数据会自动停止并提示重试。"
 msgstr "已超过 30 秒没有新进度，可能是无法连接 GitHub。请检查网络或代理设置，60 秒无数据会自动停止并提示重试。"
 
@@ -2072,7 +2072,7 @@ msgstr "当前仅可试听 {trialEnd} 秒，登录或开通会员后可播放完
 msgid "当前使用网易云推荐的其他可播放版本"
 msgstr "当前使用网易云推荐的其他可播放版本"
 
-#: src/components/settings/UpdateCard.tsx:294
+#: src/components/settings/UpdateCard.tsx:296
 msgid "当前已是最新版本。"
 msgstr "当前已是最新版本。"
 
@@ -2712,7 +2712,7 @@ msgstr "新歌加载失败"
 #~ msgstr "新版本 {0} 会在重启后安装，当前播放状态会结束。"
 
 #. placeholder {0}: remote.version
-#: src/components/settings/UpdateCard.tsx:200
+#: src/components/settings/UpdateCard.tsx:202
 msgid "新版本 {0} 的安装包已下载"
 msgstr "新版本 {0} 的安装包已下载"
 
@@ -2754,6 +2754,10 @@ msgstr "无法获取专辑信息"
 #: src/components/player/SourceVideoModal.tsx:98
 msgid "无法解析视频地址"
 msgstr "无法解析视频地址"
+
+#: src/components/settings/UpdateCard.tsx:136
+msgid "无法读取当前版本"
+msgstr "无法读取当前版本"
 
 #: src/routes/settings.tsx:600
 msgid "无法选择下载目录"
@@ -2999,7 +3003,7 @@ msgstr "更改目录"
 msgid "更新服务请求失败"
 msgstr "更新服务请求失败"
 
-#: src/components/settings/UpdateCard.tsx:183
+#: src/components/settings/UpdateCard.tsx:185
 msgid "更新配置不可用。"
 msgstr "更新配置不可用。"
 
@@ -3233,7 +3237,7 @@ msgid "桌面端"
 msgstr "桌面端"
 
 #: src/components/settings/UpdateCard.tsx:128
-#: src/components/settings/UpdateCard.tsx:161
+#: src/components/settings/UpdateCard.tsx:163
 msgid "检查更新"
 msgstr "检查更新"
 
@@ -3434,7 +3438,7 @@ msgstr "歌词版本"
 #~ msgid "正在下载增量补丁…"
 #~ msgstr "正在下载增量补丁…"
 
-#: src/components/settings/UpdateCard.tsx:260
+#: src/components/settings/UpdateCard.tsx:262
 msgid "正在下载安装包…"
 msgstr "正在下载安装包…"
 
@@ -3491,7 +3495,7 @@ msgstr "正在匹配歌曲 {0}/{1}…"
 msgid "正在同步最近播放…"
 msgstr "正在同步最近播放…"
 
-#: src/components/settings/UpdateCard.tsx:222
+#: src/components/settings/UpdateCard.tsx:224
 msgid "正在启动安装程序，声屿即将关闭…"
 msgstr "正在启动安装程序，声屿即将关闭…"
 
@@ -3540,7 +3544,7 @@ msgstr "正在查看 {artist} 的专辑…"
 msgid "正在查询 QQ 音乐的原唱信息…"
 msgstr "正在查询 QQ 音乐的原唱信息…"
 
-#: src/components/settings/UpdateCard.tsx:258
+#: src/components/settings/UpdateCard.tsx:260
 msgid "正在校验安装包…"
 msgstr "正在校验安装包…"
 
@@ -3632,7 +3636,7 @@ msgstr "正在读取歌单…"
 msgid "正在读取缓存…"
 msgstr "正在读取缓存…"
 
-#: src/components/settings/UpdateCard.tsx:171
+#: src/components/settings/UpdateCard.tsx:173
 msgid "正在连接 GitHub 获取最新版本信息，通常需要几秒…"
 msgstr "正在连接 GitHub 获取最新版本信息，通常需要几秒…"
 
@@ -3895,7 +3899,7 @@ msgstr "港台"
 msgid "源视频"
 msgstr "源视频"
 
-#: src/components/settings/UpdateCard.tsx:203
+#: src/components/settings/UpdateCard.tsx:205
 msgid "点击「立即安装」后声屿会关闭，安装程序会覆盖安装到原来的目录，完成后自动重新打开。当前播放会结束。"
 msgstr "点击「立即安装」后声屿会关闭，安装程序会覆盖安装到原来的目录，完成后自动重新打开。当前播放会结束。"
 
@@ -4212,7 +4216,7 @@ msgstr "窄窗口自动收起侧栏"
 #~ msgid "窗口宽度小于 1024px 时把侧栏收成图标栏；在窄窗口里手动展开后，这个开关会自动关闭。"
 #~ msgstr "窗口宽度小于 1024px 时把侧栏收成图标栏；在窄窗口里手动展开后，这个开关会自动关闭。"
 
-#: src/components/settings/UpdateCard.tsx:216
+#: src/components/settings/UpdateCard.tsx:218
 msgid "立即安装"
 msgstr "立即安装"
 
@@ -4406,7 +4410,7 @@ msgstr "自动匹配"
 #~ msgid "自动更新只在安装版中启用；开发版请使用 desktop:release 验证更新流程。"
 #~ msgstr "自动更新只在安装版中启用；开发版请使用 desktop:release 验证更新流程。"
 
-#: src/components/settings/UpdateCard.tsx:177
+#: src/components/settings/UpdateCard.tsx:179
 msgid "自动更新只在安装版中启用。"
 msgstr "自动更新只在安装版中启用。"
 
@@ -4629,7 +4633,7 @@ msgstr "请选择图片文件"
 msgid "读取图片失败"
 msgstr "读取图片失败"
 
-#: src/components/settings/UpdateCard.tsx:136
+#: src/components/settings/UpdateCard.tsx:138
 msgid "读取当前版本…"
 msgstr "读取当前版本…"
 
@@ -4944,7 +4948,7 @@ msgstr "重命名歌单"
 msgid "重命名歌单失败"
 msgstr "重命名歌单失败"
 
-#: src/components/settings/UpdateCard.tsx:250
+#: src/components/settings/UpdateCard.tsx:252
 msgid "重新下载"
 msgstr "重新下载"
 

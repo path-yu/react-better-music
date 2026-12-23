@@ -5,7 +5,6 @@ import {
   GlobalShortcut,
   Screen,
   Tray,
-  Updater,
   Utils,
   type ElectrobunEvent,
 } from 'electrobun/main'
@@ -25,7 +24,7 @@ import {
 } from 'node:fs'
 import { createHash } from 'node:crypto'
 import { homedir } from 'node:os'
-import { extname, join } from 'node:path'
+import { dirname, extname, join, resolve } from 'node:path'
 import { acquireInstanceLock, releaseInstanceLock } from './instanceLock'
 import { LYRICS_WINDOW_HTML } from './lyricsWindowHtml'
 import { MINI_PLAYER_HTML } from './miniPlayerHtml'
@@ -172,6 +171,63 @@ const SAFE_VERSION = /^v?\d+(?:\.\d+){0,2}(?:[-+][0-9A-Za-z.-]+)?$/
 const SAFE_INSTALLER_FILE = /^[A-Za-z0-9._-]+\.exe$/
 const SHA256_HEX = /^[a-f0-9]{64}$/
 
+interface LocalUpdateInfo {
+  version: string
+  hash: string
+  baseUrl: string
+  channel: string
+  name: string
+  identifier: string
+}
+
+let localUpdateInfoCache: LocalUpdateInfo | null = null
+
+/**
+ * Read the bundled version metadata directly instead of asking Electrobun's
+ * native updater. Our updates download and launch the Inno Setup installer, so
+ * only the local metadata is needed; the native updater rejects custom install
+ * locations and would otherwise block the whole update card.
+ */
+function getLocalUpdateInfo(): LocalUpdateInfo {
+  if (localUpdateInfoCache) return localUpdateInfoCache
+  const candidates = new Set<string>()
+  candidates.add(resolve(join(import.meta.dir, '..', '..')))
+  candidates.add(resolve(dirname(process.execPath), '..', 'Resources'))
+  if (process.argv0) {
+    candidates.add(resolve(dirname(process.argv0), '..', 'Resources'))
+  }
+  candidates.add(resolve(process.cwd(), 'Resources'))
+  candidates.add(resolve(process.cwd()))
+
+  for (const dir of candidates) {
+    const file = join(dir, 'version.json')
+    if (!existsSync(file)) continue
+    try {
+      const raw = JSON.parse(readFileSync(file, 'utf8')) as Record<
+        string,
+        unknown
+      >
+      const version = String(raw.version ?? '')
+        .replace(/^v/i, '')
+        .trim()
+      if (!version) continue
+      const info: LocalUpdateInfo = {
+        version,
+        hash: String(raw.hash ?? ''),
+        baseUrl: String(raw.baseUrl ?? ''),
+        channel: String(raw.channel ?? 'stable'),
+        name: String(raw.name ?? ''),
+        identifier: String(raw.identifier ?? ''),
+      }
+      localUpdateInfoCache = info
+      return info
+    } catch {
+      continue
+    }
+  }
+  throw new Error('未找到应用版本信息（Resources/version.json）')
+}
+
 function updateUnavailableReason(local: { baseUrl?: string; channel?: string }) {
   if (!local.baseUrl) return '未配置 release.baseUrl'
   if (local.channel === 'dev' || local.channel === 'development') {
@@ -288,7 +344,7 @@ function checkForInstallerUpdate(): Promise<void> {
   const operation = (async () => {
     setUpdateState({ phase: 'checking', error: '' })
     try {
-      const local = await Updater.getLocalInfo()
+      const local = getLocalUpdateInfo()
       const reason = updateUnavailableReason(local)
       if (reason) throw new Error(reason)
       const remote = await resolveRemoteInstaller(local.baseUrl, local.identifier)
@@ -355,7 +411,7 @@ function downloadInstallerUpdate(): Promise<void> {
       totalBytes: remote.size ?? 0,
     })
     try {
-      const local = await Updater.getLocalInfo()
+      const local = getLocalUpdateInfo()
       if (!isNewerRelease(remote.version, local.version)) {
         throw new Error('已是最新版本，无需下载')
       }
@@ -461,7 +517,7 @@ async function launchInstallerUpdate() {
   if (updateState.phase !== 'ready' || !path || !remote || !existsSync(path)) {
     throw new Error('安装包尚未下载完成')
   }
-  const local = await Updater.getLocalInfo()
+  const local = getLocalUpdateInfo()
   if (!isNewerRelease(remote.version, local.version)) {
     throw new Error('已是最新版本，无需安装')
   }
@@ -520,7 +576,7 @@ if (updatesSupported()) {
   setTimeout(() => {
     void (async () => {
       try {
-        const local = await Updater.getLocalInfo()
+        const local = getLocalUpdateInfo()
         if (updateUnavailableReason(local)) return
         await checkForInstallerUpdate()
       } catch {
@@ -552,7 +608,7 @@ async function updateSnapshot() {
     }
   }
   try {
-    const info = await Updater.getLocalInfo()
+    const info = getLocalUpdateInfo()
     const reason =
       process.platform !== 'win32'
         ? '当前平台暂不支持在线更新'
