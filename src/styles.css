@@ -8197,10 +8197,19 @@ input[type='search']::-webkit-search-decoration {
     }
   }
 
-  /* Sticky filter / tab bars that run edge to edge inside a .page. */
+  /* Sticky filter / tab bars that run edge to edge inside a .page.
+     The main column reserves a scrollbar gutter on both edges
+     (`scrollbar-gutter: stable both-edges`), so the bar has to reach past
+     that gutter to touch the visible column edges. `--scrollbar-gutter`
+     is measured by AppShell; the padding keeps the inner content on the
+     normal page inset. */
   .page-bleed {
-    margin-inline: calc(var(--page-x, 32px) * -1);
-    padding-inline: var(--page-x, 32px);
+    margin-inline: calc(
+      (var(--page-x, 32px) + var(--scrollbar-gutter, 0px)) * -1
+    );
+    padding-inline: calc(
+      var(--page-x, 32px) + var(--scrollbar-gutter, 0px)
+    );
   }
 
   /* Toolbars that stick to the top of a page while its list scrolls under

@@ -135,7 +135,7 @@ function LatestMvPage() {
   }
 
   return (
-    <div className="page pt-0">
+    <div className="page pt-0 pb-6">
       <div className="page-bleed sticky top-0 z-20 border-b border-black/[0.05] bg-white/75 pb-3 pt-4 backdrop-blur-xl dark:border-white/10 dark:bg-zinc-900/70">
         <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
           <h1 className="text-[28px] font-bold leading-none tracking-[-0.03em] text-ink-1 dark:text-white/90">

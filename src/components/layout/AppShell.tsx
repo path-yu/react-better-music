@@ -170,6 +170,9 @@ export function AppShell({ children }: { children: ReactNode }) {
     pathname.startsWith('/video/') ||
     pathname.startsWith('/users/')
   const contentRef = useRef<HTMLElement>(null)
+  // Shell root: publishes the reserved scrollbar gutter as a CSS variable so
+  // full-bleed bars can reach the visible edges of the main column.
+  const shellRef = useRef<HTMLDivElement>(null)
   // Empty positioned siblings that hold the frozen outgoing page layer, so
   // React never reconciles our imperative snapshot DOM.
   const snapshotBelowRef = useRef<HTMLDivElement>(null)
@@ -547,6 +550,31 @@ export function AppShell({ children }: { children: ReactNode }) {
     }
   }, [pathname, resetScrollOnEnter])
 
+  // The main column reserves a scrollbar gutter on both edges so centred
+  // content never shifts sideways when the scrollbar appears. Full-bleed
+  // bars have to span the visible column, so the reserved gutter is
+  // measured once and published as `--scrollbar-gutter`; .page-bleed adds it
+  // to its negative margin and its padding to stay edge-to-edge while its
+  // inner content keeps the normal page inset.
+  useLayoutEffect(() => {
+    const shell = shellRef.current
+    const element = contentRef.current
+    if (!shell || !element) return
+
+    const apply = () => {
+      const gutter = Math.max(
+        0,
+        Math.round((element.offsetWidth - element.clientWidth) / 2),
+      )
+      shell.style.setProperty('--scrollbar-gutter', `${gutter}px`)
+    }
+
+    apply()
+    const observer = new ResizeObserver(apply)
+    observer.observe(element)
+    return () => observer.disconnect()
+  }, [])
+
   // Start the frozen outgoing page's exit on the same paint the new route's
   // enter animation begins. The layer direction was decided at navigation
   // start; data-route-motion triggers the CSS animation.
@@ -614,7 +642,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   }, [pathname, resetScrollOnEnter])
 
   return (
-    <div className="app-shell ">
+    <div ref={shellRef} className="app-shell ">
       <div className="app-window">
         <TopBar />
         <div

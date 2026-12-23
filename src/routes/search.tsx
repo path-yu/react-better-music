@@ -718,7 +718,7 @@ function SearchPage() {
   const hasKeyword = Boolean(keyword.trim())
 
   return (
-    <div className="page">
+    <div className="page pb-6">
       <div className="mx-auto w-full max-w-[560px]">
         <SearchBox
           initialKeyword={keyword}
