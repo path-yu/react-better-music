@@ -1430,12 +1430,12 @@ msgstr "Back"
 msgid "向下还原"
 msgstr "Restore Down"
 
-#: src/components/common/TabBar.tsx:184
+#: src/components/common/TabBar.tsx:232
 #: src/routes/songlists/index.tsx:372
 msgid "向右浏览分类"
 msgstr "Browse categories to the right"
 
-#: src/components/common/TabBar.tsx:136
+#: src/components/common/TabBar.tsx:181
 #: src/routes/songlists/index.tsx:345
 msgid "向左浏览分类"
 msgstr "Browse categories to the left"
@@ -2340,7 +2340,7 @@ msgstr "NetEase recommendation"
 #: src/components/layout/SearchBox.tsx:270
 #: src/components/layout/Sidebar.tsx:99
 #: src/components/layout/TitleBar.tsx:25
-#: src/components/settings/SettingsNav.tsx:160
+#: src/components/settings/SettingsNav.tsx:179
 #: src/lib/queueSource.ts:13
 #: src/routes/search.tsx:321
 #: src/routes/search.tsx:781
@@ -2405,7 +2405,7 @@ msgstr "Search results"
 msgid "搜索缓存歌曲"
 msgstr "Search cached songs"
 
-#: src/components/settings/SettingsNav.tsx:161
+#: src/components/settings/SettingsNav.tsx:180
 msgid "搜索设置"
 msgstr "Search settings"
 
@@ -2425,7 +2425,7 @@ msgstr "Search songs, playlists, albums, artists, users, MVs or videos"
 #: src/components/settings/SettingsNav.tsx:16
 #: src/components/songs/SongTable.tsx:166
 #: src/routes/index.tsx:255
-#: src/routes/settings.tsx:913
+#: src/routes/settings.tsx:875
 msgid "播放"
 msgstr "Play"
 
@@ -2475,7 +2475,7 @@ msgstr "Queue cleared"
 #~ msgid "播放原曲"
 #~ msgstr ""
 
-#: src/routes/settings.tsx:920
+#: src/routes/settings.tsx:882
 msgid "播放器样式"
 msgstr "Player Style"
 
@@ -2568,11 +2568,11 @@ msgstr "Audio quality switched to {0}; reloading"
 msgid "播放音质已切换为{label}，正在重新加载"
 msgstr "Playback quality switched to {label}. Reloading."
 
-#: src/routes/settings.tsx:799
+#: src/routes/settings.tsx:890
 msgid "播放页背景"
 msgstr "Song page background"
 
-#: src/routes/settings.tsx:816
+#: src/routes/settings.tsx:907
 msgid "播放页过渡动画"
 msgstr "Now Playing Transition"
 
@@ -3180,7 +3180,7 @@ msgstr "Standard · 64kbps"
 msgid "标签"
 msgstr "Tags"
 
-#: src/routes/settings.tsx:856
+#: src/routes/settings.tsx:818
 msgid "标签栏样式"
 msgstr "Tab Bar Style"
 
@@ -3694,7 +3694,7 @@ msgstr "No matching tracks"
 msgid "没有匹配的缓存歌曲"
 msgstr "No cached song matches"
 
-#: src/components/settings/SettingsNav.tsx:201
+#: src/components/settings/SettingsNav.tsx:220
 msgid "没有匹配的设置"
 msgstr "No matching settings"
 
@@ -3861,8 +3861,8 @@ msgstr "Couldn't clear cached instrumentals"
 #: src/components/common/SearchInput.tsx:73
 #: src/components/common/SearchInput.tsx:74
 #: src/components/player/NowPlaying.tsx:1764
-#: src/components/settings/SettingsNav.tsx:166
-#: src/components/settings/SettingsNav.tsx:167
+#: src/components/settings/SettingsNav.tsx:185
+#: src/components/settings/SettingsNav.tsx:186
 msgid "清除搜索"
 msgstr "Clear search"
 
@@ -4199,8 +4199,8 @@ msgstr "Later"
 msgid "空格"
 msgstr "Space"
 
-#: src/routes/settings.tsx:875
-#: src/routes/settings.tsx:882
+#: src/routes/settings.tsx:837
+#: src/routes/settings.tsx:844
 msgid "窄窗口自动收起侧栏"
 msgstr "Auto-collapse sidebar in narrow windows"
 
@@ -4460,7 +4460,7 @@ msgstr "Resolve"
 msgid "设置"
 msgstr "Settings"
 
-#: src/components/settings/SettingsNav.tsx:153
+#: src/components/settings/SettingsNav.tsx:172
 msgid "设置分类"
 msgstr "Settings categories"
 
@@ -5132,7 +5132,7 @@ msgstr "Audio decoding failed"
 msgid "页面不存在"
 msgstr "Page not found"
 
-#: src/routes/settings.tsx:837
+#: src/routes/settings.tsx:799
 msgid "页面切换动画"
 msgstr "Page Transition"
 

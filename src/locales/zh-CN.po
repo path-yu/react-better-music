@@ -1430,12 +1430,12 @@ msgstr "后退"
 msgid "向下还原"
 msgstr "向下还原"
 
-#: src/components/common/TabBar.tsx:184
+#: src/components/common/TabBar.tsx:232
 #: src/routes/songlists/index.tsx:372
 msgid "向右浏览分类"
 msgstr "向右浏览分类"
 
-#: src/components/common/TabBar.tsx:136
+#: src/components/common/TabBar.tsx:181
 #: src/routes/songlists/index.tsx:345
 msgid "向左浏览分类"
 msgstr "向左浏览分类"
@@ -2340,7 +2340,7 @@ msgstr "推荐版本"
 #: src/components/layout/SearchBox.tsx:270
 #: src/components/layout/Sidebar.tsx:99
 #: src/components/layout/TitleBar.tsx:25
-#: src/components/settings/SettingsNav.tsx:160
+#: src/components/settings/SettingsNav.tsx:179
 #: src/lib/queueSource.ts:13
 #: src/routes/search.tsx:321
 #: src/routes/search.tsx:781
@@ -2405,7 +2405,7 @@ msgstr "搜索结果"
 msgid "搜索缓存歌曲"
 msgstr "搜索缓存歌曲"
 
-#: src/components/settings/SettingsNav.tsx:161
+#: src/components/settings/SettingsNav.tsx:180
 msgid "搜索设置"
 msgstr "搜索设置"
 
@@ -2425,7 +2425,7 @@ msgstr "搜索音乐、歌单、专辑、歌手、用户、MV 或视频"
 #: src/components/settings/SettingsNav.tsx:16
 #: src/components/songs/SongTable.tsx:166
 #: src/routes/index.tsx:255
-#: src/routes/settings.tsx:913
+#: src/routes/settings.tsx:875
 msgid "播放"
 msgstr "播放"
 
@@ -2475,7 +2475,7 @@ msgstr "播放列表已清空"
 #~ msgid "播放原曲"
 #~ msgstr "播放原曲"
 
-#: src/routes/settings.tsx:920
+#: src/routes/settings.tsx:882
 msgid "播放器样式"
 msgstr "播放器样式"
 
@@ -2568,11 +2568,11 @@ msgstr "播放音质已切换为{0}，正在重新加载"
 msgid "播放音质已切换为{label}，正在重新加载"
 msgstr "播放音质已切换为{label}，正在重新加载"
 
-#: src/routes/settings.tsx:799
+#: src/routes/settings.tsx:890
 msgid "播放页背景"
 msgstr "播放页背景"
 
-#: src/routes/settings.tsx:816
+#: src/routes/settings.tsx:907
 msgid "播放页过渡动画"
 msgstr "播放页过渡动画"
 
@@ -3180,7 +3180,7 @@ msgstr "标准 · 64kbps"
 msgid "标签"
 msgstr "标签"
 
-#: src/routes/settings.tsx:856
+#: src/routes/settings.tsx:818
 msgid "标签栏样式"
 msgstr "标签栏样式"
 
@@ -3694,7 +3694,7 @@ msgstr "没有匹配的歌曲"
 msgid "没有匹配的缓存歌曲"
 msgstr "没有匹配的缓存歌曲"
 
-#: src/components/settings/SettingsNav.tsx:201
+#: src/components/settings/SettingsNav.tsx:220
 msgid "没有匹配的设置"
 msgstr "没有匹配的设置"
 
@@ -3861,8 +3861,8 @@ msgstr "清除伴奏缓存失败"
 #: src/components/common/SearchInput.tsx:73
 #: src/components/common/SearchInput.tsx:74
 #: src/components/player/NowPlaying.tsx:1764
-#: src/components/settings/SettingsNav.tsx:166
-#: src/components/settings/SettingsNav.tsx:167
+#: src/components/settings/SettingsNav.tsx:185
+#: src/components/settings/SettingsNav.tsx:186
 msgid "清除搜索"
 msgstr "清除搜索"
 
@@ -4199,8 +4199,8 @@ msgstr "稍后"
 msgid "空格"
 msgstr "空格"
 
-#: src/routes/settings.tsx:875
-#: src/routes/settings.tsx:882
+#: src/routes/settings.tsx:837
+#: src/routes/settings.tsx:844
 msgid "窄窗口自动收起侧栏"
 msgstr "窄窗口自动收起侧栏"
 
@@ -4460,7 +4460,7 @@ msgstr "解析"
 msgid "设置"
 msgstr "设置"
 
-#: src/components/settings/SettingsNav.tsx:153
+#: src/components/settings/SettingsNav.tsx:172
 msgid "设置分类"
 msgstr "设置分类"
 
@@ -5132,7 +5132,7 @@ msgstr "音频解码失败"
 msgid "页面不存在"
 msgstr "页面不存在"
 
-#: src/routes/settings.tsx:837
+#: src/routes/settings.tsx:799
 msgid "页面切换动画"
 msgstr "页面切换动画"
 
