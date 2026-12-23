@@ -6,7 +6,7 @@ import {
   useState,
   type ReactNode,
 } from 'react'
-import { createFileRoute, Link, useNavigate } from '@tanstack/react-router'
+import { createFileRoute, useNavigate } from '@tanstack/react-router'
 import { msg } from '@lingui/core/macro'
 import { useLingui } from '@lingui/react'
 import { Trans } from '@lingui/react/macro'
@@ -297,18 +297,22 @@ function HomeSection({
   moreTo?: '/toplist' | '/songlists'
   children: ReactNode
 }) {
+  const navigate = useNavigate()
   return (
     <section className="mt-[34px]">
       <div className="mb-3.5 flex items-baseline justify-between gap-3">
         <h2 className="section-title">{title}</h2>
         {moreTo ? (
-          <Link
-            to={moreTo}
-            className="flex shrink-0 items-center gap-0.5 text-[13px] text-ink-3 transition-colors hover:text-accent"
+          // A button rather than a router <Link>: no href means the browser /
+          // WebView does not show the target URL on hover.
+          <button
+            type="button"
+            onClick={() => void navigate({ to: moreTo })}
+            className="flex shrink-0 cursor-pointer items-center gap-0.5 text-[13px] text-ink-3 transition-colors hover:text-accent"
           >
             <Trans>查看全部</Trans>
             <ChevronRight className="h-3.5 w-3.5" />
-          </Link>
+          </button>
         ) : null}
       </div>
       {children}

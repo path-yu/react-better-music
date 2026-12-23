@@ -8,7 +8,7 @@ import {
   useState,
   type MouseEventHandler,
 } from 'react'
-import { Link } from '@tanstack/react-router'
+import { useNavigate } from '@tanstack/react-router'
 import { useVirtualizer } from '@tanstack/react-virtual'
 import { msg } from '@lingui/core/macro'
 import { useLingui } from '@lingui/react'
@@ -101,6 +101,7 @@ const SongRow = memo(function SongRow({
   showFeatured = false,
 }: SongRowProps) {
   const { i18n } = useLingui()
+  const navigate = useNavigate()
   const note = availabilityTag(song)
   // Keep the row mounted for one short collapse so the list never jumps: the
   // parent only drops the song once the animation has finished.
@@ -204,15 +205,24 @@ const SongRow = memo(function SongRow({
               </span>
             ) : null}
             {song.mv || song.mvid ? (
-              <Link
-                to="/mv/$id"
-                params={{ id: String(song.mv || song.mvid) }}
+              // A button rather than a router <Link>: a real href makes the
+              // browser/WebView show the target URL in the bottom-left status
+              // preview on hover, which has no place inside the app.
+              <button
+                type="button"
+                onClick={(event) => {
+                  event.stopPropagation()
+                  void navigate({
+                    to: '/mv/$id',
+                    params: { id: String(song.mv || song.mvid) },
+                  })
+                }}
                 aria-label={i18n._(msg`观看 MV`)}
                 title={i18n._(msg`观看 MV`)}
-                className="song-tag song-tag--outline shrink-0 text-ink-3 transition-colors hover:text-accent"
+                className="song-tag song-tag--outline shrink-0 cursor-pointer text-ink-3 transition-colors hover:text-accent"
               >
                 MV
-              </Link>
+              </button>
             ) : null}
           </div>
           <p
@@ -243,13 +253,19 @@ const SongRow = memo(function SongRow({
       </div>
       <p className="song-meta song-col-album truncate text-[12px] text-ink-3">
         {song.al.id ? (
-          <Link
-            to="/albums/$id"
-            params={{ id: String(song.al.id) }}
-            className="hover:text-accent hover:underline"
+          <button
+            type="button"
+            onClick={(event) => {
+              event.stopPropagation()
+              void navigate({
+                to: '/albums/$id',
+                params: { id: String(song.al.id) },
+              })
+            }}
+            className="max-w-full cursor-pointer truncate text-left hover:text-accent hover:underline"
           >
             {song.al.name}
-          </Link>
+          </button>
         ) : (
           song.al.name
         )}

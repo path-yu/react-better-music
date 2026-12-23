@@ -1,7 +1,7 @@
 import {
-  Link,
   Outlet,
   createRootRoute,
+  useNavigate,
   type ErrorComponentProps,
 } from '@tanstack/react-router'
 import { msg } from '@lingui/core/macro'
@@ -39,6 +39,7 @@ function RootComponent() {
 
 function RootNotFound() {
   const { i18n } = useLingui()
+  const navigate = useNavigate()
   useDocumentTitle(i18n._(msg`页面不存在`))
   return (
     <div className="flex min-h-dvh items-center justify-center px-6">
@@ -51,12 +52,13 @@ function RootNotFound() {
           <Trans>链接可能已失效，或内容已被移除。</Trans>
         </p>
         <div className="mt-5 flex justify-center">
-          <Link
-            to="/"
-            className="pressable rounded-full bg-accent px-4 py-1.5 text-[12px] text-white hover:bg-accent-hover"
+          <button
+            type="button"
+            onClick={() => void navigate({ to: '/' })}
+            className="pressable cursor-pointer rounded-full bg-accent px-4 py-1.5 text-[12px] text-white hover:bg-accent-hover"
           >
             <Trans>返回首页</Trans>
-          </Link>
+          </button>
         </div>
       </div>
     </div>
