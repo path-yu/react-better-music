@@ -9,9 +9,8 @@ import {
   ContextMenu,
   Tabs,
   TabsContent,
-  TabsList,
-  TabsTrigger,
 } from '@pikoloo/darwin-ui'
+import { TabBar } from '../components/common/TabBar'
 import { PageHeader } from '../components/common/PageHeader'
 import { EmptyState } from '../components/common/EmptyState'
 import { ImageWithFallback } from '../components/common/ImageWithFallback'
@@ -680,30 +679,61 @@ function LibraryPage() {
           {/* Sticky across the whole page: the grids get long, and switching
               tabs should not require scrolling back up. */}
           <div className="page-bleed sticky-bar sticky top-0 z-20 flex flex-wrap items-center justify-between gap-3 py-3">
-            <TabsList>
-              <TabsTrigger value="created">
-                <Trans>创建</Trans>
-                <TabCount value={myPlaylists.length} />
-              </TabsTrigger>
-              <TabsTrigger value="saved">
-                <Trans>收藏</Trans>
-                <TabCount value={savedPlaylists.length} />
-              </TabsTrigger>
-              <TabsTrigger value="albums">
-                <Trans>专辑</Trans>
-                <TabCount value={albums.length} />
-              </TabsTrigger>
-              {shortcuts.length ? (
-                <TabsTrigger value="shortcuts">
-                  <Trans>快捷方式</Trans>
-                  <TabCount value={shortcuts.length} />
-                </TabsTrigger>
-              ) : null}
-              <TabsTrigger value="follows">
-                <Trans>关注</Trans>
-                <TabCount value={artists.length + users.length} />
-              </TabsTrigger>
-            </TabsList>
+            <TabBar
+              value={tab}
+              onChange={changeTab}
+              options={[
+                {
+                  value: 'created',
+                  label: (
+                    <>
+                      <Trans>创建</Trans>
+                      <TabCount value={myPlaylists.length} />
+                    </>
+                  ),
+                },
+                {
+                  value: 'saved',
+                  label: (
+                    <>
+                      <Trans>收藏</Trans>
+                      <TabCount value={savedPlaylists.length} />
+                    </>
+                  ),
+                },
+                {
+                  value: 'albums',
+                  label: (
+                    <>
+                      <Trans>专辑</Trans>
+                      <TabCount value={albums.length} />
+                    </>
+                  ),
+                },
+                ...(shortcuts.length
+                  ? [
+                      {
+                        value: 'shortcuts',
+                        label: (
+                          <>
+                            <Trans>快捷方式</Trans>
+                            <TabCount value={shortcuts.length} />
+                          </>
+                        ),
+                      },
+                    ]
+                  : []),
+                {
+                  value: 'follows',
+                  label: (
+                    <>
+                      <Trans>关注</Trans>
+                      <TabCount value={artists.length + users.length} />
+                    </>
+                  ),
+                },
+              ]}
+            />
             {/* Follows is a fixed card grid; shortcuts always use the drag list. */}
             {tab === 'follows' || tab === 'shortcuts' ? null : (
               <ViewToggle

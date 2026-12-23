@@ -187,6 +187,7 @@ export function NowPlaying() {
   const nowPlayingTransition = useSettingsStore(
     (state) => state.nowPlayingTransition,
   )
+  const tabStyle = useSettingsStore((state) => state.tabStyle)
   const growFromCover = nowPlayingTransition === 'cover'
   const [panel, setPanel] = useState<NowPlayingPanel>('lyrics')
   // Full-screen embed of the bilibili / YouTube page this track came from.
@@ -1234,8 +1235,13 @@ export function NowPlaying() {
     return (
       <div
         ref={mobile ? setMobileTabList : undefined}
-        className={cn('np-tabs', mobile && 'np-tabs--mobile')}
+        className={cn(
+          'np-tabs',
+          mobile && 'np-tabs--mobile',
+          tabStyle === 'segmented' && 'rounded-[18px]',
+        )}
         role="tablist"
+        data-tab-style={tabStyle}
         aria-label={i18n._(msg`歌词、律动、播放队列、评论与相似歌曲`)}
       >
         {mobile ? (

@@ -16,6 +16,7 @@ import { MvCard } from '../components/cards/MvCard'
 import { EmptyState } from '../components/common/EmptyState'
 import { Pager } from '../components/common/Pager'
 import { SearchInput } from '../components/common/SearchInput'
+import { TabBar } from '../components/common/TabBar'
 import { fetchMvList, searchMvList } from '../api'
 import { cn } from '../lib/format'
 import { useDocumentTitle } from '../lib/title'
@@ -155,8 +156,15 @@ function LatestMvPage() {
 
         {!searching ? (
           <div className="mt-3 flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
-            <AreaSegmented
+            <TabBar
               value={area}
+              ariaLabel={i18n._(msg`地区`)}
+              options={AREAS.map((option) => ({
+                value: option,
+                label: FILTER_LABELS[option]
+                  ? i18n._(FILTER_LABELS[option])
+                  : option,
+              }))}
               onChange={(value) => changeFilter(setArea, value)}
             />
             <div className="flex flex-wrap items-center gap-2 sm:ml-auto">
@@ -208,57 +216,6 @@ function LatestMvPage() {
       </div>
 
       <Pager page={page} pageCount={pageCount} onChange={setPage} className="mt-6" />
-    </div>
-  )
-}
-
-/** macOS-style segmented control for the primary area filter. */
-function AreaSegmented({
-  value,
-  onChange,
-}: {
-  value: string
-  onChange: (value: string) => void
-}) {
-  const { i18n } = useLingui()
-  const selectedIndex = Math.max(0, AREAS.indexOf(value))
-
-  return (
-    <div className="max-w-full overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-      <div
-        role="tablist"
-        aria-label={i18n._(msg`地区`)}
-        className="relative inline-grid grid-flow-col auto-cols-fr rounded-full bg-black/[0.04] p-1 dark:bg-white/[0.06]"
-      >
-        <span
-          aria-hidden="true"
-          className="pointer-events-none absolute bottom-1 left-1 top-1 rounded-full bg-white shadow-sm transition-transform duration-300 ease-[cubic-bezier(0.32,0.72,0,1)] dark:bg-white/[0.14]"
-          style={{
-            width: `calc((100% - 0.5rem) / ${AREAS.length})`,
-            transform: `translateX(${selectedIndex * 100}%)`,
-          }}
-        />
-        {AREAS.map((option) => {
-          const selected = option === value
-          return (
-            <button
-              key={option}
-              type="button"
-              role="tab"
-              aria-selected={selected}
-              onClick={() => onChange(option)}
-              className={cn(
-                'pressable relative z-10 h-7 whitespace-nowrap rounded-full px-3 text-[12px] transition-colors duration-200',
-                selected
-                  ? 'font-medium text-gray-900 dark:text-white'
-                  : 'text-gray-500 hover:text-gray-900 dark:text-white/50 dark:hover:text-white/85',
-              )}
-            >
-              {FILTER_LABELS[option] ? i18n._(FILTER_LABELS[option]) : option}
-            </button>
-          )
-        })}
-      </div>
     </div>
   )
 }

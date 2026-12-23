@@ -19,11 +19,10 @@ import {
   Skeleton,
   Tabs,
   TabsContent,
-  TabsList,
-  TabsTrigger,
 } from '@pikoloo/darwin-ui'
 import { ImageWithFallback } from '../../components/common/ImageWithFallback'
 import { SearchInput } from '../../components/common/SearchInput'
+import { TabBar } from '../../components/common/TabBar'
 import { EmptyState } from '../../components/common/EmptyState'
 import { ExpandableDescription } from '../../components/common/ExpandableDescription'
 import { PlaylistCard } from '../../components/cards/PlaylistCard'
@@ -661,26 +660,47 @@ function PlaylistDetailPage() {
 
       <Tabs value={tab} onValueChange={setTab} className="mt-7">
         <div className="sticky top-0 z-20 flex items-center justify-between gap-4 max-sm:flex-wrap max-sm:gap-2 border-b border-[var(--app-border)] sticky-bar py-2 page-bleed">
-          <TabsList>
-            <TabsTrigger value="songs">
-              <Trans>歌曲列表</Trans>
-              <span className="ml-1 text-[11px] text-ink-4">{songs.length}</span>
-            </TabsTrigger>
-            <TabsTrigger value="comments">
-              <Trans>评论</Trans>
-              <span className="ml-1 text-[11px] text-ink-4">
-                <Trans>热议</Trans>
-              </span>
-            </TabsTrigger>
-            <TabsTrigger value="related">
-              <Trans>相似歌单</Trans>
-              {recommended?.playlists.length ? (
-                <span className="ml-1 text-[11px] text-ink-4">
-                  {recommended.playlists.length}
-                </span>
-              ) : null}
-            </TabsTrigger>
-          </TabsList>
+          <TabBar
+            value={tab}
+            onChange={(value) => setTab(value as 'songs' | 'comments' | 'related')}
+            options={[
+              {
+                value: 'songs',
+                label: (
+                  <>
+                    <Trans>歌曲列表</Trans>
+                    <span className="ml-1 text-[11px] tabular-nums text-ink-4">
+                      {songs.length}
+                    </span>
+                  </>
+                ),
+              },
+              {
+                value: 'comments',
+                label: (
+                  <>
+                    <Trans>评论</Trans>
+                    <span className="ml-1 text-[11px] text-ink-4">
+                      <Trans>热议</Trans>
+                    </span>
+                  </>
+                ),
+              },
+              {
+                value: 'related',
+                label: (
+                  <>
+                    <Trans>相似歌单</Trans>
+                    {recommended?.playlists.length ? (
+                      <span className="ml-1 text-[11px] tabular-nums text-ink-4">
+                        {recommended.playlists.length}
+                      </span>
+                    ) : null}
+                  </>
+                ),
+              },
+            ]}
+          />
           {tab === 'songs' ? (
             <div className="flex shrink-0 flex-wrap items-center gap-2 max-sm:w-full">
               <UnblockFilterButton

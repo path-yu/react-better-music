@@ -12,7 +12,8 @@ import {
   UserPlus,
   Video,
 } from 'lucide-react'
-import { Skeleton, Tabs, TabsContent, TabsList, TabsTrigger, Button } from '@pikoloo/darwin-ui'
+import { Skeleton, Tabs, TabsContent, Button } from '@pikoloo/darwin-ui'
+import { TabBar } from '../../components/common/TabBar'
 import { ImageWithFallback } from '../../components/common/ImageWithFallback'
 import { EmptyState } from '../../components/common/EmptyState'
 import { SearchInput } from '../../components/common/SearchInput'
@@ -806,15 +807,22 @@ function ArtistPage() {
         className="mt-6"
       >
         <div className="sticky top-0 z-20 flex items-center justify-between gap-3 border-b border-[var(--app-border)] sticky-bar py-2 page-bleed">
-          <TabsList>
-            <TabsTrigger value="songs">
-              <Trans>热门作品</Trans>
-            </TabsTrigger>
-            <TabsTrigger value="albums">
-              <Trans>专辑</Trans>
-            </TabsTrigger>
-            <TabsTrigger value="mvs">MV</TabsTrigger>
-          </TabsList>
+          <TabBar
+            value={tab}
+            onChange={(value) =>
+              void navigate({
+                to: '/artist/$id',
+                params: { id },
+                search: { tab: value as ArtistTab },
+                replace: true,
+              })
+            }
+            options={[
+              { value: 'songs', label: <Trans>热门作品</Trans> },
+              { value: 'albums', label: <Trans>专辑</Trans> },
+              { value: 'mvs', label: 'MV' },
+            ]}
+          />
           {tab === 'songs' && songs.length ? (
             <div className="flex shrink-0 items-center gap-2">
               <PlayAllButton

@@ -5,8 +5,9 @@ import type { I18n, MessageDescriptor } from '@lingui/core'
 import { useLingui } from '@lingui/react'
 import { Trans } from '@lingui/react/macro'
 import { Disc3, ListMusic, Loader2, Search, Users } from 'lucide-react'
-import { Skeleton, Tabs, TabsContent, TabsList, TabsTrigger } from '@pikoloo/darwin-ui'
+import { Skeleton, Tabs, TabsContent } from '@pikoloo/darwin-ui'
 import { ImageWithFallback } from '../components/common/ImageWithFallback'
+import { TabBar } from '../components/common/TabBar'
 import { SearchBox } from '../components/layout/SearchBox'
 import { EmptyState } from '../components/common/EmptyState'
 import { Pager } from '../components/common/Pager'
@@ -750,27 +751,19 @@ function SearchPage() {
 
       <Tabs value={tab} onValueChange={changeTab} className="mt-5">
         <div className="sticky top-0 z-20 flex items-center justify-between gap-3 border-b border-[var(--app-border)] sticky-bar pb-2 pt-2 page-bleed">
-          <TabsList className="max-w-full overflow-x-auto">
-            <TabsTrigger value="songs">
-              <Trans>单曲</Trans>
-            </TabsTrigger>
-            <TabsTrigger value="playlists">
-              <Trans>歌单</Trans>
-            </TabsTrigger>
-            <TabsTrigger value="albums">
-              <Trans>专辑</Trans>
-            </TabsTrigger>
-            <TabsTrigger value="artists">
-              <Trans>歌手</Trans>
-            </TabsTrigger>
-            <TabsTrigger value="users">
-              <Trans>用户</Trans>
-            </TabsTrigger>
-            <TabsTrigger value="mvs">MV</TabsTrigger>
-            <TabsTrigger value="videos">
-              <Trans>视频</Trans>
-            </TabsTrigger>
-          </TabsList>
+          <TabBar
+            value={tab}
+            onChange={changeTab}
+            options={[
+              { value: 'songs', label: <Trans>单曲</Trans> },
+              { value: 'playlists', label: <Trans>歌单</Trans> },
+              { value: 'albums', label: <Trans>专辑</Trans> },
+              { value: 'artists', label: <Trans>歌手</Trans> },
+              { value: 'users', label: <Trans>用户</Trans> },
+              { value: 'mvs', label: 'MV' },
+              { value: 'videos', label: <Trans>视频</Trans> },
+            ]}
+          />
           <div className="flex shrink-0 items-center gap-3">
             {!failed ? (
               <span className="text-[11px] tabular-nums text-ink-4 max-sm:hidden">

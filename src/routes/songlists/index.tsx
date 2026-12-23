@@ -22,6 +22,7 @@ import {
   Skeleton,
 } from '@pikoloo/darwin-ui'
 import { PlaylistCard } from '../../components/cards/PlaylistCard'
+import { TabBar } from '../../components/common/TabBar'
 import { EmptyState } from '../../components/common/EmptyState'
 import { fetchPlaylistTags, fetchTopPlaylists } from '../../api'
 import { getArrLast, cn } from '../../lib/format'
@@ -354,36 +355,17 @@ function SonglistsPage() {
             <ChevronLeft className="h-3.5 w-3.5" />
           </button>
 
-          <div
-            ref={tagScrollerRef}
-            role="tablist"
-            className="tag-scroller inline-flex h-10 min-w-0 flex-1 items-center justify-start gap-0.5 overflow-x-auto rounded-xl border border-black/10 bg-black/5 p-1 text-zinc-800 backdrop-blur-sm [scrollbar-width:none] dark:border-white/10 dark:bg-white/5 dark:text-zinc-200 [&::-webkit-scrollbar]:hidden"
-          >
-            {tags.map((tag) => {
-              const selected = activeTag === tag
-              return (
-                <button
-                  key={tag}
-                  type="button"
-                  role="tab"
-                  data-tag={tag}
-                  onClick={() => selectTag(tag)}
-                  aria-selected={selected}
-                  className="relative inline-flex shrink-0 items-center justify-center whitespace-nowrap rounded-lg px-3 py-1.5 text-sm font-medium outline-none transition-all focus-visible:ring-2 focus-visible:ring-blue-500/50 focus-visible:ring-inset"
-                >
-                  {selected ? (
-                    <span
-                      aria-hidden="true"
-                      className="absolute inset-0 rounded-lg bg-black/10 dark:bg-white/10"
-                    />
-                  ) : null}
-                  <span className="relative z-10 inline-flex items-center gap-2">
-                    {tagLabel(tag)}
-                  </span>
-                </button>
-              )
-            })}
-          </div>
+          <TabBar
+            scrollerRef={tagScrollerRef}
+            className="min-w-0 flex-1"
+            value={activeTag}
+            onChange={(tag) => selectTag(tag)}
+            options={tags.map((tag) => ({
+              value: tag,
+              label: tagLabel(tag),
+              data: { 'data-tag': tag },
+            }))}
+          />
 
           <button
             type="button"

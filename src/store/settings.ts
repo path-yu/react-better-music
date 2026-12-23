@@ -41,6 +41,8 @@ export type NowPlayingTransition =
   | 'none'
 /** Route-level navigation transition, selectable in Settings. */
 export type RouteTransition = 'fade' | 'slide' | 'zoom' | 'sheet' | 'none'
+/** Horizontal tab-bar visual style, selectable in Settings. */
+export type TabStyle = 'plain' | 'segmented'
 export type PlayerStyle = 'cover' | 'vinyl' | 'cassette'
 /** Original audio or Spleeter-backed smart accompaniment. */
 export type StemMode = 'off' | 'smart'
@@ -95,6 +97,14 @@ export const ROUTE_TRANSITION_OPTIONS: Array<{
   { value: 'zoom', label: msg`iOS 缩放` },
   { value: 'sheet', label: msg`iOS 弹出` },
   { value: 'none', label: msg`无动画` },
+]
+
+export const TAB_STYLE_OPTIONS: Array<{
+  value: TabStyle
+  label: MessageDescriptor
+}> = [
+  { value: 'plain', label: msg`简洁` },
+  { value: 'segmented', label: msg`分段胶囊` },
 ]
 
 export const LYRIC_STAGE_STYLE_OPTIONS: Array<{
@@ -172,6 +182,8 @@ interface SettingsState {
   nowPlayingTransition: NowPlayingTransition
   /** Transition animation between routes. */
   routeTransition: RouteTransition
+  /** Visual style of horizontal tab bars. */
+  tabStyle: TabStyle
   /** Artwork treatment on the full-screen now-playing page. */
   playerStyle: PlayerStyle
   /** Dynamically even out per-track loudness during playback. */
@@ -222,6 +234,7 @@ interface SettingsState {
   setNowPlayingMode: (value: NowPlayingMode) => void
   setNowPlayingTransition: (value: NowPlayingTransition) => void
   setRouteTransition: (value: RouteTransition) => void
+  setTabStyle: (value: TabStyle) => void
   setPlayerStyle: (value: PlayerStyle) => void
   setVolumeNormalization: (value: boolean) => void
   setCrossfadeEnabled: (value: boolean) => void
@@ -266,6 +279,7 @@ export const useSettingsStore = create<SettingsState>()(
       nowPlayingMode: 'audio',
       nowPlayingTransition: 'fade',
       routeTransition: 'fade',
+      tabStyle: 'plain',
       playerStyle: 'cover',
       // Matches the reference player's default: analyse and even out loudness
       // without requiring ReplayGain tags in every file.
@@ -307,6 +321,7 @@ export const useSettingsStore = create<SettingsState>()(
       setNowPlayingTransition: (nowPlayingTransition) =>
         set({ nowPlayingTransition }),
       setRouteTransition: (routeTransition) => set({ routeTransition }),
+      setTabStyle: (tabStyle) => set({ tabStyle }),
       setPlayerStyle: (playerStyle) => set({ playerStyle }),
       setVolumeNormalization: (volumeNormalization) =>
         set({ volumeNormalization }),

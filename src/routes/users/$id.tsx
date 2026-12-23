@@ -4,7 +4,8 @@ import { msg } from '@lingui/core/macro'
 import { useLingui } from '@lingui/react'
 import { Trans } from '@lingui/react/macro'
 import { ArrowLeft, CalendarDays, Check, Disc3, UserPlus, UserRound } from 'lucide-react'
-import { Avatar, Skeleton, Tabs, TabsContent, TabsList, TabsTrigger } from '@pikoloo/darwin-ui'
+import { Avatar, Skeleton, Tabs, TabsContent } from '@pikoloo/darwin-ui'
+import { TabBar } from '../../components/common/TabBar'
 import { EmptyState } from '../../components/common/EmptyState'
 import { AlbumCard } from '../../components/cards/AlbumCard'
 import { PlaylistCard } from '../../components/cards/PlaylistCard'
@@ -387,18 +388,37 @@ function UserDetailPage() {
         className="mt-6"
       >
         <div className="sticky top-0 z-20 flex items-center justify-between gap-3 border-b border-[var(--app-border)] sticky-bar py-2 page-bleed">
-          <TabsList>
-            <TabsTrigger value="created">
-              <Trans>创建的歌单</Trans> ({createdPlaylists.length})
-            </TabsTrigger>
-            <TabsTrigger value="collected">
-              <Trans>收藏的歌单</Trans> ({collectedPlaylists.length})
-            </TabsTrigger>
-            <TabsTrigger value="albums">
-              <Trans>收藏的专辑</Trans>
-              {isOwnProfile && albumsLoaded ? ` (${albumTotal})` : ''}
-            </TabsTrigger>
-          </TabsList>
+          <TabBar
+            value={tab}
+            onChange={(value) => setTab(value as ProfileTab)}
+            options={[
+              {
+                value: 'created',
+                label: (
+                  <>
+                    <Trans>创建的歌单</Trans> ({createdPlaylists.length})
+                  </>
+                ),
+              },
+              {
+                value: 'collected',
+                label: (
+                  <>
+                    <Trans>收藏的歌单</Trans> ({collectedPlaylists.length})
+                  </>
+                ),
+              },
+              {
+                value: 'albums',
+                label: (
+                  <>
+                    <Trans>收藏的专辑</Trans>
+                    {isOwnProfile && albumsLoaded ? ` (${albumTotal})` : ''}
+                  </>
+                ),
+              },
+            ]}
+          />
         </div>
 
         {(['created', 'collected'] as const).map((value) => {

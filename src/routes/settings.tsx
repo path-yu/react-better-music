@@ -39,9 +39,11 @@ import {
   CROSSFADE_DURATION_OPTIONS,
   NOW_PLAYING_TRANSITION_OPTIONS,
   ROUTE_TRANSITION_OPTIONS,
+  TAB_STYLE_OPTIONS,
   BACKDROP_STYLE_OPTIONS,
   type BackdropStyle,
   type RouteTransition,
+  type TabStyle,
   useSettingsStore,
   type NowPlayingTransition,
 } from '../store/settings'
@@ -240,6 +242,8 @@ function SettingsPage() {
   const setRouteTransition = useSettingsStore(
     (state) => state.setRouteTransition,
   )
+  const tabStyle = useSettingsStore((state) => state.tabStyle)
+  const setTabStyle = useSettingsStore((state) => state.setTabStyle)
 
   const autoScrobble = useSettingsStore((state) => state.autoScrobble)
   const setAutoScrobble = useSettingsStore((state) => state.setAutoScrobble)
@@ -792,44 +796,6 @@ function SettingsPage() {
             <div className="flex flex-col gap-3 px-4 py-3.5 sm:flex-row sm:items-center sm:justify-between">
               <div className="min-w-0">
                 <p className="text-[13px] font-medium text-ink-2">
-                  <Trans>播放页背景</Trans>
-                </p>
-              </div>
-              <Select
-                value={backdropStyle}
-                onChange={(event) => setBackdropStyle(event.target.value as BackdropStyle)}
-                options={BACKDROP_STYLE_OPTIONS.map((option) => ({
-                  value: option.value,
-                  label: i18n._(option.label),
-                }))}
-                className="settings-select w-[160px] shrink-0"
-              />
-            </div>
-
-            <div className="flex flex-col gap-3 px-4 py-3.5 sm:flex-row sm:items-center sm:justify-between">
-              <div className="min-w-0">
-                <p className="text-[13px] font-medium text-ink-2">
-                  <Trans>播放页过渡动画</Trans>
-                </p>
-              </div>
-              <Select
-                value={nowPlayingTransition}
-                onChange={(event) =>
-                  setNowPlayingTransition(
-                    event.target.value as NowPlayingTransition,
-                  )
-                }
-                options={NOW_PLAYING_TRANSITION_OPTIONS.map((option) => ({
-                  value: option.value,
-                  label: i18n._(option.label),
-                }))}
-                className="settings-select w-[160px] shrink-0"
-              />
-            </div>
-
-            <div className="flex flex-col gap-3 px-4 py-3.5 sm:flex-row sm:items-center sm:justify-between">
-              <div className="min-w-0">
-                <p className="text-[13px] font-medium text-ink-2">
                   <Trans>页面切换动画</Trans>
                 </p>
               </div>
@@ -839,6 +805,25 @@ function SettingsPage() {
                   setRouteTransition(event.target.value as RouteTransition)
                 }
                 options={ROUTE_TRANSITION_OPTIONS.map((option) => ({
+                  value: option.value,
+                  label: i18n._(option.label),
+                }))}
+                className="settings-select w-[160px] shrink-0"
+              />
+            </div>
+
+            <div className="flex flex-col gap-3 px-4 py-3.5 sm:flex-row sm:items-center sm:justify-between">
+              <div className="min-w-0">
+                <p className="text-[13px] font-medium text-ink-2">
+                  <Trans>标签栏样式</Trans>
+                </p>
+              </div>
+              <Select
+                value={tabStyle}
+                onChange={(event) =>
+                  setTabStyle(event.target.value as TabStyle)
+                }
+                options={TAB_STYLE_OPTIONS.map((option) => ({
                   value: option.value,
                   label: i18n._(option.label),
                 }))}
@@ -897,6 +882,44 @@ function SettingsPage() {
               <Trans>播放器样式</Trans>
             </p>
             <PlayerStylePicker />
+          </div>
+
+          <div className="mt-5 flex items-center justify-between gap-4 border-t settings-divider pt-4">
+            <div>
+              <p className="text-[13px] font-medium text-ink-2">
+                <Trans>播放页背景</Trans>
+              </p>
+            </div>
+            <Select
+              value={backdropStyle}
+              onChange={(event) => setBackdropStyle(event.target.value as BackdropStyle)}
+              options={BACKDROP_STYLE_OPTIONS.map((option) => ({
+                value: option.value,
+                label: i18n._(option.label),
+              }))}
+              className="settings-select w-[160px] shrink-0"
+            />
+          </div>
+
+          <div className="mt-5 flex items-center justify-between gap-4 border-t settings-divider pt-4">
+            <div>
+              <p className="text-[13px] font-medium text-ink-2">
+                <Trans>播放页过渡动画</Trans>
+              </p>
+            </div>
+            <Select
+              value={nowPlayingTransition}
+              onChange={(event) =>
+                setNowPlayingTransition(
+                  event.target.value as NowPlayingTransition,
+                )
+              }
+              options={NOW_PLAYING_TRANSITION_OPTIONS.map((option) => ({
+                value: option.value,
+                label: i18n._(option.label),
+              }))}
+              className="settings-select w-[160px] shrink-0"
+            />
           </div>
 
           <div className="mt-5 flex items-center justify-between gap-4 border-t settings-divider pt-4">
