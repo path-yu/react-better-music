@@ -1089,7 +1089,6 @@ html.desktop .app-window {
      on both edges keeps centred content (e.g. the search box) from shifting
      sideways when the scrollbar appears or disappears. */
   scrollbar-gutter: stable both-edges;
-  scroll-behavior: smooth;
 }
 
 .player-glass {
@@ -4623,6 +4622,32 @@ a.song-tag--outline:focus-visible {
 
 .route-fade {
   animation: route-fade-in 0.12s ease both;
+}
+
+/* While a saved scroll offset is being restored, the entering route stays
+   hidden behind a skeleton. The restore writes scrollTop and removes the
+   attribute in the same frame, so navigation never shows a visible scroll. */
+.apple-content[data-scroll-restoring='true'] > :not(.route-restore-pending) {
+  visibility: hidden;
+}
+
+.route-restore-pending {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  overflow: hidden;
+  pointer-events: none;
+  background: var(--app-content);
+  animation: route-restore-fade-in 0.12s ease both;
+}
+
+@keyframes route-restore-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
 }
 
 /* ---------- reduced transparency / higher contrast ---------- */

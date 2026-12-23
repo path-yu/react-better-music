@@ -1,4 +1,12 @@
-import { lazy, Suspense, useEffect, useRef, type ReactNode } from 'react'
+import {
+  lazy,
+  Suspense,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type ReactNode,
+} from 'react'
 import { msg } from '@lingui/core/macro'
 import { useLingui } from '@lingui/react'
 import { useRouterState } from '@tanstack/react-router'
@@ -42,6 +50,20 @@ const YtDlpDialog = lazy(() =>
 
 /** Rotate the login cookie every few hours so the persisted session never dies. */
 const LOGIN_REFRESH_INTERVAL = 6 * 60 * 60 * 1000
+/** Keys that take over scrolling from a still-pending restoration. */
+const SCROLL_INTERRUPT_KEYS = new Set([
+  'ArrowUp',
+  'ArrowDown',
+  'PageUp',
+  'PageDown',
+  'Home',
+  'End',
+  ' ',
+])
+/** Give up a restore whose page never grows tall enough for the saved offset. */
+const SCROLL_RESTORE_TIMEOUT_MS = 6000
+/** Scroll events caused by our own writes arrive within a frame or two. */
+const PROGRAMMATIC_SCROLL_GRACE_MS = 250
 
 export function AppShell({ children }: { children: ReactNode }) {
   const { i18n } = useLingui()
@@ -54,9 +76,14 @@ export function AppShell({ children }: { children: ReactNode }) {
     pathname.startsWith('/video/') ||
     pathname.startsWith('/users/')
   const contentRef = useRef<HTMLElement>(null)
-  // True while the restore loop drives scrollTop: those programmatic scroll
-  // events must not overwrite the saved offset with a clamped value.
+  // True while a saved scroll offset is being restored: scroll events from
+  // the restore must not overwrite the saved offset with a clamped value.
   const restoringRef = useRef(false)
+  // Layout-effect resets run before the previous route's passive save effect
+  // has detached, so our own scroll events are ignored for a short window.
+  const programmaticScrollUntilRef = useRef(0)
+  // Held while the entering page is still too short for its saved offset.
+  const [restorePending, setRestorePending] = useState(false)
   const loginOpen = useUiStore((state) => state.loginOpen)
   const importPlaylistOpen = useUiStore((state) => state.importPlaylistOpen)
   const closeImportPlaylist = useUiStore((state) => state.closeImportPlaylist)
@@ -208,6 +235,14 @@ export function AppShell({ children }: { children: ReactNode }) {
     }
 
     const handleScroll = (event: Event) => {
+      // A programmatic restore/reset must not flash the scrollbar: to the
+      // user the page simply appears in place.
+      if (
+        restoringRef.current ||
+        performance.now() < programmaticScrollUntilRef.current
+      ) {
+        return
+      }
       const element =
         event.target instanceof HTMLElement ? event.target : document.documentElement
       if (activeElement !== element) {
@@ -230,108 +265,121 @@ export function AppShell({ children }: { children: ReactNode }) {
     }
   }, [])
 
-  useEffect(() => {
+  // Reset / restore before the browser paints the entering route, so the
+  // first frame the user sees is already at the target offset.
+  useLayoutEffect(() => {
     const element = contentRef.current
     if (!element) return
     const key = `scroll:${pathname}`
 
+    const writeScroll = (top: number) => {
+      programmaticScrollUntilRef.current =
+        performance.now() + PROGRAMMATIC_SCROLL_GRACE_MS
+      element.classList.remove('is-scrolling')
+      element.scrollTop = top
+    }
+
+    const settle = () => {
+      restoringRef.current = false
+      element.removeAttribute('data-scroll-restoring')
+      setRestorePending(false)
+    }
+
     if (resetScrollOnEnter) {
       sessionStorage.removeItem(key)
-      const previous = element.style.scrollBehavior
-      element.style.scrollBehavior = 'auto'
-      element.scrollTop = 0
-      element.style.scrollBehavior = previous
+      writeScroll(0)
+      settle()
       return
     }
 
     const saved = Number(sessionStorage.getItem(key) ?? 0)
-
-    // `.apple-content` has smooth scrolling in CSS. Restoring must be instant:
-    // a smooth assignment can keep animating after a new playback page has
-    // already reset the container, leaving the old offset in place.
-    const setScroll = (top: number) => {
-      const previous = element.style.scrollBehavior
-      element.style.scrollBehavior = 'auto'
-      element.scrollTop = top
-      element.style.scrollBehavior = previous
-    }
-
-    if (!saved) {
-      restoringRef.current = false
-      setScroll(0)
+    if (!saved || saved <= 0) {
+      writeScroll(0)
+      settle()
       return
     }
 
-    // The list may still be rebuilding (routes hold no keep-alive, so a detail
-    // page reloads its parent list on the way back). Until the offset is
-    // reachable, do not let the writer persist the clamped position instead.
+    // Fast path: the page (or its route cache) already renders tall enough.
+    // Writing here lands before paint; no skeleton or scroll is ever shown.
+    writeScroll(saved)
+    if (Math.abs(element.scrollTop - saved) <= 1) {
+      settle()
+      return
+    }
+
+    // The entering page is still shorter than the saved offset (skeleton,
+    // async data). Keep it hidden behind a skeleton and wait until it can
+    // hold the offset, then reveal already positioned.
+    writeScroll(0)
     restoringRef.current = true
+    element.dataset.scrollRestoring = 'true'
+    setRestorePending(true)
 
-    let retryTimer: number | undefined
-    let guard: number | undefined
     let stopped = false
+    let raf = 0
+    const guard: { id?: number } = {}
 
-    const stop = () => {
-      stopped = true
-      restoringRef.current = false
-      if (retryTimer !== undefined) window.clearInterval(retryTimer)
-      if (guard !== undefined) window.clearTimeout(guard)
+    const onWheel = () => finish()
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (SCROLL_INTERRUPT_KEYS.has(event.key)) finish()
+    }
+    const removeListeners = () => {
+      element.removeEventListener('wheel', onWheel)
+      element.removeEventListener('touchstart', onWheel)
+      window.removeEventListener('keydown', onKeyDown)
+      if (guard.id !== undefined) window.clearTimeout(guard.id)
     }
 
-    // Any real input means the user has taken over: stop pulling them back.
-    const stopOnUserInput = () => stop()
-    const stopOnKey = (event: KeyboardEvent) => {
-      if (
-        [
-          'ArrowUp',
-          'ArrowDown',
-          'PageUp',
-          'PageDown',
-          'Home',
-          'End',
-          ' ',
-        ].includes(event.key)
-      ) {
-        stop()
-      }
-    }
-    element.addEventListener('wheel', stopOnUserInput, { passive: true })
-    element.addEventListener('touchstart', stopOnUserInput, { passive: true })
-    window.addEventListener('keydown', stopOnKey)
-
-    const restore = () => {
+    const finish = (top?: number) => {
       if (stopped) return
-      const maxScroll = Math.max(0, element.scrollHeight - element.clientHeight)
-      // Writing an offset the content cannot reach is clamped by the browser;
-      // repeating it every 100ms fought the user's wheel and kept yanking the
-      // page back down while the list was still streaming in.
-      if (maxScroll < saved - 1) return
-      setScroll(saved)
-      // Pages render skeletons before their data arrives, so the saved offset
-      // is often unreachable at first; keep retrying while the content grows.
-      if (Math.abs(element.scrollTop - saved) <= 1) stop()
+      stopped = true
+      if (raf) cancelAnimationFrame(raf)
+      removeListeners()
+      restoringRef.current = false
+      if (top !== undefined) writeScroll(top)
+      element.removeAttribute('data-scroll-restoring')
+      setRestorePending(false)
     }
 
-    restore()
-    if (!stopped) {
-      retryTimer = window.setInterval(restore, 100)
-      // Long lists may re-fetch several pages before the offset is reachable.
-      guard = window.setTimeout(stop, 6000)
+    // Real input means the user has taken over: reveal immediately at the
+    // current position instead of keeping the page hidden.
+    element.addEventListener('wheel', onWheel, { passive: true })
+    element.addEventListener('touchstart', onWheel, { passive: true })
+    window.addEventListener('keydown', onKeyDown)
+    guard.id = window.setTimeout(() => finish(), SCROLL_RESTORE_TIMEOUT_MS)
+
+    const maxScroll = () =>
+      Math.max(0, element.scrollHeight - element.clientHeight)
+
+    const tick = () => {
+      if (stopped) return
+      if (maxScroll() >= saved - 1) {
+        writeScroll(saved)
+        if (Math.abs(element.scrollTop - saved) <= 1) {
+          finish()
+          return
+        }
+      }
+      raf = requestAnimationFrame(tick)
     }
+    raf = requestAnimationFrame(tick)
 
     return () => {
-      element.removeEventListener('wheel', stopOnUserInput)
-      element.removeEventListener('touchstart', stopOnUserInput)
-      window.removeEventListener('keydown', stopOnKey)
-      stop()
+      // The next route decides its own visibility; do not update state from
+      // a cleanup that may also run on unmount.
+      stopped = true
+      if (raf) cancelAnimationFrame(raf)
+      removeListeners()
+      restoringRef.current = false
+      element.removeAttribute('data-scroll-restoring')
     }
   }, [pathname, resetScrollOnEnter])
 
   useEffect(() => {
     const element = contentRef.current
     if (!element) return
-    // Do not persist a playback page's scroll; the route above always resets
-    // to the top when it is entered.
+    // Do not persist a playback page's scroll; the layout effect above always
+    // resets to the top when it is entered.
     if (resetScrollOnEnter) return
     const key = `scroll:${pathname}`
     // Scroll fires every frame; sessionStorage writes are synchronous. Keep
@@ -349,7 +397,12 @@ export function AppShell({ children }: { children: ReactNode }) {
       latest = null
     }
     const handleScroll = () => {
-      if (restoringRef.current) return
+      if (
+        restoringRef.current ||
+        performance.now() < programmaticScrollUntilRef.current
+      ) {
+        return
+      }
       latest = element.scrollTop
       if (timer === undefined) timer = window.setTimeout(flush, 150)
     }
@@ -388,6 +441,11 @@ export function AppShell({ children }: { children: ReactNode }) {
                   {children}
                 </div>
               </Suspense>
+              {restorePending ? (
+                <div className="route-restore-pending" aria-hidden="true">
+                  <RoutePending />
+                </div>
+              ) : null}
             </main>
             {hasQueue && <PlayerBar />}
           </div>

@@ -168,17 +168,17 @@ msgid "{value}年"
 msgstr "{value}"
 
 #. placeholder {0}: effectiveSong.name
-#: src/store/player.ts:1436
+#: src/store/player.ts:1544
 msgid "「{0}」VIP 歌曲已为你匹配其他音源播放"
 msgstr "「{0}」VIP track matched to another source"
 
 #. placeholder {0}: effectiveSong.name
-#: src/store/player.ts:1445
+#: src/store/player.ts:1553
 msgid "「{0}」已为你切换到其他可播放版本"
 msgstr ""
 
 #. placeholder {0}: effectiveSong.name
-#: src/store/player.ts:1435
+#: src/store/player.ts:1543
 msgid "「{0}」暂无官方音源，已为你匹配其他音源播放"
 msgstr "「{0}」has no official source; matched another source"
 
@@ -329,7 +329,7 @@ msgstr "OGG / Vorbis"
 msgid "QQ 逐字"
 msgstr "QQ word-timed"
 
-#: src/store/player.ts:2118
+#: src/store/player.ts:2226
 msgid "QQ 音乐暂无逐字歌词"
 msgstr ""
 
@@ -604,8 +604,8 @@ msgstr "Crossfade duration"
 msgid "交叉渐入渐出"
 msgstr "Crossfade"
 
-#: src/store/player.ts:578
-#: src/store/player.ts:1419
+#: src/store/player.ts:582
+#: src/store/player.ts:1527
 msgid "亲爱的，暂无版权，已为你跳过"
 msgstr "Sorry, this track is unavailable due to copyright; skipping"
 
@@ -1083,7 +1083,7 @@ msgid "切换到视频播放"
 msgstr "Switch to video"
 
 #: src/components/player/SourceResultsPanel.tsx:115
-#: src/store/player.ts:2386
+#: src/store/player.ts:2494
 msgid "切换播放源失败，请稍后再试"
 msgstr "Failed to switch source, try again later"
 
@@ -1095,8 +1095,8 @@ msgstr "Failed to switch source, try again later"
 msgid "切换音源"
 msgstr "Switch source"
 
-#: src/store/player.ts:2279
-#: src/store/player.ts:2453
+#: src/store/player.ts:2387
+#: src/store/player.ts:2561
 msgid "切换音源失败，请稍后再试"
 msgstr "Failed to switch sources. Try again later."
 
@@ -1764,7 +1764,7 @@ msgstr "Following"
 #~ msgid "已关闭"
 #~ msgstr "Off"
 
-#: src/store/player.ts:1951
+#: src/store/player.ts:2059
 msgid "已关闭心动模式"
 msgstr "Heart Mode turned off"
 
@@ -1772,21 +1772,21 @@ msgstr "Heart Mode turned off"
 msgid "已关闭睡眠定时器"
 msgstr "Sleep timer turned off"
 
-#: src/store/player.ts:2263
+#: src/store/player.ts:2371
 msgid "已切换到其他音源"
 msgstr "Switched to another source"
 
-#: src/store/player.ts:2377
+#: src/store/player.ts:2485
 msgid "已切换到所选播放源"
 msgstr "Switched to the selected source"
 
-#: src/store/player.ts:2451
+#: src/store/player.ts:2559
 msgid "已切换到推荐版本"
 msgstr "Switched to the recommended edition"
 
-#: src/store/player.ts:2216
-#: src/store/player.ts:2316
-#: src/store/player.ts:2400
+#: src/store/player.ts:2324
+#: src/store/player.ts:2424
+#: src/store/player.ts:2508
 msgid "已切换到缓存的音源"
 msgstr "Switched to the cached source"
 
@@ -1909,7 +1909,7 @@ msgid "已暂停"
 msgstr "Paused"
 
 #. placeholder {0}: additions.length
-#: src/store/player.ts:1863
+#: src/store/player.ts:1971
 msgid "已添加 {0} 首歌曲到播放列表"
 msgstr "Added {0} tracks to the queue"
 
@@ -1956,7 +1956,7 @@ msgstr ""
 #~ msgid "已超过 30 秒没有新进度，可能是无法连接 GitHub。请检查网络或代理设置，下载会在超时后自动报错。"
 #~ msgstr ""
 
-#: src/store/player.ts:1594
+#: src/store/player.ts:1702
 msgid "已跳过 {skipped} 首无法播放的歌曲"
 msgstr "Skipped {skipped} tracks that couldn't be played"
 
@@ -2045,11 +2045,11 @@ msgid "当前：{currentLabel}"
 msgstr "Current: {currentLabel}"
 
 #. placeholder {0}: prefetched.trialEnd
-#: src/store/player.ts:1305
+#: src/store/player.ts:1413
 msgid "当前仅可试听 {0} 秒，登录或开通会员后可播放完整版"
 msgstr "Preview only ({0}s). Sign in or get VIP for the full track."
 
-#: src/store/player.ts:1456
+#: src/store/player.ts:1564
 msgid "当前仅可试听 {trialEnd} 秒，登录或开通会员后可播放完整版"
 msgstr "Preview only ({trialEnd}s). Sign in or get VIP for the full track."
 
@@ -2116,11 +2116,11 @@ msgstr "Visualizer"
 msgid "心动模式"
 msgstr "Heart Mode"
 
-#: src/store/player.ts:1965
+#: src/store/player.ts:2073
 msgid "心动模式已开启，将为你推荐歌曲"
 msgstr "Heart Mode is on; recommendations will be added"
 
-#: src/store/player.ts:1564
+#: src/store/player.ts:1672
 msgid "心动模式暂不可用，请先登录"
 msgstr "Heart Mode is unavailable. Please sign in."
 
@@ -2447,7 +2447,7 @@ msgstr "Play all"
 msgid "播放列表"
 msgstr "Queue"
 
-#: src/store/player.ts:2035
+#: src/store/player.ts:2143
 msgid "播放列表已清空"
 msgstr "Queue cleared"
 
@@ -2936,11 +2936,11 @@ msgstr "No bio yet"
 msgid "暂无缓存音乐，播放歌曲后会自动缓存"
 msgstr "No cached music yet. Songs are cached automatically after playback."
 
-#: src/store/player.ts:2119
+#: src/store/player.ts:2227
 msgid "暂时没有其他可用的歌词版本"
 msgstr ""
 
-#: src/store/player.ts:1519
+#: src/store/player.ts:1627
 msgid "暂时没有可推荐歌曲，请稍后再试"
 msgstr "No recommendations are available right now. Please try again later."
 
@@ -3009,7 +3009,7 @@ msgstr "{missing} tracks failed to load. Click Refresh to try again."
 msgid "未安装"
 msgstr ""
 
-#: src/store/player.ts:2224
+#: src/store/player.ts:2332
 msgid "未找到其他可用音源"
 msgstr "No alternative source found"
 
@@ -3348,8 +3348,8 @@ msgstr "Song"
 msgid "歌曲列表"
 msgstr "Tracks"
 
-#: src/store/player.ts:1472
-#: src/store/player.ts:1589
+#: src/store/player.ts:1580
+#: src/store/player.ts:1697
 msgid "歌曲加载失败"
 msgstr "Failed to load track"
 
@@ -3365,7 +3365,7 @@ msgstr "Title + album"
 msgid "歌曲名 + 歌手名"
 msgstr "Title + artist"
 
-#: src/store/player.ts:1858
+#: src/store/player.ts:1966
 msgid "歌曲已在播放列表中"
 msgstr "Track is already in the queue"
 
@@ -3377,7 +3377,7 @@ msgstr "Song actions"
 msgid "歌曲评论"
 msgstr "Song comments"
 
-#: src/store/player.ts:2071
+#: src/store/player.ts:2179
 msgid "歌曲资源已失效"
 msgstr "Track source expired"
 
@@ -3682,8 +3682,8 @@ msgstr "No audio to upload: the current track hasn't loaded yet"
 msgid "没有可清除的伴奏缓存"
 msgstr "There are no cached instrumentals"
 
-#: src/store/player.ts:2405
-#: src/store/player.ts:2414
+#: src/store/player.ts:2513
+#: src/store/player.ts:2522
 msgid "没有找到其他可播放版本"
 msgstr "No other playable edition was found"
 
@@ -4400,8 +4400,8 @@ msgstr "If the QR code doesn't load, make sure the local API service is running"
 msgid "获取二维码失败，请检查本地 API 服务是否启动"
 msgstr "Failed to get the QR code. Check whether the local API is running."
 
-#: src/store/player.ts:577
-#: src/store/player.ts:1418
+#: src/store/player.ts:581
+#: src/store/player.ts:1526
 msgid "获取歌曲播放地址失败"
 msgstr "Failed to get the playback URL"
 
@@ -4471,7 +4471,7 @@ msgstr "Preview ended. Sign in or get VIP to play the full track."
 msgid "该专辑无法在线收藏，已收藏到本地"
 msgstr "This album cannot be saved to the account, so it was saved locally"
 
-#: src/store/player.ts:1729
+#: src/store/player.ts:1837
 msgid "该列表暂无可播放歌曲"
 msgstr "No playable tracks in this list"
 
@@ -4500,11 +4500,11 @@ msgstr "This user hasn't created any playlists"
 msgid "该用户还没有收藏歌单"
 msgstr "This user hasn't saved any playlists"
 
-#: src/store/player.ts:2333
+#: src/store/player.ts:2441
 msgid "该视频没有可用音轨"
 msgstr ""
 
-#: src/store/player.ts:2313
+#: src/store/player.ts:2421
 msgid "该音源还没有缓存"
 msgstr "This source is not cached yet"
 
@@ -4530,7 +4530,7 @@ msgstr "Voice comment progress"
 msgid "说点什么…"
 msgstr "Say something…"
 
-#: src/store/player.ts:1956
+#: src/store/player.ts:2064
 msgid "请先播放歌曲"
 msgstr "Play a track first"
 
@@ -4791,7 +4791,7 @@ msgstr "This song is already playing"
 msgid "进度条显示剩余时间"
 msgstr "Show time remaining"
 
-#: src/store/player.ts:1595
+#: src/store/player.ts:1703
 msgid "连续 {skipped} 首歌曲无法播放，已停止播放"
 msgstr "{skipped} tracks in a row couldn't be played. Playback stopped."
 
