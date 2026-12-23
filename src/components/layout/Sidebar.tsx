@@ -105,10 +105,47 @@ const primaryNav = [
   { to: '/latest-mv', label: msg`最新 MV`, icon: Film },
 ] as const
 
+/** Top-level sidebar destinations that establish a browsing context. */
+const SIDEBAR_ROOT_SECTIONS = new Set([
+  '/search',
+  '/daily',
+  '/songlists',
+  '/toplist',
+  '/latest-music',
+  '/latest-mv',
+  '/library',
+  '/recent',
+  '/local/favorites',
+])
+
+function rootSectionOf(pathname: string): string | null {
+  if (pathname === '/') return '/'
+  const normalized = pathname.replace(/\/+$/, '')
+  return SIDEBAR_ROOT_SECTIONS.has(normalized) ? normalized : null
+}
+
 export function Sidebar() {
   const { i18n } = useLingui()
   const pathname = useRouterState({ select: (state) => state.location.pathname })
+  // Each history entry keeps its own section origin so back/forward restores
+  // the sidebar item the user was browsing from.
+  const historyKey = useRouterState({
+    select: (state) => {
+      const historyState = state.location.state as
+        | { __TSR_key?: string; key?: string; __TSR_index?: number }
+        | undefined
+      const key = historyState?.__TSR_key ?? historyState?.key
+      if (key) return key
+      return typeof historyState?.__TSR_index === 'number'
+        ? `index:${historyState.__TSR_index}`
+        : ''
+    },
+  })
   const navigate = useNavigate()
+  const navOriginsRef = useRef(new Map<string, string>())
+  const lastNavRef = useRef<{ key: string; origin: string | null } | null>(
+    null,
+  )
   const openLogin = useUiStore((state) => state.openLogin)
   // Ambient light: the playing cover's dominant colour tints the panel's top
   // and bottom edges at very low opacity (see .sidebar-glass::before).
@@ -251,9 +288,73 @@ export function Sidebar() {
     void navigate({ to: '/songlists/$id', params: { id: String(id) } })
   }
 
+  const isSonglistPathActive = (id: string | number) => {
+    const base = `/songlists/${id}`
+    return pathname === base || pathname.startsWith(`${base}/`)
+  }
+
+  // Songlist detail/edit pages live under /songlists/$id. They belong to 推荐歌单
+  // only when no dedicated sidebar row (liked/created/collected/shortcut)
+  // already owns that playlist id; otherwise both entries would highlight.
+  const songlistDetailId =
+    pathname.match(/^\/songlists\/([^/]+)/)?.[1] ?? null
+  const sidebarSonglistIds = new Set<string>([
+    ...(likedPlaylist ? [String(likedPlaylist.id)] : []),
+    ...(collapsedGroups.includes('created')
+      ? []
+      : myPlaylists.map((playlist) => String(playlist.id))),
+    ...(collapsedGroups.includes('collected')
+      ? []
+      : orderedCollectedPlaylists.map((playlist) => String(playlist.id))),
+    ...(collapsedGroups.includes('localSubscribed')
+      ? []
+      : orderedLocalSubscribedPlaylists.map((playlist) => String(playlist.id))),
+    ...(collapsedGroups.includes('shortcuts')
+      ? []
+      : orderedShortcuts
+          .filter((shortcut) => shortcut.kind === 'playlist')
+          .map((shortcut) => shortcut.targetId)),
+  ])
+  const songlistDetailOwnedByRow =
+    songlistDetailId !== null && sidebarSonglistIds.has(songlistDetailId)
+
+  const rootSection = rootSectionOf(pathname)
+  let routeOrigin = rootSection
+  if (!routeOrigin) {
+    const cached = historyKey
+      ? navOriginsRef.current.get(historyKey)
+      : undefined
+    const inherited =
+      lastNavRef.current && lastNavRef.current.key !== historyKey
+        ? lastNavRef.current.origin
+        : null
+    routeOrigin =
+      cached ??
+      inherited ??
+      (pathname.startsWith('/songlists/') ? '/songlists' : null)
+  }
+  if (historyKey && routeOrigin) {
+    navOriginsRef.current.set(historyKey, routeOrigin)
+  }
+  lastNavRef.current = { key: historyKey, origin: routeOrigin }
+
+  // Songlist detail/edit pages live under /songlists/$id. A visible dedicated
+  // sidebar row wins; otherwise the highlight stays on the section the user
+  // navigated from (发现音乐, 推荐歌单, 搜索, …), falling back to 推荐歌单 for
+  // direct links and reloads.
+  const resolvedSection =
+    songlistDetailId !== null && !songlistDetailOwnedByRow
+      ? routeOrigin ?? '/songlists'
+      : rootSection
+
+  const playlistActive = (id: number) => isSonglistPathActive(id)
+
   const isActive = (to: string) => {
+    if (resolvedSection !== null && to === resolvedSection) return true
     if (to === '/') return pathname === '/'
-    if (to === '/songlists') return pathname === '/songlists' || pathname === '/songlists/'
+    if (to === '/songlists') {
+      return pathname === '/songlists' || pathname === '/songlists/'
+    }
     return pathname.startsWith(to)
   }
 
@@ -262,8 +363,6 @@ export function Sidebar() {
     const { keyword, tab } = useSearchStore.getState()
     void navigate({ to: '/search', search: { keyword, tab } })
   }
-
-  const playlistActive = (id: number) => pathname === `/songlists/${id}`
 
   const openShortcut = (shortcut: LibraryShortcut) => {
     if (shortcut.kind === 'local-playlist') {
@@ -293,7 +392,7 @@ export function Sidebar() {
     if (shortcut.kind === 'album') {
       return pathname === `/albums/${shortcut.targetId}`
     }
-    return pathname === `/songlists/${shortcut.targetId}`
+    return isSonglistPathActive(shortcut.targetId)
   }
 
   const groupOpen = (group: string) => !collapsedGroups.includes(group)
