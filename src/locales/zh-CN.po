@@ -316,7 +316,7 @@ msgstr "MV"
 msgid "MV 不存在或无法访问"
 msgstr "MV 不存在或无法访问"
 
-#: src/routes/latest-mv.tsx:81
+#: src/routes/latest-mv.tsx:111
 #: src/routes/search.tsx:1090
 msgid "MV 加载失败"
 msgstr "MV 加载失败"
@@ -451,7 +451,7 @@ msgstr "上一首"
 msgid "上一首 / 下一首"
 msgstr "上一首 / 下一首"
 
-#: src/routes/latest-mv.tsx:41
+#: src/routes/latest-mv.tsx:42
 msgid "上升最快"
 msgstr "上升最快"
 
@@ -584,7 +584,7 @@ msgstr "中午好"
 msgid "中性石墨灰，极简耐看"
 msgstr "中性石墨灰，极简耐看"
 
-#: src/components/layout/Sidebar.tsx:823
+#: src/components/layout/Sidebar.tsx:922
 #: src/routes/library.tsx:546
 #: src/routes/library.tsx:655
 msgid "主页"
@@ -793,7 +793,7 @@ msgid "全选"
 msgstr "全选"
 
 #: src/routes/latest-music.tsx:20
-#: src/routes/latest-mv.tsx:29
+#: src/routes/latest-mv.tsx:30
 #: src/routes/songlists/index.tsx:213
 msgid "全部"
 msgstr "全部"
@@ -892,14 +892,14 @@ msgstr "关注歌手"
 #~ msgid "关注用户"
 #~ msgstr "关注用户"
 
-#: src/components/layout/Sidebar.tsx:1044
-#: src/components/layout/Sidebar.tsx:1339
+#: src/components/layout/Sidebar.tsx:1143
+#: src/components/layout/Sidebar.tsx:1438
 #: src/routes/library.tsx:845
 msgid "关注的歌手"
 msgstr "关注的歌手"
 
-#: src/components/layout/Sidebar.tsx:1088
-#: src/components/layout/Sidebar.tsx:1383
+#: src/components/layout/Sidebar.tsx:1187
+#: src/components/layout/Sidebar.tsx:1482
 #: src/routes/library.tsx:863
 msgid "关注的用户"
 msgstr "关注的用户"
@@ -933,7 +933,7 @@ msgstr "关闭后只高亮整行，不做逐字动画"
 msgid "关闭定时器"
 msgstr "关闭定时器"
 
-#: src/components/layout/AppShell.tsx:492
+#: src/components/layout/AppShell.tsx:669
 msgid "关闭导航"
 msgstr "关闭导航"
 
@@ -961,7 +961,7 @@ msgid "其他音源"
 msgstr "其他音源"
 
 #: src/lib/tagLabels.ts:24
-#: src/routes/latest-mv.tsx:30
+#: src/routes/latest-mv.tsx:31
 msgid "内地"
 msgstr "内地"
 
@@ -1007,14 +1007,14 @@ msgstr "最大缓存容量"
 msgid "最小化"
 msgstr "最小化"
 
-#: src/routes/latest-mv.tsx:40
+#: src/routes/latest-mv.tsx:41
 msgid "最新"
 msgstr "最新"
 
 #: src/components/layout/Sidebar.tsx:105
 #: src/components/layout/TitleBar.tsx:23
-#: src/routes/latest-mv.tsx:46
-#: src/routes/latest-mv.tsx:102
+#: src/routes/latest-mv.tsx:47
+#: src/routes/latest-mv.tsx:132
 msgid "最新 MV"
 msgstr "最新 MV"
 
@@ -1039,7 +1039,7 @@ msgstr "最新评论"
 msgid "最新音乐"
 msgstr "最新音乐"
 
-#: src/routes/latest-mv.tsx:39
+#: src/routes/latest-mv.tsx:40
 msgid "最热"
 msgstr "最热"
 
@@ -1047,9 +1047,9 @@ msgstr "最热"
 msgid "最近听过的歌曲，最多显示 100 首"
 msgstr "最近听过的歌曲，最多显示 100 首"
 
-#: src/components/layout/Sidebar.tsx:640
-#: src/components/layout/Sidebar.tsx:641
-#: src/components/layout/Sidebar.tsx:921
+#: src/components/layout/Sidebar.tsx:739
+#: src/components/layout/Sidebar.tsx:740
+#: src/components/layout/Sidebar.tsx:1020
 #: src/lib/queueSource.ts:14
 #: src/routes/recent.tsx:24
 #: src/routes/recent.tsx:92
@@ -1125,8 +1125,8 @@ msgstr "列表循环"
 msgid "列表视图"
 msgstr "列表视图"
 
-#: src/components/layout/Sidebar.tsx:693
-#: src/components/layout/Sidebar.tsx:1510
+#: src/components/layout/Sidebar.tsx:792
+#: src/components/layout/Sidebar.tsx:1609
 #: src/routes/library.tsx:685
 msgid "创建"
 msgstr "创建"
@@ -1140,24 +1140,24 @@ msgstr "创建本地歌单失败"
 #~ msgid "创建歌单"
 #~ msgstr "创建歌单"
 
-#: src/components/layout/Sidebar.tsx:326
+#: src/components/layout/Sidebar.tsx:425
 #: src/components/playlists/ImportPlaylistDialog.tsx:384
 #: src/store/localLibrary.ts:116
 msgid "创建歌单失败"
 msgstr "创建歌单失败"
 
-#: src/components/layout/Sidebar.tsx:1130
+#: src/components/layout/Sidebar.tsx:1229
 #: src/routes/users/$id.tsx:392
 msgid "创建的歌单"
 msgstr "创建的歌单"
 
-#: src/components/layout/Sidebar.tsx:1460
+#: src/components/layout/Sidebar.tsx:1559
 #: src/routes/local/playlists/$id.tsx:262
 msgid "删除"
 msgstr "删除"
 
-#: src/components/layout/Sidebar.tsx:570
-#: src/components/layout/Sidebar.tsx:1449
+#: src/components/layout/Sidebar.tsx:669
+#: src/components/layout/Sidebar.tsx:1548
 #: src/routes/local/playlists/$id.tsx:203
 #: src/routes/local/playlists/$id.tsx:204
 #: src/routes/local/playlists/$id.tsx:236
@@ -1258,7 +1258,7 @@ msgid "卸载 Spleeter"
 msgstr "卸载 Spleeter"
 
 #: src/lib/tagLabels.ts:30
-#: src/routes/latest-mv.tsx:37
+#: src/routes/latest-mv.tsx:38
 msgid "原生"
 msgstr "原生"
 
@@ -1293,7 +1293,7 @@ msgstr "发现新版本 {0}"
 #: src/components/layout/TitleBar.tsx:28
 #: src/routes/index.tsx:384
 #: src/routes/latest-music.tsx:57
-#: src/routes/latest-mv.tsx:101
+#: src/routes/latest-mv.tsx:131
 #: src/routes/songlists/index.tsx:263
 #: src/routes/toplist.tsx:358
 msgid "发现音乐"
@@ -1305,9 +1305,9 @@ msgid "发生未知错误"
 msgstr "发生未知错误"
 
 #: src/components/comments/CommentSection.tsx:882
-#: src/components/layout/Sidebar.tsx:686
-#: src/components/layout/Sidebar.tsx:1457
-#: src/components/layout/Sidebar.tsx:1500
+#: src/components/layout/Sidebar.tsx:785
+#: src/components/layout/Sidebar.tsx:1556
+#: src/components/layout/Sidebar.tsx:1599
 #: src/components/layout/YtDlpDialog.tsx:56
 #: src/components/playlists/ImportPlaylistDialog.tsx:584
 #: src/components/playlists/ImportPlaylistDialog.tsx:640
@@ -1322,15 +1322,15 @@ msgstr "取消"
 msgid "取消全选"
 msgstr "取消全选"
 
-#: src/components/layout/Sidebar.tsx:1055
-#: src/components/layout/Sidebar.tsx:1099
-#: src/components/layout/Sidebar.tsx:1350
-#: src/components/layout/Sidebar.tsx:1394
+#: src/components/layout/Sidebar.tsx:1154
+#: src/components/layout/Sidebar.tsx:1198
+#: src/components/layout/Sidebar.tsx:1449
+#: src/components/layout/Sidebar.tsx:1493
 msgid "取消关注"
 msgstr "取消关注"
 
-#: src/components/layout/Sidebar.tsx:431
-#: src/components/layout/Sidebar.tsx:450
+#: src/components/layout/Sidebar.tsx:530
+#: src/components/layout/Sidebar.tsx:549
 msgid "取消关注失败"
 msgstr "取消关注失败"
 
@@ -1347,17 +1347,17 @@ msgstr "取消关注失败"
 msgid "取消喜欢"
 msgstr "取消喜欢"
 
-#: src/components/layout/Sidebar.tsx:972
-#: src/components/layout/Sidebar.tsx:1014
-#: src/components/layout/Sidebar.tsx:1224
-#: src/components/layout/Sidebar.tsx:1277
-#: src/components/layout/Sidebar.tsx:1285
+#: src/components/layout/Sidebar.tsx:1071
+#: src/components/layout/Sidebar.tsx:1113
+#: src/components/layout/Sidebar.tsx:1323
+#: src/components/layout/Sidebar.tsx:1376
+#: src/components/layout/Sidebar.tsx:1384
 msgid "取消收藏"
 msgstr "取消收藏"
 
-#: src/components/layout/Sidebar.tsx:379
-#: src/components/layout/Sidebar.tsx:388
-#: src/components/layout/Sidebar.tsx:409
+#: src/components/layout/Sidebar.tsx:478
+#: src/components/layout/Sidebar.tsx:487
+#: src/components/layout/Sidebar.tsx:508
 #: src/routes/songlists/$id.tsx:401
 msgid "取消收藏失败"
 msgstr "取消收藏失败"
@@ -1406,11 +1406,11 @@ msgid "吃掉这个队列"
 msgstr "吃掉这个队列"
 
 #. placeholder {0}: mergeTargets.length
-#: src/components/layout/Sidebar.tsx:1269
+#: src/components/layout/Sidebar.tsx:1368
 msgid "合并 {0} 张专辑为新歌单"
 msgstr "合并 {0} 张专辑为新歌单"
 
-#: src/components/layout/Sidebar.tsx:1475
+#: src/components/layout/Sidebar.tsx:1574
 msgid "合并为新歌单"
 msgstr "合并为新歌单"
 
@@ -1530,7 +1530,7 @@ msgstr "在歌曲右侧点击心形，收藏会写入本地曲库。"
 #~ msgstr "在页面任意位置可用（输入框内保留系统默认行为）。"
 
 #: src/routes/latest-music.tsx:82
-#: src/routes/latest-mv.tsx:108
+#: src/routes/latest-mv.tsx:154
 #: src/routes/profile.tsx:394
 msgid "地区"
 msgstr "地区"
@@ -1631,7 +1631,7 @@ msgid "官方榜单"
 msgstr "官方榜单"
 
 #: src/lib/tagLabels.ts:28
-#: src/routes/latest-mv.tsx:35
+#: src/routes/latest-mv.tsx:36
 msgid "官方版"
 msgstr "官方版"
 
@@ -1660,7 +1660,7 @@ msgstr "导入 {0} 首"
 msgid "导入中断：已导入 {index} 首，其余歌曲添加失败"
 msgstr "导入中断：已导入 {index} 首，其余歌曲添加失败"
 
-#: src/components/layout/Sidebar.tsx:784
+#: src/components/layout/Sidebar.tsx:883
 #: src/components/playlists/ImportPlaylistDialog.tsx:444
 msgid "导入歌单"
 msgstr "导入歌单"
@@ -1675,7 +1675,7 @@ msgstr "导入的歌单"
 msgid "导出缓存失败"
 msgstr "导出缓存失败"
 
-#: src/components/layout/Sidebar.tsx:583
+#: src/components/layout/Sidebar.tsx:682
 msgid "导航"
 msgstr "导航"
 
@@ -1693,7 +1693,7 @@ msgid "封面更新成功"
 msgstr "封面更新成功"
 
 #. placeholder {0}: mergeAlbums?.length ?? 0
-#: src/components/layout/Sidebar.tsx:1478
+#: src/components/layout/Sidebar.tsx:1577
 msgid "将 {0} 张专辑的歌曲合并到一个新的本地歌单。"
 msgstr "将 {0} 张专辑的歌曲合并到一个新的本地歌单。"
 
@@ -1802,7 +1802,7 @@ msgstr "已切换到推荐版本"
 msgid "已切换到缓存的音源"
 msgstr "已切换到缓存的音源"
 
-#: src/components/layout/Sidebar.tsx:512
+#: src/components/layout/Sidebar.tsx:611
 msgid "已创建歌单「{name}」"
 msgstr "已创建歌单「{name}」"
 
@@ -1811,10 +1811,10 @@ msgstr "已创建歌单「{name}」"
 msgid "已加载 {0} 张专辑"
 msgstr "已加载 {0} 张专辑"
 
-#: src/components/layout/Sidebar.tsx:421
-#: src/components/layout/Sidebar.tsx:428
-#: src/components/layout/Sidebar.tsx:440
-#: src/components/layout/Sidebar.tsx:447
+#: src/components/layout/Sidebar.tsx:520
+#: src/components/layout/Sidebar.tsx:527
+#: src/components/layout/Sidebar.tsx:539
+#: src/components/layout/Sidebar.tsx:546
 #: src/routes/artist/$id.tsx:414
 #: src/routes/users/$id.tsx:220
 msgid "已取消关注"
@@ -1824,10 +1824,10 @@ msgstr "已取消关注"
 msgid "已取消喜欢"
 msgstr "已取消喜欢"
 
-#: src/components/layout/Sidebar.tsx:382
-#: src/components/layout/Sidebar.tsx:394
-#: src/components/layout/Sidebar.tsx:399
-#: src/components/layout/Sidebar.tsx:406
+#: src/components/layout/Sidebar.tsx:481
+#: src/components/layout/Sidebar.tsx:493
+#: src/components/layout/Sidebar.tsx:498
+#: src/components/layout/Sidebar.tsx:505
 #: src/routes/albums/$id.tsx:130
 #: src/routes/songlists/$id.tsx:387
 #: src/routes/songlists/$id.tsx:412
@@ -2136,7 +2136,7 @@ msgstr "心动模式已开启，将为你推荐歌曲"
 msgid "心动模式暂不可用，请先登录"
 msgstr "心动模式暂不可用，请先登录"
 
-#: src/components/layout/Sidebar.tsx:830
+#: src/components/layout/Sidebar.tsx:929
 #: src/routes/library.tsx:698
 msgid "快捷方式"
 msgstr "快捷方式"
@@ -2166,12 +2166,12 @@ msgstr "恢复原声失败"
 msgid "恢复默认"
 msgstr "恢复默认"
 
-#: src/components/layout/Sidebar.tsx:617
-#: src/components/layout/Sidebar.tsx:618
-#: src/components/layout/Sidebar.tsx:879
-#: src/components/layout/Sidebar.tsx:889
-#: src/components/layout/Sidebar.tsx:903
-#: src/components/layout/Sidebar.tsx:912
+#: src/components/layout/Sidebar.tsx:716
+#: src/components/layout/Sidebar.tsx:717
+#: src/components/layout/Sidebar.tsx:978
+#: src/components/layout/Sidebar.tsx:988
+#: src/components/layout/Sidebar.tsx:1002
+#: src/components/layout/Sidebar.tsx:1011
 #: src/lib/queueSource.ts:15
 #: src/routes/local/favorites.tsx:21
 #: src/routes/local/favorites.tsx:29
@@ -2185,7 +2185,7 @@ msgstr "我喜欢的音乐"
 #~ msgid "我的歌单"
 #~ msgstr "我的歌单"
 
-#: src/components/layout/Sidebar.tsx:814
+#: src/components/layout/Sidebar.tsx:913
 #: src/routes/library.tsx:654
 msgid "我的音乐"
 msgstr "我的音乐"
@@ -2276,7 +2276,7 @@ msgstr "按内置顺序尝试所有音源"
 msgid "按原唱信息找到"
 msgstr "按原唱信息找到"
 
-#: src/routes/latest-mv.tsx:103
+#: src/routes/latest-mv.tsx:133
 msgid "按地区、类型与热度浏览音乐视频"
 msgstr "按地区、类型与热度浏览音乐视频"
 
@@ -2292,7 +2292,7 @@ msgstr "按歌手"
 msgid "授权登录成功"
 msgstr "授权登录成功"
 
-#: src/routes/latest-mv.tsx:120
+#: src/routes/latest-mv.tsx:166
 #: src/routes/songlists/index.tsx:291
 msgid "排序"
 msgstr "排序"
@@ -2349,6 +2349,10 @@ msgstr "搜索"
 #: src/components/layout/SearchBox.tsx:411
 msgid "搜索 “{keyword}”"
 msgstr "搜索 “{keyword}”"
+
+#: src/routes/latest-mv.tsx:145
+msgid "搜索 MV、歌手"
+msgstr "搜索 MV、歌手"
 
 #. placeholder {0}: keyword.trim()
 #: src/routes/search.tsx:319
@@ -2441,7 +2445,7 @@ msgstr "播放人声"
 msgid "播放伴奏"
 msgstr "播放伴奏"
 
-#: src/components/layout/Sidebar.tsx:546
+#: src/components/layout/Sidebar.tsx:645
 #: src/components/songs/PlayAllButton.tsx:30
 #: src/routes/daily.tsx:279
 #: src/routes/settings.tsx:1488
@@ -2637,15 +2641,15 @@ msgstr "收藏热门歌曲"
 msgid "收藏热门歌曲到本地歌单"
 msgstr "收藏热门歌曲到本地歌单"
 
-#: src/components/layout/Sidebar.tsx:996
-#: src/components/layout/Sidebar.tsx:1248
+#: src/components/layout/Sidebar.tsx:1095
+#: src/components/layout/Sidebar.tsx:1347
 #: src/routes/local/favorites.tsx:82
 #: src/routes/users/$id.tsx:398
 msgid "收藏的专辑"
 msgstr "收藏的专辑"
 
-#: src/components/layout/Sidebar.tsx:944
-#: src/components/layout/Sidebar.tsx:1199
+#: src/components/layout/Sidebar.tsx:1043
+#: src/components/layout/Sidebar.tsx:1298
 #: src/routes/users/$id.tsx:395
 msgid "收藏的歌单"
 msgstr "收藏的歌单"
@@ -2682,16 +2686,16 @@ msgstr "放弃未保存的修改？"
 msgid "整个棋盘都吃满了！"
 msgstr "整个棋盘都吃满了！"
 
-#: src/components/layout/Sidebar.tsx:758
-#: src/components/layout/Sidebar.tsx:759
+#: src/components/layout/Sidebar.tsx:857
+#: src/components/layout/Sidebar.tsx:858
 msgid "新建或导入歌单"
 msgstr "新建或导入歌单"
 
-#: src/components/layout/Sidebar.tsx:778
+#: src/components/layout/Sidebar.tsx:877
 msgid "新建本地歌单"
 msgstr "新建本地歌单"
 
-#: src/components/layout/Sidebar.tsx:771
+#: src/components/layout/Sidebar.tsx:870
 msgid "新建歌单"
 msgstr "新建歌单"
 
@@ -2762,7 +2766,7 @@ msgstr "无版权"
 
 #: src/lib/tagLabels.ts:26
 #: src/routes/latest-music.tsx:23
-#: src/routes/latest-mv.tsx:33
+#: src/routes/latest-mv.tsx:34
 msgid "日本"
 msgstr "日本"
 
@@ -2856,7 +2860,7 @@ msgstr "暂停"
 msgid "暂停语音"
 msgstr "暂停语音"
 
-#: src/routes/latest-mv.tsx:145
+#: src/routes/latest-mv.tsx:196
 msgid "暂无 MV"
 msgstr "暂无 MV"
 
@@ -2864,7 +2868,7 @@ msgstr "暂无 MV"
 msgid "暂无专辑"
 msgstr "暂无专辑"
 
-#: src/components/layout/Sidebar.tsx:357
+#: src/components/layout/Sidebar.tsx:456
 #: src/components/songs/PlayAllButton.tsx:36
 #: src/routes/toplist.tsx:70
 msgid "暂无可播放歌曲"
@@ -2889,7 +2893,7 @@ msgstr "暂无数据"
 msgid "暂无新歌"
 msgstr "暂无新歌"
 
-#: src/components/layout/Sidebar.tsx:747
+#: src/components/layout/Sidebar.tsx:846
 msgid "暂无本地歌单"
 msgstr "暂无本地歌单"
 
@@ -2903,7 +2907,7 @@ msgstr "暂无本地歌单，请先在侧栏创建"
 msgid "暂无榜单"
 msgstr "暂无榜单"
 
-#: src/components/layout/Sidebar.tsx:1180
+#: src/components/layout/Sidebar.tsx:1279
 msgid "暂无歌单"
 msgstr "暂无歌单"
 
@@ -3059,8 +3063,8 @@ msgstr "未知歌手"
 msgid "未设置昵称"
 msgstr "未设置昵称"
 
-#: src/components/layout/Sidebar.tsx:726
-#: src/components/layout/Sidebar.tsx:1312
+#: src/components/layout/Sidebar.tsx:825
+#: src/components/layout/Sidebar.tsx:1411
 #: src/components/player/PlaylistPicker.tsx:213
 #: src/routes/library.tsx:283
 #: src/routes/library.tsx:423
@@ -3078,9 +3082,9 @@ msgstr "本地"
 msgid "本地曲库请求失败 ({0})"
 msgstr "本地曲库请求失败 ({0})"
 
-#: src/components/layout/Sidebar.tsx:661
-#: src/components/layout/Sidebar.tsx:929
-#: src/components/layout/Sidebar.tsx:1188
+#: src/components/layout/Sidebar.tsx:760
+#: src/components/layout/Sidebar.tsx:1028
+#: src/components/layout/Sidebar.tsx:1287
 #: src/components/songs/SongContextMenu.tsx:587
 #: src/lib/queueSource.ts:8
 #: src/routes/library.tsx:176
@@ -3246,7 +3250,7 @@ msgstr "樱花粉"
 
 #: src/lib/tagLabels.ts:10
 #: src/routes/latest-music.tsx:22
-#: src/routes/latest-mv.tsx:32
+#: src/routes/latest-mv.tsx:33
 msgid "欧美"
 msgstr "欧美"
 
@@ -3272,7 +3276,7 @@ msgstr "歌单不存在或无法访问"
 msgid "歌单信息已保存"
 msgstr "歌单信息已保存"
 
-#: src/components/layout/Sidebar.tsx:362
+#: src/components/layout/Sidebar.tsx:461
 #: src/components/player/PlaylistPicker.tsx:88
 #: src/components/songs/AddSelectedToPlaylist.tsx:87
 #: src/components/songs/SongContextMenu.tsx:218
@@ -3298,10 +3302,10 @@ msgstr "歌单名"
 msgid "歌单名不能为空"
 msgstr "歌单名不能为空"
 
-#: src/components/layout/Sidebar.tsx:674
-#: src/components/layout/Sidebar.tsx:1487
-#: src/components/layout/Sidebar.tsx:1488
-#: src/components/layout/Sidebar.tsx:1661
+#: src/components/layout/Sidebar.tsx:773
+#: src/components/layout/Sidebar.tsx:1586
+#: src/components/layout/Sidebar.tsx:1587
+#: src/components/layout/Sidebar.tsx:1760
 #: src/components/playlists/ImportPlaylistDialog.tsx:546
 msgid "歌单名称"
 msgstr "歌单名称"
@@ -3704,6 +3708,7 @@ msgstr "没有找到其他可播放版本"
 msgid "没有找到可用的视频源"
 msgstr "没有找到可用的视频源"
 
+#: src/routes/latest-mv.tsx:195
 #: src/routes/search.tsx:1115
 msgid "没有找到相关 MV"
 msgstr "没有找到相关 MV"
@@ -3757,7 +3762,7 @@ msgstr "浅色"
 msgid "浅色模式"
 msgstr "浅色模式"
 
-#: src/components/layout/Sidebar.tsx:795
+#: src/components/layout/Sidebar.tsx:894
 msgid "浏览"
 msgstr "浏览"
 
@@ -3875,7 +3880,7 @@ msgid "温暖的琥珀金，明亮有活力"
 msgstr "温暖的琥珀金，明亮有活力"
 
 #: src/lib/tagLabels.ts:25
-#: src/routes/latest-mv.tsx:31
+#: src/routes/latest-mv.tsx:32
 msgid "港台"
 msgstr "港台"
 
@@ -3933,7 +3938,7 @@ msgid "玫瑰红"
 msgstr "玫瑰红"
 
 #: src/lib/tagLabels.ts:29
-#: src/routes/latest-mv.tsx:36
+#: src/routes/latest-mv.tsx:37
 msgid "现场版"
 msgstr "现场版"
 
@@ -3977,8 +3982,8 @@ msgstr "用手机浏览器打开下方地址，输入遥控密码即可连接。
 #~ msgid "用手机相机或浏览器扫码打开，可「添加到主屏幕」作为遥控器使用。"
 #~ msgstr "用手机相机或浏览器扫码打开，可「添加到主屏幕」作为遥控器使用。"
 
-#: src/components/layout/Sidebar.tsx:1008
-#: src/components/layout/Sidebar.tsx:1271
+#: src/components/layout/Sidebar.tsx:1107
+#: src/components/layout/Sidebar.tsx:1370
 msgid "用这张专辑新建歌单"
 msgstr "用这张专辑新建歌单"
 
@@ -3994,7 +3999,7 @@ msgstr "登录"
 msgid "登录二维码"
 msgstr "登录二维码"
 
-#: src/components/layout/Sidebar.tsx:1438
+#: src/components/layout/Sidebar.tsx:1537
 msgid "登录同步网易云歌单"
 msgstr "登录同步网易云歌单"
 
@@ -4093,7 +4098,7 @@ msgid "石墨灰"
 msgstr "石墨灰"
 
 #. placeholder {0}: deleting?.name ?? ''
-#: src/components/layout/Sidebar.tsx:1452
+#: src/components/layout/Sidebar.tsx:1551
 msgid "确定删除「{0}」吗？此操作无法撤销。"
 msgstr "确定删除「{0}」吗？此操作无法撤销。"
 
@@ -4166,7 +4171,7 @@ msgstr "移除"
 msgid "移除失败"
 msgstr "移除失败"
 
-#: src/components/layout/Sidebar.tsx:841
+#: src/components/layout/Sidebar.tsx:940
 #: src/routes/library.tsx:158
 msgid "移除快捷方式"
 msgstr "移除快捷方式"
@@ -4246,7 +4251,7 @@ msgstr "简介"
 msgid "管理外观、播放、缓存与桌面功能"
 msgstr "管理外观、播放、缓存与桌面功能"
 
-#: src/routes/latest-mv.tsx:114
+#: src/routes/latest-mv.tsx:160
 msgid "类型"
 msgstr "类型"
 
@@ -4313,7 +4318,7 @@ msgstr "缓存音乐已清除"
 msgid "编辑「{0}」"
 msgstr "编辑「{0}」"
 
-#: src/components/layout/Sidebar.tsx:1158
+#: src/components/layout/Sidebar.tsx:1257
 #: src/routes/songlists/$id.edit.tsx:53
 #: src/routes/songlists/$id.tsx:519
 msgid "编辑歌单"
@@ -4353,7 +4358,7 @@ msgid "网易云音乐"
 msgstr "网易云音乐"
 
 #: src/lib/tagLabels.ts:31
-#: src/routes/latest-mv.tsx:38
+#: src/routes/latest-mv.tsx:39
 msgid "网易出品"
 msgstr "网易出品"
 
@@ -4626,7 +4631,7 @@ msgstr "读取当前音频失败"
 #~ msgid "调整歌曲详情页的唱片样式，并让不同歌曲以更接近的响度播放。"
 #~ msgstr "调整歌曲详情页的唱片样式，并让不同歌曲以更接近的响度播放。"
 
-#: src/components/layout/Sidebar.tsx:663
+#: src/components/layout/Sidebar.tsx:762
 msgid "账号歌单"
 msgstr "账号歌单"
 
@@ -4752,7 +4757,7 @@ msgstr "这个人很懒，什么都没写"
 msgid "这个歌单还没有歌曲"
 msgstr "这个歌单还没有歌曲"
 
-#: src/components/layout/Sidebar.tsx:497
+#: src/components/layout/Sidebar.tsx:596
 msgid "这些专辑里没有可合并的歌曲"
 msgstr "这些专辑里没有可合并的歌曲"
 
@@ -4916,7 +4921,7 @@ msgstr "配色方案"
 #~ msgid "重启并更新"
 #~ msgstr "重启并更新"
 
-#: src/components/layout/Sidebar.tsx:564
+#: src/components/layout/Sidebar.tsx:663
 msgid "重命名"
 msgstr "重命名"
 
@@ -5038,7 +5043,7 @@ msgstr "静音（M）"
 
 #: src/lib/tagLabels.ts:27
 #: src/routes/latest-music.tsx:24
-#: src/routes/latest-mv.tsx:34
+#: src/routes/latest-mv.tsx:35
 msgid "韩国"
 msgstr "韩国"
 

@@ -5,6 +5,14 @@ import { useLingui } from '@lingui/react'
 import { Input } from '@pikoloo/darwin-ui'
 import { cn } from '../../lib/format'
 
+/**
+ * Shared liquid-glass field styling: a borderless translucent capsule that
+ * turns white with a soft ring on focus. Keeping it here makes every search
+ * entry (search page, list toolbars, MV header, settings) look identical.
+ */
+const LIQUID_SEARCH_FIELD_CLASS =
+  'rounded-full border-0 bg-black/[0.04] text-[12px] shadow-none ring-0 backdrop-blur-sm transition-all duration-200 hover:bg-black/[0.06] focus:bg-white focus:shadow-[0_6px_20px_rgba(0,0,0,0.07)] focus:ring-2 focus:ring-black/[0.08] dark:bg-white/[0.07] dark:hover:bg-white/[0.1] dark:focus:bg-white/[0.12] dark:focus:ring-white/15'
+
 interface SearchInputProps
   extends Omit<
     InputHTMLAttributes<HTMLInputElement>,
@@ -54,6 +62,7 @@ export function SearchInput({
         className={cn(
           // The top bar is a drag region; interactive controls opt out.
           'electrobun-webkit-app-region-no-drag',
+          LIQUID_SEARCH_FIELD_CLASS,
           value ? 'pr-8' : undefined,
           className,
         )}

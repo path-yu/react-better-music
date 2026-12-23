@@ -692,8 +692,7 @@ function PlaylistDetailPage() {
                 value={keyword}
                 onChange={setKeyword}
                 placeholder={i18n._(msg`搜索歌单歌曲`)}
-                wrapperClassName="w-[220px] shrink-0 rounded-full transition-shadow focus-within:shadow-[0_0_0_3px_rgba(0,0,0,0.035)] dark:focus-within:shadow-[0_0_0_3px_rgba(255,255,255,0.06)] max-sm:w-full"
-                className="rounded-full text-[12px]"
+                wrapperClassName="w-[220px] shrink-0 max-sm:w-full"
               />
             </div>
           ) : null}

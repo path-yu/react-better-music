@@ -8328,6 +8328,16 @@ input[type='search']::-webkit-search-decoration {
     color: #ffffff;
   }
 
+  /*
+   * darwin-ui's DropdownMenuContent positions align="end" with an inline
+   * `transform: translateX(-100%)`, but its framer-motion animation replaces
+   * that transform. Anchoring with the independent `translate` property keeps
+   * the menu's right edge on the trigger without relying on inline transform.
+   */
+  .mv-dropdown-menu {
+    translate: -100% 0;
+  }
+
   .dark .chip--selected,
   .dark .chip--selected:hover {
     background: #f5f5f7;

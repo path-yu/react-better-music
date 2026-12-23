@@ -1475,7 +1475,6 @@ function SettingsPage() {
                 placeholder={i18n._(msg`搜索缓存歌曲`)}
                 ariaLabel={i18n._(msg`搜索缓存歌曲`)}
                 wrapperClassName="w-[220px] shrink-0"
-                className="rounded-full text-[12px]"
               />
               <div className="flex flex-wrap items-center gap-2">
                 <Button

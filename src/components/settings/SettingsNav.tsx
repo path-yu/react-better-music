@@ -143,7 +143,7 @@ export function SettingsNav({
 
   return (
     <aside className="settings-nav" aria-label={i18n._(msg`设置分类`)}>
-      <label className="settings-search">
+      <label className="settings-search h-8 rounded-full border-0 bg-black/[0.04] px-3 text-ink-4 transition-all duration-200 focus-within:bg-white focus-within:shadow-[0_6px_20px_rgba(0,0,0,0.07)] focus-within:ring-2 focus-within:ring-black/[0.08] dark:bg-white/[0.07] dark:text-white/40 dark:focus-within:bg-white/[0.12] dark:focus-within:ring-white/15">
         <Search className="h-3.5 w-3.5 shrink-0" strokeWidth={1.8} />
         <input
           type="search"

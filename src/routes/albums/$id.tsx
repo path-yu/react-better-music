@@ -356,7 +356,6 @@ function AlbumDetailPage() {
             onChange={setKeyword}
             placeholder={i18n._(msg`搜索专辑歌曲`)}
             wrapperClassName="w-[190px] shrink-0 max-sm:w-full"
-            className="rounded-full text-[12px]"
           />
         </div>
       </div>

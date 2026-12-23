@@ -141,7 +141,6 @@ function RecentSongsPage() {
           onChange={setKeyword}
           placeholder={i18n._(msg`搜索歌曲、歌手或专辑`)}
           wrapperClassName="w-[240px] shrink-0 max-sm:w-full"
-          className="rounded-full text-[12px]"
         />
         {keyword.trim() ? (
           <span className="shrink-0 text-[11px] tabular-nums text-ink-4">

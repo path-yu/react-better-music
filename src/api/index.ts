@@ -887,6 +887,33 @@ export async function fetchMvList(
   }
 }
 
+/** Keyword search for MVs (`/cloudsearch?type=1004`), paginated. */
+export async function searchMvList(
+  options: { keywords: string; limit?: number; offset?: number },
+  signal?: AbortSignal,
+) {
+  const keywords = options.keywords.trim()
+  if (!keywords) return { list: [] as Mv[], count: 0 }
+  const res = await get<{
+    result?: { mvs?: Mv[]; mvCount?: number }
+  }>(
+    '/cloudsearch',
+    {
+      keywords,
+      type: '1004',
+      limit: options.limit ?? 24,
+      offset: options.offset ?? 0,
+      timestamp: Date.now(),
+    },
+    signal,
+  )
+  const result = res.result ?? {}
+  return {
+    list: (result.mvs ?? []).map(normalizeMv),
+    count: result.mvCount ?? 0,
+  }
+}
+
 export async function fetchMvDetail(mvid: number | string) {
   const res = await get<{ data?: Mv }>('/mv/detail', { mvid })
   return res.data ? normalizeMv(res.data) : null

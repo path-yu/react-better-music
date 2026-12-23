@@ -1745,7 +1745,7 @@ export function NowPlaying() {
                         }}
                         placeholder={i18n._(msg`搜索待播歌曲`)}
                         aria-label={i18n._(msg`搜索待播歌曲`)}
-                        className="h-8 w-full rounded-full bg-white/10 pl-8 pr-7 text-[12px] text-white/85 outline-none shadow-none placeholder:text-white/30 focus:bg-white/14"
+                        className="h-8 w-full rounded-full bg-white/10 pl-8 pr-7 text-[12px] text-white/85 outline-none transition-all duration-200 placeholder:text-white/30 focus:bg-white/15 focus:ring-2 focus:ring-white/15"
                       />
                       {queueSearch ? (
                         <button

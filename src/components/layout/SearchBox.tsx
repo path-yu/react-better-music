@@ -302,7 +302,6 @@ export function SearchBox({
           }
         }}
         wrapperClassName="w-full"
-        className="rounded-full text-[12px] [&::-webkit-search-cancel-button]:hidden [&::-webkit-search-decoration]:hidden"
       />
 
       {open && (

@@ -898,7 +898,6 @@ function ArtistPage() {
                     onChange={setSongQuery}
                     placeholder={i18n._(msg`搜索全部歌曲`)}
                     wrapperClassName="w-[200px] shrink-0"
-                    className="rounded-full text-[12px]"
                   />
                   <Button
                     variant="secondary"
