@@ -1085,10 +1085,17 @@ html.desktop .app-window {
   min-height: 0;
   overflow-y: auto;
   overflow-x: hidden;
-  /* Tabs swap between long lists and empty states. Reserving the 7px scrollbar
-     on both edges keeps centred content (e.g. the search box) from shifting
-     sideways when the scrollbar appears or disappears. */
-  scrollbar-gutter: stable both-edges;
+  /* The native scrollbar is hidden in favour of AppShell's overlay thumb:
+     Chromium paints the native bar strip outside the scrollport, so the last
+     ~10px of the column could not be painted by full-bleed glass bars (sticky
+     headers showed a lighter strip on the right) and the reserved gutter
+     inset the page on both sides. No bar in layout = nothing to inset and
+     nothing to reserve when the page starts scrolling. */
+  scrollbar-width: none;
+}
+
+.apple-content::-webkit-scrollbar {
+  display: none;
 }
 
 .player-glass {
@@ -1142,7 +1149,12 @@ html.desktop .app-window {
 }
 
 .main-column:has(> .player-glass) > .apple-content {
-  padding-bottom: 76px;
+  /* Clear the floating glass bar with its live height (AppShell publishes
+     --player-height from the measured .player-glass, 76px fallback) so the
+     last row scrolls fully into view instead of being cut by the frosted bar.
+     With .page's 20px bottom padding the total is
+     calc(var(--player-height, 76px) + 20px). */
+  padding-bottom: var(--player-height, 76px);
 }
 
 /* The external bar stays mounted and untouched behind NowPlaying. Do not hide
@@ -1734,6 +1746,23 @@ html.desktop .app-window {
   .song-table--no-artist .song-grid,
   .song-table--no-album .song-grid {
     grid-template-columns: 26px minmax(0, 1fr) minmax(0, 360px) 100px;
+  }
+}
+
+/* 最新音乐: rows carry no remove button, so the duration column only holds
+   the like button plus the time. Narrowing it hands that width to the title
+   and artist columns, which were truncating earlier than needed. */
+@media (min-width: 1100px) {
+  .song-table--latest .song-grid {
+    grid-template-columns:
+      26px minmax(0, 2.6fr) minmax(0, 1.5fr) minmax(0, 1.1fr) 72px;
+  }
+}
+
+@container song-table (min-width: 1240px) {
+  .song-table--latest .song-grid {
+    grid-template-columns:
+      26px minmax(0, 1fr) minmax(0, 320px) minmax(0, 260px) 72px;
   }
 }
 
@@ -8186,7 +8215,7 @@ input[type='search']::-webkit-search-decoration {
 @layer components {
   .page {
     --page-x: 32px;
-    padding: 24px var(--page-x) 64px;
+    padding: 24px var(--page-x) 20px;
   }
 
   @media (width < 48rem) {
@@ -8198,11 +8227,11 @@ input[type='search']::-webkit-search-decoration {
   }
 
   /* Sticky filter / tab bars that run edge to edge inside a .page.
-     The main column reserves a scrollbar gutter on both edges
-     (`scrollbar-gutter: stable both-edges`), so the bar has to reach past
-     that gutter to touch the visible column edges. `--scrollbar-gutter`
-     is measured by AppShell; the padding keeps the inner content on the
-     normal page inset. */
+     `.apple-content` hides its native scrollbar (overlay thumb instead), so
+     `--scrollbar-gutter` measured by AppShell is normally 0 and the bar
+     spans the full column width; if a platform still reserves a gutter the
+     token compensates so the bar keeps touching the visible column edges.
+     The padding keeps the inner content on the normal page inset. */
   .page-bleed {
     margin-inline: calc(
       (var(--page-x, 32px) + var(--scrollbar-gutter, 0px)) * -1

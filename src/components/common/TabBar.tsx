@@ -30,6 +30,12 @@ export interface TabBarProps {
   scrollButtons?: boolean
   /** Lets a caller drive the horizontal scroller (arrows, scrollIntoView). */
   scrollerRef?: RefObject<HTMLDivElement | null>
+  /**
+   * Visual style. `auto` (default) follows Settings → 标签栏样式; `segmented`
+   * forces the macOS segmented control, used by the 最新 MV / 最新音乐 region
+   * rows so the two pages always share the same control.
+   */
+  variant?: 'auto' | 'plain' | 'segmented'
 }
 
 /**
@@ -48,6 +54,7 @@ export function TabBar({
   className,
   scrollButtons = false,
   scrollerRef,
+  variant = 'auto',
 }: TabBarProps) {
   const { i18n } = useLingui()
   const tabStyle = useSettingsStore((state) => state.tabStyle)
@@ -93,7 +100,8 @@ export function TabBar({
   }, [scrollButtons, value, scroller])
 
   const selectedIndex = options.findIndex((option) => option.value === value)
-  const segmented = tabStyle === 'segmented'
+  const segmented =
+    variant === 'segmented' || (variant === 'auto' && tabStyle === 'segmented')
 
   // The selected capsule follows the measured trigger width, so long tag rows
   // keep their natural spacing instead of squeezing overlapped labels.
@@ -147,7 +155,7 @@ export function TabBar({
           'pressable relative shrink-0 whitespace-nowrap transition-colors duration-200 disabled:pointer-events-none disabled:opacity-50',
           segmented
             ? cn(
-                'z-10 inline-flex h-8 items-center justify-center rounded-[14px] px-3 text-[13px]',
+                'z-10 inline-flex h-8 items-center justify-center rounded-full px-3 text-[13px]',
                 selected
                   ? 'font-medium text-gray-900 dark:text-white'
                   : 'text-gray-500 hover:text-gray-900 dark:text-white/50 dark:hover:text-white/85',
@@ -195,7 +203,7 @@ export function TabBar({
         className={cn(
           'min-w-0 max-w-full overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden',
           segmented &&
-            'h-10 rounded-[18px] bg-black/[0.04] p-1 dark:bg-white/[0.06]',
+            'h-10 rounded-full bg-black/[0.04] p-1 dark:bg-white/[0.06]',
         )}
       >
         {segmented ? (
@@ -208,7 +216,7 @@ export function TabBar({
             {indicator ? (
               <span
                 aria-hidden="true"
-                className="pointer-events-none absolute bottom-0 top-0 rounded-[14px] bg-white/[0.96] shadow-sm transition-[left,width] duration-300 ease-[cubic-bezier(0.32,0.72,0,1)] dark:bg-white/[0.14]"
+                className="pointer-events-none absolute bottom-0 top-0 rounded-full bg-white/[0.96] shadow-sm transition-[left,width] duration-300 ease-[cubic-bezier(0.32,0.72,0,1)] dark:bg-white/[0.14]"
                 style={{ left: indicator.left, width: indicator.width }}
               />
             ) : null}

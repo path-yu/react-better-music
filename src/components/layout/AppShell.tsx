@@ -29,6 +29,7 @@ import { applyTheme } from '../../lib/theme'
 import { getLastLoginRefreshAt, getLoginCookie, refreshLogin } from '../../lib/session'
 import { installNetworkStatus } from '../../lib/networkStatus'
 import { RoutePending } from './RoutePending'
+import { ScrollIndicator } from './ScrollIndicator'
 
 // The queue panel and login dialog are only needed after a user action; keep
 // them out of the first-paint parse. NowPlaying stays eager because it owns
@@ -550,12 +551,10 @@ export function AppShell({ children }: { children: ReactNode }) {
     }
   }, [pathname, resetScrollOnEnter])
 
-  // The main column reserves a scrollbar gutter on both edges so centred
-  // content never shifts sideways when the scrollbar appears. Full-bleed
-  // bars have to span the visible column, so the reserved gutter is
-  // measured once and published as `--scrollbar-gutter`; .page-bleed adds it
-  // to its negative margin and its padding to stay edge-to-edge while its
-  // inner content keeps the normal page inset.
+  // The main column normally has no native scrollbar (overlay thumb in
+  // ScrollIndicator), so this gutter is 0; a platform that forces a real
+  // scrollbar still gets its strip compensated for full-bleed bars via
+  // `--scrollbar-gutter`.
   useLayoutEffect(() => {
     const shell = shellRef.current
     const element = contentRef.current
@@ -574,6 +573,32 @@ export function AppShell({ children }: { children: ReactNode }) {
     observer.observe(element)
     return () => observer.disconnect()
   }, [])
+
+  // The glass player bar floats over the bottom of the scroll area. Publish
+  // its measured height as `--player-height` so the scroll container reserves
+  // exactly enough bottom padding and the last row is never cut by the glass.
+  useLayoutEffect(() => {
+    const shell = shellRef.current
+    if (!shell) return
+    const bar = shell.querySelector<HTMLElement>('.main-column > .player-glass')
+    if (!bar) {
+      shell.style.removeProperty('--player-height')
+      return
+    }
+
+    const apply = () => {
+      const height = Math.round(bar.getBoundingClientRect().height)
+      if (height > 0) shell.style.setProperty('--player-height', `${height}px`)
+    }
+
+    apply()
+    const observer = new ResizeObserver(apply)
+    observer.observe(bar)
+    return () => {
+      observer.disconnect()
+      shell.style.removeProperty('--player-height')
+    }
+  }, [hasQueue])
 
   // Start the frozen outgoing page's exit on the same paint the new route's
   // enter animation begins. The layer direction was decided at navigation
@@ -683,6 +708,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                 </div>
               ) : null}
             </main>
+            <ScrollIndicator targetRef={contentRef} />
             {hasQueue && <PlayerBar />}
             <div
               ref={snapshotAboveRef}

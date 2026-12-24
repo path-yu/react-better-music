@@ -67,7 +67,7 @@ export function PlayAllButton({
   }
 
   return (
-    <div className="flex items-center gap-2">
+    <div className="flex items-center gap-1.5">
       <Button
         variant="primary"
         size="sm"
@@ -77,15 +77,17 @@ export function PlayAllButton({
         <Play className="mr-1.5 h-3.5 w-3.5 fill-current" />
         {text}
       </Button>
-      <Button
-        variant="secondary"
-        size="sm"
-        className="pressable h-8 w-8 rounded-[10px] p-0 text-[12px]"
+      {/* Same height and radius as the primary capsule, translucent glass
+          instead of the solid secondary fill so the pair reads as one unit. */}
+      <button
+        type="button"
         onClick={() => addToQueue(songs)}
         title={i18n._(msg`添加全部到播放列表`)}
+        aria-label={i18n._(msg`添加全部到播放列表`)}
+        className="pressable inline-flex h-8 w-8 items-center justify-center rounded-full border border-black/[0.05] bg-black/[0.04] text-ink-3 transition-colors hover:bg-black/[0.07] hover:text-ink-1 dark:border-white/10 dark:bg-white/[0.06] dark:text-white/60 dark:hover:bg-white/[0.1] dark:hover:text-white/90"
       >
         <ListPlus className="h-3.5 w-3.5" />
-      </Button>
+      </button>
     </div>
   )
 }

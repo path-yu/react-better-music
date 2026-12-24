@@ -1,9 +1,9 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { createFileRoute } from '@tanstack/react-router'
 import { msg } from '@lingui/core/macro'
 import { useLingui } from '@lingui/react'
 import { Trans } from '@lingui/react/macro'
-import { FilterTabs } from '../components/common/FilterTabs'
+import { TabBar } from '../components/common/TabBar'
 import { SongTable } from '../components/songs/SongTable'
 import { PlayAllButton } from '../components/songs/PlayAllButton'
 import { fetchNewSongs } from '../api'
@@ -11,7 +11,6 @@ import { useDocumentTitle } from '../lib/title'
 import { toast } from '../lib/toast'
 import type { Song } from '../types'
 
-import { PageHeader } from '../components/common/PageHeader'
 export const Route = createFileRoute('/latest-music')({
   component: LatestMusicPage,
 })
@@ -32,6 +31,21 @@ function LatestMusicPage() {
   const [type, setType] = useState<NewSongType>(0)
   const [songs, setSongs] = useState<Song[]>([])
   const [loading, setLoading] = useState(true)
+  // The glass header is sticky and grows when its action row wraps on narrow
+  // windows; the table header sticks directly under it.
+  const headerRef = useRef<HTMLDivElement>(null)
+  const [stickyTop, setStickyTop] = useState(113)
+
+  useLayoutEffect(() => {
+    const header = headerRef.current
+    if (!header) return
+    const measure = () =>
+      setStickyTop(Math.round(header.getBoundingClientRect().height))
+    measure()
+    const observer = new ResizeObserver(measure)
+    observer.observe(header)
+    return () => observer.disconnect()
+  }, [])
 
   useEffect(() => {
     let cancelled = false
@@ -52,12 +66,17 @@ function LatestMusicPage() {
   }, [type, i18n])
 
   return (
-    <div className="page">
-      <PageHeader
-        eyebrow={<Trans>发现音乐</Trans>}
-        title={<Trans>最新音乐</Trans>}
-        description={<Trans>每日更新的华语与全球新歌速递</Trans>}
-        actions={
+    <div className="page pt-0 pb-6">
+      {/* Same glass header as 最新 MV: title + actions on one row, the region
+          segmented control tucked under it, no eyebrow or subtitle. */}
+      <div
+        ref={headerRef}
+        className="page-bleed sticky-bar sticky top-0 z-20 border-b border-black/[0.05] pb-3 pt-4 dark:border-white/10"
+      >
+        <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+          <h1 className="text-[28px] font-bold leading-none tracking-[-0.03em] text-ink-1 dark:text-white/90">
+            <Trans>最新音乐</Trans>
+          </h1>
           <PlayAllButton
             songs={songs}
             playlistId={`top-song-${type}`}
@@ -73,23 +92,25 @@ function LatestMusicPage() {
               coverUrl: songs[0]?.al.picUrl,
             }}
           />
-        }
-      />
+        </div>
 
-      <div className="sticky top-0 z-20 mt-4 flex items-center border-b border-[var(--app-border)] sticky-bar py-2 page-bleed">
-        <FilterTabs
-          value={String(type)}
-          ariaLabel={i18n._(msg`地区`)}
-          options={TYPES.map((item) => ({
-            value: String(item.value),
-            label: i18n._(item.label),
-          }))}
-          onChange={(value) => setType(Number(value) as NewSongType)}
-        />
+        <div className="mt-3 flex items-center gap-2">
+          <TabBar
+            variant="segmented"
+            value={String(type)}
+            ariaLabel={i18n._(msg`地区`)}
+            options={TYPES.map((item) => ({
+              value: String(item.value),
+              label: i18n._(item.label),
+            }))}
+            onChange={(value) => setType(Number(value) as NewSongType)}
+          />
+        </div>
       </div>
 
-      <div className="mt-2">
+      <div className="mt-4">
         <SongTable
+          className="song-table--latest"
           songs={songs}
           playlistId={`top-song-${type}`}
           source={{
@@ -104,7 +125,7 @@ function LatestMusicPage() {
           }}
           loading={loading}
           emptyText={i18n._(msg`暂无新歌`)}
-          stickyTop={57}
+          stickyTop={stickyTop}
         />
       </div>
     </div>

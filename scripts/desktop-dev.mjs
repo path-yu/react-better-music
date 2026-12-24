@@ -7,7 +7,7 @@
  * present) and points the Electrobun window at it through QIMIAO_DEV_URL.
  */
 import { execFileSync, spawn, spawnSync } from 'node:child_process'
-import { existsSync, readdirSync, rmSync } from 'node:fs'
+import { existsSync, readdirSync, rmSync, statSync } from 'node:fs'
 import path from 'node:path'
 
 const DEV_URL = 'http://localhost:5173'
@@ -27,6 +27,73 @@ function run(command, args, options = {}) {
       if (code === 0) resolve()
       else reject(new Error(`${command} ${args.join(' ')} exited with ${code}`))
     })
+  })
+}
+
+/** Newest mtime (ms) across files/directories; directories walk recursively. */
+function newestMtime(targets) {
+  let newest = 0
+  const visit = (target) => {
+    if (!existsSync(target)) return
+    const stat = statSync(target)
+    if (!stat.isDirectory()) {
+      if (stat.mtimeMs > newest) newest = stat.mtimeMs
+      return
+    }
+    for (const entry of readdirSync(target)) visit(path.join(target, entry))
+  }
+  for (const target of targets) visit(target)
+  return newest
+}
+
+/**
+ * Bundle the API child process only when its sources changed. The esbuild
+ * pass costs ~1s; release builds still run it unconditionally through
+ * `pnpm build:electrobun`.
+ */
+async function prepareApiBundle() {
+  const output = path.join('server', 'desktop-api.bundle.cjs')
+  const sources = [
+    ...readdirSync(path.join('server'))
+      .filter(
+        (file) =>
+          /\.(c?js|mjs)$/.test(file) && file !== path.basename(output),
+      )
+      .map((file) => path.join('server', file)),
+    path.join('server', 'module'),
+    path.join('server', 'util'),
+    path.join('server', 'plugins'),
+    path.join('scripts', 'prepare-electrobun-api.mjs'),
+  ]
+  const forced = process.env.QIMIAO_REBUILD_API === '1'
+  if (
+    !forced &&
+    existsSync(output) &&
+    statSync(output).mtimeMs >= newestMtime(sources)
+  ) {
+    console.log('[desktop-dev] bundled API is up to date')
+    return
+  }
+  await run(process.execPath, [path.join('scripts', 'prepare-electrobun-api.mjs')])
+}
+
+/**
+ * The window loads Vite in dev, so the built renderer bundle is only a
+ * fallback used when Vite stops while the app stays open. Rebuilding it on
+ * every start cost ~9s; reuse it until it is missing or
+ * QIMIAO_DEV_REBUILD_VIEWS=1 asks for a fresh fallback.
+ */
+async function prepareDevViews() {
+  const output = path.join('dist-electrobun', 'index.html')
+  const forced = process.env.QIMIAO_DEV_REBUILD_VIEWS === '1'
+  if (!forced && existsSync(output)) {
+    console.log(
+      '[desktop-dev] reusing bundled views fallback (QIMIAO_DEV_REBUILD_VIEWS=1 to rebuild)',
+    )
+    return
+  }
+  await run(pnpm, ['exec', 'vite', 'build', '--mode', 'electrobun'], {
+    shell: isWindows,
   })
 }
 
@@ -166,21 +233,10 @@ process.on('SIGTERM', () => shutdown(0))
 try {
   await stopStaleDevServer()
   resetDevBinaries()
-  console.log('[desktop-dev] syncing Electrobun…')
-  await run('hutch', ['electrobun', 'sync'], { shell: isWindows })
 
-  // Views/app bundle are still produced once so hutch has something to copy;
-  // renderer edits after this point are served by Vite. These are the steps of
-  // `build:electrobun` without `i18n:extract`: extraction rewrites the `#:`
-  // source-line references of both `.po` catalogs on every run, so starting
-  // the dev app dirtied `src/locales/*.po` even when no message had changed.
-  console.log('[desktop-dev] preparing desktop bundles…')
-  await run(pnpm, ['exec', 'tsc', '--noEmit'], { shell: isWindows })
-  await run(process.execPath, ['scripts/prepare-electrobun-api.mjs'])
-  await run(pnpm, ['exec', 'vite', 'build', '--mode', 'electrobun'], {
-    shell: isWindows,
-  })
-
+  // Start Vite first: it is what the dev window actually loads (QIMIAO_DEV_URL),
+  // so its startup and dependency pre-bundling overlap with preparing the
+  // desktop bundle instead of running after it.
   console.log('[desktop-dev] starting Vite (HMR)…')
   vite = spawn(
     process.execPath,
@@ -200,6 +256,17 @@ try {
     console.error(`[desktop-dev] Vite exited (${code ?? 0})`)
     shutdown(code ?? 1)
   })
+
+  // Dev does not typecheck or run `i18n:extract` on start (both cost ~10s and
+  // keep `pnpm typecheck` / `pnpm i18n:extract` for explicit runs): extraction
+  // also rewrites every `#:` source-line reference in both `.po` catalogs, so
+  // it dirtied `src/locales/*.po` even when no message had changed.
+  console.log('[desktop-dev] preparing desktop bundles…')
+  await Promise.all([
+    run('hutch', ['electrobun', 'sync'], { shell: isWindows }),
+    prepareApiBundle(),
+    prepareDevViews(),
+  ])
 
   await waitForServer(DEV_URL)
 
