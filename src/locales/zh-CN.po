@@ -139,7 +139,7 @@ msgstr "{0} 首歌曲"
 
 #. placeholder {0}: now.getMonth() + 1
 #. placeholder {1}: now.getDate()
-#: src/routes/index.tsx:444
+#: src/routes/index.tsx:448
 msgid "{0}月{1}日"
 msgstr "{0}月{1}日"
 
@@ -529,7 +529,7 @@ msgid "不再提示"
 msgstr "不再提示"
 
 #: src/components/player/NowPlaying.tsx:1570
-#: src/components/songs/SongTable.tsx:619
+#: src/components/songs/SongTable.tsx:635
 #: src/lib/queueSource.ts:9
 #: src/routes/albums/$id.tsx:54
 #: src/routes/albums/$id.tsx:263
@@ -595,7 +595,7 @@ msgstr "主页"
 #~ msgstr "也可以直接点击进度条右侧的时间切换。"
 
 #: src/components/layout/LoginModal.tsx:32
-#: src/components/layout/LoginModal.tsx:372
+#: src/components/layout/LoginModal.tsx:358
 msgid "二维码已失效"
 msgstr "二维码已失效"
 
@@ -633,7 +633,7 @@ msgstr "人声轨已启用：点击关闭"
 msgid "仅原文"
 msgstr "仅原文"
 
-#: src/components/songs/UnblockFilterButton.tsx:47
+#: src/components/songs/UnblockFilterButton.tsx:44
 msgid "仅看可换源"
 msgstr "仅看可换源"
 
@@ -650,7 +650,7 @@ msgstr "今天已经签到过了"
 msgid "今日 {0} 首"
 msgstr "今日 {0} 首"
 
-#: src/routes/index.tsx:463
+#: src/routes/index.tsx:467
 msgid "今日为你推荐"
 msgstr "今日为你推荐"
 
@@ -684,8 +684,8 @@ msgstr "从底部滑入"
 
 #: src/components/songs/SongContextMenu.tsx:518
 #: src/components/songs/SongRowMenu.tsx:171
-#: src/components/songs/SongTable.tsx:263
-#: src/components/songs/SongTable.tsx:264
+#: src/components/songs/SongTable.tsx:279
+#: src/components/songs/SongTable.tsx:280
 msgid "从歌单移除"
 msgstr "从歌单移除"
 
@@ -710,7 +710,7 @@ msgstr "低饱和的青绿，安静耐看"
 msgid "低饱和紫罗兰，安静有质感"
 msgstr "低饱和紫罗兰，安静有质感"
 
-#: src/components/layout/LoginModal.tsx:385
+#: src/components/layout/LoginModal.tsx:371
 msgid "使用网易云音乐 App 扫码登录"
 msgstr "使用网易云音乐 App 扫码登录"
 
@@ -792,7 +792,7 @@ msgstr "克制的玫瑰红，醒目但不刺眼"
 msgid "全选"
 msgstr "全选"
 
-#: src/routes/latest-music.tsx:20
+#: src/routes/latest-music.tsx:19
 #: src/routes/latest-mv.tsx:37
 #: src/routes/songlists/index.tsx:214
 msgid "全部"
@@ -904,8 +904,6 @@ msgstr "关注的歌手"
 msgid "关注的用户"
 msgstr "关注的用户"
 
-#: src/components/layout/LoginModal.tsx:248
-#: src/components/layout/LoginModal.tsx:249
 #: src/components/layout/TitleBar.tsx:184
 #: src/components/layout/WindowControls.tsx:90
 #: src/components/player/MorePlaybackOptions.tsx:646
@@ -933,7 +931,7 @@ msgstr "关闭后只高亮整行，不做逐字动画"
 msgid "关闭定时器"
 msgstr "关闭定时器"
 
-#: src/components/layout/AppShell.tsx:697
+#: src/components/layout/AppShell.tsx:723
 msgid "关闭导航"
 msgstr "关闭导航"
 
@@ -1030,12 +1028,12 @@ msgstr "最新评论"
 #: src/components/layout/Sidebar.tsx:104
 #: src/components/layout/TitleBar.tsx:22
 #: src/lib/queueSource.ts:16
-#: src/routes/latest-music.tsx:31
-#: src/routes/latest-music.tsx:58
-#: src/routes/latest-music.tsx:68
-#: src/routes/latest-music.tsx:71
-#: src/routes/latest-music.tsx:99
-#: src/routes/latest-music.tsx:101
+#: src/routes/latest-music.tsx:30
+#: src/routes/latest-music.tsx:78
+#: src/routes/latest-music.tsx:87
+#: src/routes/latest-music.tsx:90
+#: src/routes/latest-music.tsx:120
+#: src/routes/latest-music.tsx:122
 msgid "最新音乐"
 msgstr "最新音乐"
 
@@ -1072,8 +1070,8 @@ msgstr "最高纪录 {best} 首"
 msgid "准备安装…"
 msgstr "准备安装…"
 
-#: src/routes/__root.tsx:68
-#: src/routes/__root.tsx:79
+#: src/routes/__root.tsx:70
+#: src/routes/__root.tsx:81
 msgid "出错了"
 msgstr "出错了"
 
@@ -1172,7 +1170,7 @@ msgstr "删除歌单"
 msgid "删除歌单失败"
 msgstr "删除歌单失败"
 
-#: src/components/layout/LoginModal.tsx:376
+#: src/components/layout/LoginModal.tsx:362
 #: src/components/player/SourceResultsPanel.tsx:77
 #: src/routes/settings.tsx:1281
 #: src/routes/songlists/$id.tsx:615
@@ -1233,7 +1231,7 @@ msgid "动态"
 msgstr "动态"
 
 #: src/lib/tagLabels.ts:9
-#: src/routes/latest-music.tsx:21
+#: src/routes/latest-music.tsx:20
 msgid "华语"
 msgstr "华语"
 
@@ -1295,15 +1293,14 @@ msgstr "发现新版本 {0}"
 
 #: src/components/layout/Sidebar.tsx:100
 #: src/components/layout/TitleBar.tsx:28
-#: src/routes/index.tsx:384
-#: src/routes/latest-music.tsx:57
+#: src/routes/index.tsx:388
 #: src/routes/songlists/index.tsx:264
 #: src/routes/toplist.tsx:358
 msgid "发现音乐"
 msgstr "发现音乐"
 
-#: src/routes/__root.tsx:71
-#: src/routes/__root.tsx:74
+#: src/routes/__root.tsx:73
+#: src/routes/__root.tsx:76
 msgid "发生未知错误"
 msgstr "发生未知错误"
 
@@ -1346,7 +1343,7 @@ msgstr "取消关注失败"
 #: src/components/player/PlayerBar.tsx:2000
 #: src/components/songs/SongContextMenu.tsx:459
 #: src/components/songs/SongRowMenu.tsx:125
-#: src/components/songs/SongTable.tsx:274
+#: src/components/songs/SongTable.tsx:290
 msgid "取消喜欢"
 msgstr "取消喜欢"
 
@@ -1365,7 +1362,7 @@ msgstr "取消收藏"
 msgid "取消收藏失败"
 msgstr "取消收藏失败"
 
-#: src/components/songs/SongTable.tsx:503
+#: src/components/songs/SongTable.tsx:519
 msgid "取消选择"
 msgstr "取消选择"
 
@@ -1378,7 +1375,7 @@ msgstr "取消静音"
 msgid "另类/独立"
 msgstr "另类/独立"
 
-#: src/components/songs/UnblockFilterButton.tsx:31
+#: src/components/songs/UnblockFilterButton.tsx:33
 msgid "只显示无版权或其它版本可播的歌曲"
 msgstr "只显示无版权或其它版本可播的歌曲"
 
@@ -1386,7 +1383,7 @@ msgstr "只显示无版权或其它版本可播的歌曲"
 msgid "只能编辑自己创建的歌单"
 msgstr "只能编辑自己创建的歌单"
 
-#: src/components/songs/UnblockFilterButton.tsx:47
+#: src/components/songs/UnblockFilterButton.tsx:44
 msgid "可换源"
 msgstr "可换源"
 
@@ -1430,12 +1427,12 @@ msgstr "后退"
 msgid "向下还原"
 msgstr "向下还原"
 
-#: src/components/common/TabBar.tsx:232
+#: src/components/common/TabBar.tsx:240
 #: src/routes/songlists/index.tsx:372
 msgid "向右浏览分类"
 msgstr "向右浏览分类"
 
-#: src/components/common/TabBar.tsx:181
+#: src/components/common/TabBar.tsx:189
 #: src/routes/songlists/index.tsx:345
 msgid "向左浏览分类"
 msgstr "向左浏览分类"
@@ -1465,7 +1462,7 @@ msgstr "哔哩哔哩"
 #: src/components/player/PlayerBar.tsx:2000
 #: src/components/songs/SongContextMenu.tsx:459
 #: src/components/songs/SongRowMenu.tsx:125
-#: src/components/songs/SongTable.tsx:274
+#: src/components/songs/SongTable.tsx:290
 msgid "喜欢"
 msgstr "喜欢"
 
@@ -1532,8 +1529,8 @@ msgstr "在歌曲右侧点击心形，收藏会写入本地曲库。"
 #~ msgid "在页面任意位置可用（输入框内保留系统默认行为）。"
 #~ msgstr "在页面任意位置可用（输入框内保留系统默认行为）。"
 
-#: src/routes/latest-music.tsx:82
-#: src/routes/latest-mv.tsx:161
+#: src/routes/latest-music.tsx:101
+#: src/routes/latest-mv.tsx:162
 #: src/routes/profile.tsx:394
 msgid "地区"
 msgstr "地区"
@@ -1629,7 +1626,7 @@ msgstr "完整榜单"
 msgid "官方榜"
 msgstr "官方榜"
 
-#: src/routes/index.tsx:493
+#: src/routes/index.tsx:497
 msgid "官方榜单"
 msgstr "官方榜单"
 
@@ -1645,8 +1642,8 @@ msgstr "定位到当前播放"
 
 #: src/components/player/QueuePanel.tsx:501
 #: src/components/player/QueuePanel.tsx:502
-#: src/components/songs/SongTable.tsx:528
-#: src/components/songs/SongTable.tsx:529
+#: src/components/songs/SongTable.tsx:544
+#: src/components/songs/SongTable.tsx:545
 msgid "定位当前播放"
 msgstr "定位当前播放"
 
@@ -1919,7 +1916,7 @@ msgstr "已收藏到本地歌单「{name}」"
 #: src/components/player/EatThisQueue.tsx:754
 #: src/components/player/NowPlaying.tsx:1917
 #: src/components/player/QueuePanel.tsx:399
-#: src/components/songs/SongTable.tsx:152
+#: src/components/songs/SongTable.tsx:153
 msgid "已暂停"
 msgstr "已暂停"
 
@@ -1995,7 +1992,7 @@ msgid "已选择 {0} / {1} 首"
 msgstr "已选择 {0} / {1} 首"
 
 #. placeholder {0}: selectedIds.size
-#: src/components/songs/SongTable.tsx:493
+#: src/components/songs/SongTable.tsx:509
 msgid "已选择 {0} 首"
 msgstr "已选择 {0} 首"
 
@@ -2295,7 +2292,7 @@ msgstr "按歌手"
 msgid "授权登录成功"
 msgstr "授权登录成功"
 
-#: src/routes/latest-mv.tsx:179
+#: src/routes/latest-mv.tsx:180
 #: src/routes/songlists/index.tsx:292
 msgid "排序"
 msgstr "排序"
@@ -2320,14 +2317,14 @@ msgstr "控制小蛇去吃封面：正在追的那张就是正在播放的歌（
 
 #: src/components/layout/Sidebar.tsx:102
 #: src/components/layout/TitleBar.tsx:21
-#: src/routes/index.tsx:514
+#: src/routes/index.tsx:518
 #: src/routes/songlists/index.tsx:110
 #: src/routes/songlists/index.tsx:267
 msgid "推荐歌单"
 msgstr "推荐歌单"
 
-#: src/routes/index.tsx:466
-#: src/routes/index.tsx:517
+#: src/routes/index.tsx:470
+#: src/routes/index.tsx:521
 msgid "推荐歌单加载失败"
 msgstr "推荐歌单加载失败"
 
@@ -2423,7 +2420,7 @@ msgstr "搜索音乐、歌单、专辑、歌手、用户、MV 或视频"
 #: src/components/player/PlayerBar.tsx:2074
 #: src/components/player/PlayerBar.tsx:2081
 #: src/components/settings/SettingsNav.tsx:16
-#: src/components/songs/SongTable.tsx:166
+#: src/components/songs/SongTable.tsx:167
 #: src/routes/index.tsx:255
 #: src/routes/settings.tsx:875
 msgid "播放"
@@ -2702,7 +2699,7 @@ msgstr "新建本地歌单"
 msgid "新建歌单"
 msgstr "新建歌单"
 
-#: src/routes/latest-music.tsx:44
+#: src/routes/latest-music.tsx:58
 msgid "新歌加载失败"
 msgstr "新歌加载失败"
 
@@ -2772,7 +2769,7 @@ msgid "无版权"
 msgstr "无版权"
 
 #: src/lib/tagLabels.ts:26
-#: src/routes/latest-music.tsx:23
+#: src/routes/latest-music.tsx:22
 #: src/routes/latest-mv.tsx:41
 msgid "日本"
 msgstr "日本"
@@ -2785,7 +2782,7 @@ msgstr "日语"
 msgid "早上好"
 msgstr "早上好"
 
-#: src/components/songs/SongTable.tsx:622
+#: src/components/songs/SongTable.tsx:638
 msgid "时长"
 msgstr "时长"
 
@@ -2857,7 +2854,7 @@ msgstr "智能伴奏生成失败：{0}"
 #: src/components/player/NowPlayingTransport.tsx:440
 #: src/components/player/PlayerBar.tsx:2073
 #: src/components/player/PlayerBar.tsx:2080
-#: src/components/songs/SongTable.tsx:166
+#: src/components/songs/SongTable.tsx:167
 #: src/routes/toplist.tsx:107
 msgid "暂停"
 msgstr "暂停"
@@ -2867,7 +2864,7 @@ msgstr "暂停"
 msgid "暂停语音"
 msgstr "暂停语音"
 
-#: src/routes/latest-mv.tsx:212
+#: src/routes/latest-mv.tsx:213
 msgid "暂无 MV"
 msgstr "暂无 MV"
 
@@ -2887,8 +2884,8 @@ msgstr "暂无可播放歌曲"
 msgid "暂无可用歌单"
 msgstr "暂无可用歌单"
 
-#: src/routes/index.tsx:489
-#: src/routes/index.tsx:540
+#: src/routes/index.tsx:493
+#: src/routes/index.tsx:544
 msgid "暂无推荐歌单"
 msgstr "暂无推荐歌单"
 
@@ -2896,7 +2893,7 @@ msgstr "暂无推荐歌单"
 msgid "暂无数据"
 msgstr "暂无数据"
 
-#: src/routes/latest-music.tsx:106
+#: src/routes/latest-music.tsx:127
 msgid "暂无新歌"
 msgstr "暂无新歌"
 
@@ -2918,7 +2915,7 @@ msgstr "暂无榜单"
 msgid "暂无歌单"
 msgstr "暂无歌单"
 
-#: src/components/songs/SongTable.tsx:560
+#: src/components/songs/SongTable.tsx:576
 msgid "暂无歌曲"
 msgstr "暂无歌曲"
 
@@ -3152,7 +3149,7 @@ msgstr "查看专辑"
 msgid "查看专辑：{0}"
 msgstr "查看专辑：{0}"
 
-#: src/routes/index.tsx:309
+#: src/routes/index.tsx:313
 msgid "查看全部"
 msgstr "查看全部"
 
@@ -3188,7 +3185,7 @@ msgstr "标签"
 msgid "标签栏样式"
 msgstr "标签栏样式"
 
-#: src/components/songs/SongTable.tsx:613
+#: src/components/songs/SongTable.tsx:629
 msgid "标题"
 msgstr "标题"
 
@@ -3249,7 +3246,7 @@ msgstr "检测 yt-dlp 失败"
 msgid "检索方式：歌曲名+歌手名，或歌曲名+专辑名（模糊匹配）"
 msgstr "检索方式：歌曲名+歌手名，或歌曲名+专辑名（模糊匹配）"
 
-#: src/routes/index.tsx:496
+#: src/routes/index.tsx:500
 #: src/routes/toplist.tsx:331
 #: src/routes/toplist.tsx:374
 msgid "榜单加载失败"
@@ -3260,7 +3257,7 @@ msgid "樱花粉"
 msgstr "樱花粉"
 
 #: src/lib/tagLabels.ts:10
-#: src/routes/latest-music.tsx:22
+#: src/routes/latest-music.tsx:21
 #: src/routes/latest-mv.tsx:40
 msgid "欧美"
 msgstr "欧美"
@@ -3337,7 +3334,7 @@ msgstr "歌单没有可导入的歌曲"
 msgid "歌单解析失败"
 msgstr "歌单解析失败"
 
-#: src/components/songs/SongTable.tsx:616
+#: src/components/songs/SongTable.tsx:632
 #: src/lib/queueSource.ts:10
 #: src/routes/artist/$id.tsx:210
 #: src/routes/artist/$id.tsx:430
@@ -3524,7 +3521,7 @@ msgstr "正在扫描相关专辑…"
 
 #: src/components/player/NowPlaying.tsx:1916
 #: src/components/player/QueuePanel.tsx:399
-#: src/components/songs/SongTable.tsx:152
+#: src/components/songs/SongTable.tsx:153
 msgid "正在播放"
 msgstr "正在播放"
 
@@ -3660,7 +3657,7 @@ msgid "每日推荐"
 msgstr "每日推荐"
 
 #: src/routes/daily.tsx:364
-#: src/routes/index.tsx:453
+#: src/routes/index.tsx:457
 msgid "每日推荐加载失败"
 msgstr "每日推荐加载失败"
 
@@ -3669,8 +3666,8 @@ msgid "每日推荐类型"
 msgstr "每日推荐类型"
 
 #: src/routes/latest-music.tsx:59
-msgid "每日更新的华语与全球新歌速递"
-msgstr "每日更新的华语与全球新歌速递"
+#~ msgid "每日更新的华语与全球新歌速递"
+#~ msgstr "每日更新的华语与全球新歌速递"
 
 #: src/routes/daily.tsx:263
 msgid "每日歌曲推荐"
@@ -3719,7 +3716,7 @@ msgstr "没有找到其他可播放版本"
 msgid "没有找到可用的视频源"
 msgstr "没有找到可用的视频源"
 
-#: src/routes/latest-mv.tsx:211
+#: src/routes/latest-mv.tsx:212
 #: src/routes/search.tsx:1108
 msgid "没有找到相关 MV"
 msgstr "没有找到相关 MV"
@@ -3810,6 +3807,7 @@ msgstr "深色模式"
 #: src/components/songs/PlayAllButton.tsx:56
 #: src/components/songs/PlayAllButton.tsx:57
 #: src/components/songs/PlayAllButton.tsx:85
+#: src/components/songs/PlayAllButton.tsx:86
 msgid "添加全部到播放列表"
 msgstr "添加全部到播放列表"
 
@@ -4006,7 +4004,7 @@ msgstr "男"
 msgid "登录"
 msgstr "登录"
 
-#: src/components/layout/LoginModal.tsx:365
+#: src/components/layout/LoginModal.tsx:351
 msgid "登录二维码"
 msgstr "登录二维码"
 
@@ -4266,7 +4264,7 @@ msgstr "简洁"
 msgid "管理外观、播放、缓存与桌面功能"
 msgstr "管理外观、播放、缓存与桌面功能"
 
-#: src/routes/latest-mv.tsx:172
+#: src/routes/latest-mv.tsx:173
 msgid "类型"
 msgstr "类型"
 
@@ -4426,7 +4424,7 @@ msgstr "苔原绿"
 #~ msgid "若二维码无法刷新，请确认本地 API 服务已在 3000 端口运行"
 #~ msgstr "若二维码无法刷新，请确认本地 API 服务已在 3000 端口运行"
 
-#: src/components/layout/LoginModal.tsx:393
+#: src/components/layout/LoginModal.tsx:379
 msgid "若二维码无法加载，请确认本地 API 服务已启动"
 msgstr "若二维码无法加载，请确认本地 API 服务已启动"
 
@@ -4447,8 +4445,8 @@ msgstr "落日橙"
 msgid "葡萄紫"
 msgstr "葡萄紫"
 
-#: src/components/songs/SongTable.tsx:210
-#: src/components/songs/SongTable.tsx:211
+#: src/components/songs/SongTable.tsx:220
+#: src/components/songs/SongTable.tsx:221
 msgid "观看 MV"
 msgstr "观看 MV"
 
@@ -4714,8 +4712,8 @@ msgstr "返回歌单"
 msgid "返回音乐"
 msgstr "返回音乐"
 
-#: src/routes/__root.tsx:58
-#: src/routes/__root.tsx:102
+#: src/routes/__root.tsx:60
+#: src/routes/__root.tsx:104
 msgid "返回首页"
 msgstr "返回首页"
 
@@ -4987,7 +4985,7 @@ msgstr "重置"
 #~ msgstr "重置配对"
 
 #: src/components/common/EmptyState.tsx:56
-#: src/routes/__root.tsx:94
+#: src/routes/__root.tsx:96
 #: src/routes/artist/$id.tsx:942
 #: src/routes/index.tsx:99
 #: src/routes/search.tsx:838
@@ -4995,7 +4993,7 @@ msgstr "重置"
 msgid "重试"
 msgstr "重试"
 
-#: src/routes/__root.tsx:51
+#: src/routes/__root.tsx:52
 msgid "链接可能已失效，或内容已被移除。"
 msgstr "链接可能已失效，或内容已被移除。"
 
@@ -5057,7 +5055,7 @@ msgid "静音（M）"
 msgstr "静音（M）"
 
 #: src/lib/tagLabels.ts:27
-#: src/routes/latest-music.tsx:24
+#: src/routes/latest-music.tsx:23
 #: src/routes/latest-mv.tsx:42
 msgid "韩国"
 msgstr "韩国"
@@ -5131,8 +5129,8 @@ msgstr "音频编码结果为空"
 msgid "音频解码失败"
 msgstr "音频解码失败"
 
-#: src/routes/__root.tsx:42
-#: src/routes/__root.tsx:48
+#: src/routes/__root.tsx:43
+#: src/routes/__root.tsx:49
 msgid "页面不存在"
 msgstr "页面不存在"
 
@@ -5140,7 +5138,7 @@ msgstr "页面不存在"
 msgid "页面切换动画"
 msgstr "页面切换动画"
 
-#: src/routes/__root.tsx:82
+#: src/routes/__root.tsx:84
 msgid "页面暂时无法显示"
 msgstr "页面暂时无法显示"
 

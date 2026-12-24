@@ -139,7 +139,7 @@ msgstr "{0} songs"
 
 #. placeholder {0}: now.getMonth() + 1
 #. placeholder {1}: now.getDate()
-#: src/routes/index.tsx:444
+#: src/routes/index.tsx:448
 msgid "{0}月{1}日"
 msgstr "{0}/{1}"
 
@@ -529,7 +529,7 @@ msgid "不再提示"
 msgstr "Don't ask again"
 
 #: src/components/player/NowPlaying.tsx:1570
-#: src/components/songs/SongTable.tsx:619
+#: src/components/songs/SongTable.tsx:635
 #: src/lib/queueSource.ts:9
 #: src/routes/albums/$id.tsx:54
 #: src/routes/albums/$id.tsx:263
@@ -595,7 +595,7 @@ msgstr "Home"
 #~ msgstr "You can also click the time on the right of the progress bar to switch."
 
 #: src/components/layout/LoginModal.tsx:32
-#: src/components/layout/LoginModal.tsx:372
+#: src/components/layout/LoginModal.tsx:358
 msgid "二维码已失效"
 msgstr "QR code expired"
 
@@ -633,7 +633,7 @@ msgstr ""
 msgid "仅原文"
 msgstr "Original only"
 
-#: src/components/songs/UnblockFilterButton.tsx:47
+#: src/components/songs/UnblockFilterButton.tsx:44
 msgid "仅看可换源"
 msgstr "Other sources only"
 
@@ -650,7 +650,7 @@ msgstr "Already checked in today"
 msgid "今日 {0} 首"
 msgstr "Today · {0} tracks"
 
-#: src/routes/index.tsx:463
+#: src/routes/index.tsx:467
 msgid "今日为你推荐"
 msgstr "Recommended for You Today"
 
@@ -684,8 +684,8 @@ msgstr "Slide Up"
 
 #: src/components/songs/SongContextMenu.tsx:518
 #: src/components/songs/SongRowMenu.tsx:171
-#: src/components/songs/SongTable.tsx:263
-#: src/components/songs/SongTable.tsx:264
+#: src/components/songs/SongTable.tsx:279
+#: src/components/songs/SongTable.tsx:280
 msgid "从歌单移除"
 msgstr "Remove from playlist"
 
@@ -710,7 +710,7 @@ msgstr "A muted green-teal, calm and easy to live with"
 msgid "低饱和紫罗兰，安静有质感"
 msgstr "A muted violet with a quiet richness"
 
-#: src/components/layout/LoginModal.tsx:385
+#: src/components/layout/LoginModal.tsx:371
 msgid "使用网易云音乐 App 扫码登录"
 msgstr "Scan with the NetEase Cloud Music app"
 
@@ -792,7 +792,7 @@ msgstr "A restrained rose red, vivid but not harsh"
 msgid "全选"
 msgstr "Select all"
 
-#: src/routes/latest-music.tsx:20
+#: src/routes/latest-music.tsx:19
 #: src/routes/latest-mv.tsx:37
 #: src/routes/songlists/index.tsx:214
 msgid "全部"
@@ -904,8 +904,6 @@ msgstr "Followed artists"
 msgid "关注的用户"
 msgstr "Followed users"
 
-#: src/components/layout/LoginModal.tsx:248
-#: src/components/layout/LoginModal.tsx:249
 #: src/components/layout/TitleBar.tsx:184
 #: src/components/layout/WindowControls.tsx:90
 #: src/components/player/MorePlaybackOptions.tsx:646
@@ -933,7 +931,7 @@ msgstr "When off, only the whole line is highlighted; no word-by-word animation"
 msgid "关闭定时器"
 msgstr "Turn off timer"
 
-#: src/components/layout/AppShell.tsx:697
+#: src/components/layout/AppShell.tsx:723
 msgid "关闭导航"
 msgstr "Close navigation"
 
@@ -1030,12 +1028,12 @@ msgstr "Latest comments"
 #: src/components/layout/Sidebar.tsx:104
 #: src/components/layout/TitleBar.tsx:22
 #: src/lib/queueSource.ts:16
-#: src/routes/latest-music.tsx:31
-#: src/routes/latest-music.tsx:58
-#: src/routes/latest-music.tsx:68
-#: src/routes/latest-music.tsx:71
-#: src/routes/latest-music.tsx:99
-#: src/routes/latest-music.tsx:101
+#: src/routes/latest-music.tsx:30
+#: src/routes/latest-music.tsx:78
+#: src/routes/latest-music.tsx:87
+#: src/routes/latest-music.tsx:90
+#: src/routes/latest-music.tsx:120
+#: src/routes/latest-music.tsx:122
 msgid "最新音乐"
 msgstr "New Music"
 
@@ -1072,8 +1070,8 @@ msgstr ""
 msgid "准备安装…"
 msgstr ""
 
-#: src/routes/__root.tsx:68
-#: src/routes/__root.tsx:79
+#: src/routes/__root.tsx:70
+#: src/routes/__root.tsx:81
 msgid "出错了"
 msgstr "Something went wrong"
 
@@ -1172,7 +1170,7 @@ msgstr "Delete playlist"
 msgid "删除歌单失败"
 msgstr "Failed to delete playlist"
 
-#: src/components/layout/LoginModal.tsx:376
+#: src/components/layout/LoginModal.tsx:362
 #: src/components/player/SourceResultsPanel.tsx:77
 #: src/routes/settings.tsx:1281
 #: src/routes/songlists/$id.tsx:615
@@ -1233,7 +1231,7 @@ msgid "动态"
 msgstr "Posts"
 
 #: src/lib/tagLabels.ts:9
-#: src/routes/latest-music.tsx:21
+#: src/routes/latest-music.tsx:20
 msgid "华语"
 msgstr "Chinese"
 
@@ -1295,15 +1293,14 @@ msgstr ""
 
 #: src/components/layout/Sidebar.tsx:100
 #: src/components/layout/TitleBar.tsx:28
-#: src/routes/index.tsx:384
-#: src/routes/latest-music.tsx:57
+#: src/routes/index.tsx:388
 #: src/routes/songlists/index.tsx:264
 #: src/routes/toplist.tsx:358
 msgid "发现音乐"
 msgstr "Discover"
 
-#: src/routes/__root.tsx:71
-#: src/routes/__root.tsx:74
+#: src/routes/__root.tsx:73
+#: src/routes/__root.tsx:76
 msgid "发生未知错误"
 msgstr "An unknown error occurred"
 
@@ -1346,7 +1343,7 @@ msgstr "Failed to unfollow"
 #: src/components/player/PlayerBar.tsx:2000
 #: src/components/songs/SongContextMenu.tsx:459
 #: src/components/songs/SongRowMenu.tsx:125
-#: src/components/songs/SongTable.tsx:274
+#: src/components/songs/SongTable.tsx:290
 msgid "取消喜欢"
 msgstr "Unlike"
 
@@ -1365,7 +1362,7 @@ msgstr "Remove from library"
 msgid "取消收藏失败"
 msgstr "Failed to remove from library"
 
-#: src/components/songs/SongTable.tsx:503
+#: src/components/songs/SongTable.tsx:519
 msgid "取消选择"
 msgstr "Clear selection"
 
@@ -1378,7 +1375,7 @@ msgstr "Unmute"
 msgid "另类/独立"
 msgstr "Alternative / Indie"
 
-#: src/components/songs/UnblockFilterButton.tsx:31
+#: src/components/songs/UnblockFilterButton.tsx:33
 msgid "只显示无版权或其它版本可播的歌曲"
 msgstr "Only show songs with no license or only another edition playable"
 
@@ -1386,7 +1383,7 @@ msgstr "Only show songs with no license or only another edition playable"
 msgid "只能编辑自己创建的歌单"
 msgstr "You can only edit playlists you created"
 
-#: src/components/songs/UnblockFilterButton.tsx:47
+#: src/components/songs/UnblockFilterButton.tsx:44
 msgid "可换源"
 msgstr "Needs other source"
 
@@ -1430,12 +1427,12 @@ msgstr "Back"
 msgid "向下还原"
 msgstr "Restore Down"
 
-#: src/components/common/TabBar.tsx:232
+#: src/components/common/TabBar.tsx:240
 #: src/routes/songlists/index.tsx:372
 msgid "向右浏览分类"
 msgstr "Browse categories to the right"
 
-#: src/components/common/TabBar.tsx:181
+#: src/components/common/TabBar.tsx:189
 #: src/routes/songlists/index.tsx:345
 msgid "向左浏览分类"
 msgstr "Browse categories to the left"
@@ -1465,7 +1462,7 @@ msgstr "Bilibili"
 #: src/components/player/PlayerBar.tsx:2000
 #: src/components/songs/SongContextMenu.tsx:459
 #: src/components/songs/SongRowMenu.tsx:125
-#: src/components/songs/SongTable.tsx:274
+#: src/components/songs/SongTable.tsx:290
 msgid "喜欢"
 msgstr "Like"
 
@@ -1532,8 +1529,8 @@ msgstr "Click the heart beside a song; favorites are saved to the local library.
 #~ msgid "在页面任意位置可用（输入框内保留系统默认行为）。"
 #~ msgstr "Available anywhere on the page (inputs keep the system default behavior)."
 
-#: src/routes/latest-music.tsx:82
-#: src/routes/latest-mv.tsx:161
+#: src/routes/latest-music.tsx:101
+#: src/routes/latest-mv.tsx:162
 #: src/routes/profile.tsx:394
 msgid "地区"
 msgstr "Region"
@@ -1629,7 +1626,7 @@ msgstr "Full chart"
 msgid "官方榜"
 msgstr "Official charts"
 
-#: src/routes/index.tsx:493
+#: src/routes/index.tsx:497
 msgid "官方榜单"
 msgstr "Official Charts"
 
@@ -1645,8 +1642,8 @@ msgstr "Locate current track"
 
 #: src/components/player/QueuePanel.tsx:501
 #: src/components/player/QueuePanel.tsx:502
-#: src/components/songs/SongTable.tsx:528
-#: src/components/songs/SongTable.tsx:529
+#: src/components/songs/SongTable.tsx:544
+#: src/components/songs/SongTable.tsx:545
 msgid "定位当前播放"
 msgstr "Locate now playing"
 
@@ -1919,7 +1916,7 @@ msgstr ""
 #: src/components/player/EatThisQueue.tsx:754
 #: src/components/player/NowPlaying.tsx:1917
 #: src/components/player/QueuePanel.tsx:399
-#: src/components/songs/SongTable.tsx:152
+#: src/components/songs/SongTable.tsx:153
 msgid "已暂停"
 msgstr "Paused"
 
@@ -1995,7 +1992,7 @@ msgid "已选择 {0} / {1} 首"
 msgstr "{0} of {1} selected"
 
 #. placeholder {0}: selectedIds.size
-#: src/components/songs/SongTable.tsx:493
+#: src/components/songs/SongTable.tsx:509
 msgid "已选择 {0} 首"
 msgstr "{0} songs selected"
 
@@ -2295,7 +2292,7 @@ msgstr "By artist"
 msgid "授权登录成功"
 msgstr "Authorized"
 
-#: src/routes/latest-mv.tsx:179
+#: src/routes/latest-mv.tsx:180
 #: src/routes/songlists/index.tsx:292
 msgid "排序"
 msgstr "Sort"
@@ -2320,14 +2317,14 @@ msgstr ""
 
 #: src/components/layout/Sidebar.tsx:102
 #: src/components/layout/TitleBar.tsx:21
-#: src/routes/index.tsx:514
+#: src/routes/index.tsx:518
 #: src/routes/songlists/index.tsx:110
 #: src/routes/songlists/index.tsx:267
 msgid "推荐歌单"
 msgstr "Playlists"
 
-#: src/routes/index.tsx:466
-#: src/routes/index.tsx:517
+#: src/routes/index.tsx:470
+#: src/routes/index.tsx:521
 msgid "推荐歌单加载失败"
 msgstr "Failed to load playlists"
 
@@ -2423,7 +2420,7 @@ msgstr "Search songs, playlists, albums, artists, users, MVs or videos"
 #: src/components/player/PlayerBar.tsx:2074
 #: src/components/player/PlayerBar.tsx:2081
 #: src/components/settings/SettingsNav.tsx:16
-#: src/components/songs/SongTable.tsx:166
+#: src/components/songs/SongTable.tsx:167
 #: src/routes/index.tsx:255
 #: src/routes/settings.tsx:875
 msgid "播放"
@@ -2702,7 +2699,7 @@ msgstr "New local playlist"
 msgid "新建歌单"
 msgstr "New playlist"
 
-#: src/routes/latest-music.tsx:44
+#: src/routes/latest-music.tsx:58
 msgid "新歌加载失败"
 msgstr "Failed to load new songs"
 
@@ -2772,7 +2769,7 @@ msgid "无版权"
 msgstr "Unavailable"
 
 #: src/lib/tagLabels.ts:26
-#: src/routes/latest-music.tsx:23
+#: src/routes/latest-music.tsx:22
 #: src/routes/latest-mv.tsx:41
 msgid "日本"
 msgstr "Japan"
@@ -2785,7 +2782,7 @@ msgstr "Japanese"
 msgid "早上好"
 msgstr "Good morning"
 
-#: src/components/songs/SongTable.tsx:622
+#: src/components/songs/SongTable.tsx:638
 msgid "时长"
 msgstr "Duration"
 
@@ -2857,7 +2854,7 @@ msgstr ""
 #: src/components/player/NowPlayingTransport.tsx:440
 #: src/components/player/PlayerBar.tsx:2073
 #: src/components/player/PlayerBar.tsx:2080
-#: src/components/songs/SongTable.tsx:166
+#: src/components/songs/SongTable.tsx:167
 #: src/routes/toplist.tsx:107
 msgid "暂停"
 msgstr "Pause"
@@ -2867,7 +2864,7 @@ msgstr "Pause"
 msgid "暂停语音"
 msgstr "Pause voice comment"
 
-#: src/routes/latest-mv.tsx:212
+#: src/routes/latest-mv.tsx:213
 msgid "暂无 MV"
 msgstr "No MVs yet"
 
@@ -2887,8 +2884,8 @@ msgstr "No playable songs"
 msgid "暂无可用歌单"
 msgstr "No playlists available"
 
-#: src/routes/index.tsx:489
-#: src/routes/index.tsx:540
+#: src/routes/index.tsx:493
+#: src/routes/index.tsx:544
 msgid "暂无推荐歌单"
 msgstr "No playlist recommendations"
 
@@ -2896,7 +2893,7 @@ msgstr "No playlist recommendations"
 msgid "暂无数据"
 msgstr "No data"
 
-#: src/routes/latest-music.tsx:106
+#: src/routes/latest-music.tsx:127
 msgid "暂无新歌"
 msgstr "No new songs yet"
 
@@ -2918,7 +2915,7 @@ msgstr "No charts available"
 msgid "暂无歌单"
 msgstr "No playlists yet"
 
-#: src/components/songs/SongTable.tsx:560
+#: src/components/songs/SongTable.tsx:576
 msgid "暂无歌曲"
 msgstr "No songs"
 
@@ -3152,7 +3149,7 @@ msgstr "View album"
 msgid "查看专辑：{0}"
 msgstr "View album: {0}"
 
-#: src/routes/index.tsx:309
+#: src/routes/index.tsx:313
 msgid "查看全部"
 msgstr ""
 
@@ -3188,7 +3185,7 @@ msgstr "Tags"
 msgid "标签栏样式"
 msgstr "Tab Bar Style"
 
-#: src/components/songs/SongTable.tsx:613
+#: src/components/songs/SongTable.tsx:629
 msgid "标题"
 msgstr "Title"
 
@@ -3249,7 +3246,7 @@ msgstr "Failed to check yt-dlp"
 msgid "检索方式：歌曲名+歌手名，或歌曲名+专辑名（模糊匹配）"
 msgstr "Query shape: title + artist, or title + album (fuzzy)"
 
-#: src/routes/index.tsx:496
+#: src/routes/index.tsx:500
 #: src/routes/toplist.tsx:331
 #: src/routes/toplist.tsx:374
 msgid "榜单加载失败"
@@ -3260,7 +3257,7 @@ msgid "樱花粉"
 msgstr "Sakura Pink"
 
 #: src/lib/tagLabels.ts:10
-#: src/routes/latest-music.tsx:22
+#: src/routes/latest-music.tsx:21
 #: src/routes/latest-mv.tsx:40
 msgid "欧美"
 msgstr "Western"
@@ -3337,7 +3334,7 @@ msgstr "This playlist has no importable tracks"
 msgid "歌单解析失败"
 msgstr "Could not resolve the playlist"
 
-#: src/components/songs/SongTable.tsx:616
+#: src/components/songs/SongTable.tsx:632
 #: src/lib/queueSource.ts:10
 #: src/routes/artist/$id.tsx:210
 #: src/routes/artist/$id.tsx:430
@@ -3524,7 +3521,7 @@ msgstr ""
 
 #: src/components/player/NowPlaying.tsx:1916
 #: src/components/player/QueuePanel.tsx:399
-#: src/components/songs/SongTable.tsx:152
+#: src/components/songs/SongTable.tsx:153
 msgid "正在播放"
 msgstr "Now playing"
 
@@ -3660,7 +3657,7 @@ msgid "每日推荐"
 msgstr "Daily Mix"
 
 #: src/routes/daily.tsx:364
-#: src/routes/index.tsx:453
+#: src/routes/index.tsx:457
 msgid "每日推荐加载失败"
 msgstr "Failed to load Daily Mix"
 
@@ -3669,8 +3666,8 @@ msgid "每日推荐类型"
 msgstr "Daily recommendation type"
 
 #: src/routes/latest-music.tsx:59
-msgid "每日更新的华语与全球新歌速递"
-msgstr "Daily Chinese and global new releases"
+#~ msgid "每日更新的华语与全球新歌速递"
+#~ msgstr "Daily Chinese and global new releases"
 
 #: src/routes/daily.tsx:263
 msgid "每日歌曲推荐"
@@ -3719,7 +3716,7 @@ msgstr "No other playable edition was found"
 msgid "没有找到可用的视频源"
 msgstr "No playable video sources"
 
-#: src/routes/latest-mv.tsx:211
+#: src/routes/latest-mv.tsx:212
 #: src/routes/search.tsx:1108
 msgid "没有找到相关 MV"
 msgstr "No related MVs found"
@@ -3810,6 +3807,7 @@ msgstr "Dark mode"
 #: src/components/songs/PlayAllButton.tsx:56
 #: src/components/songs/PlayAllButton.tsx:57
 #: src/components/songs/PlayAllButton.tsx:85
+#: src/components/songs/PlayAllButton.tsx:86
 msgid "添加全部到播放列表"
 msgstr "Add all to queue"
 
@@ -4006,7 +4004,7 @@ msgstr "Male"
 msgid "登录"
 msgstr "Sign in"
 
-#: src/components/layout/LoginModal.tsx:365
+#: src/components/layout/LoginModal.tsx:351
 msgid "登录二维码"
 msgstr "Sign-in QR code"
 
@@ -4266,7 +4264,7 @@ msgstr "Minimal"
 msgid "管理外观、播放、缓存与桌面功能"
 msgstr "Appearance, playback, cache and desktop features"
 
-#: src/routes/latest-mv.tsx:172
+#: src/routes/latest-mv.tsx:173
 msgid "类型"
 msgstr "Type"
 
@@ -4426,7 +4424,7 @@ msgstr "Tundra Green"
 #~ msgid "若二维码无法刷新，请确认本地 API 服务已在 3000 端口运行"
 #~ msgstr "If the QR code will not refresh, make sure the local API is running on port 3000."
 
-#: src/components/layout/LoginModal.tsx:393
+#: src/components/layout/LoginModal.tsx:379
 msgid "若二维码无法加载，请确认本地 API 服务已启动"
 msgstr "If the QR code doesn't load, make sure the local API service is running"
 
@@ -4447,8 +4445,8 @@ msgstr "Sunset Orange"
 msgid "葡萄紫"
 msgstr "Grape Purple"
 
-#: src/components/songs/SongTable.tsx:210
-#: src/components/songs/SongTable.tsx:211
+#: src/components/songs/SongTable.tsx:220
+#: src/components/songs/SongTable.tsx:221
 msgid "观看 MV"
 msgstr "Watch MV"
 
@@ -4714,8 +4712,8 @@ msgstr "Back to playlist"
 msgid "返回音乐"
 msgstr "Back to music"
 
-#: src/routes/__root.tsx:58
-#: src/routes/__root.tsx:102
+#: src/routes/__root.tsx:60
+#: src/routes/__root.tsx:104
 msgid "返回首页"
 msgstr "Back to home"
 
@@ -4987,7 +4985,7 @@ msgstr "Reset"
 #~ msgstr "Reset pairing"
 
 #: src/components/common/EmptyState.tsx:56
-#: src/routes/__root.tsx:94
+#: src/routes/__root.tsx:96
 #: src/routes/artist/$id.tsx:942
 #: src/routes/index.tsx:99
 #: src/routes/search.tsx:838
@@ -4995,7 +4993,7 @@ msgstr "Reset"
 msgid "重试"
 msgstr "Retry"
 
-#: src/routes/__root.tsx:51
+#: src/routes/__root.tsx:52
 msgid "链接可能已失效，或内容已被移除。"
 msgstr "The link may have expired, or the content was removed."
 
@@ -5057,7 +5055,7 @@ msgid "静音（M）"
 msgstr "Mute (M)"
 
 #: src/lib/tagLabels.ts:27
-#: src/routes/latest-music.tsx:24
+#: src/routes/latest-music.tsx:23
 #: src/routes/latest-mv.tsx:42
 msgid "韩国"
 msgstr "Korea"
@@ -5131,8 +5129,8 @@ msgstr "Audio encoding returned no data"
 msgid "音频解码失败"
 msgstr "Audio decoding failed"
 
-#: src/routes/__root.tsx:42
-#: src/routes/__root.tsx:48
+#: src/routes/__root.tsx:43
+#: src/routes/__root.tsx:49
 msgid "页面不存在"
 msgstr "Page not found"
 
@@ -5140,7 +5138,7 @@ msgstr "Page not found"
 msgid "页面切换动画"
 msgstr "Page Transition"
 
-#: src/routes/__root.tsx:82
+#: src/routes/__root.tsx:84
 msgid "页面暂时无法显示"
 msgstr "This page can't be shown right now"
 
