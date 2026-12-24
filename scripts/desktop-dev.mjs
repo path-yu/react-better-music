@@ -170,9 +170,16 @@ try {
   await run('hutch', ['electrobun', 'sync'], { shell: isWindows })
 
   // Views/app bundle are still produced once so hutch has something to copy;
-  // renderer edits after this point are served by Vite.
+  // renderer edits after this point are served by Vite. These are the steps of
+  // `build:electrobun` without `i18n:extract`: extraction rewrites the `#:`
+  // source-line references of both `.po` catalogs on every run, so starting
+  // the dev app dirtied `src/locales/*.po` even when no message had changed.
   console.log('[desktop-dev] preparing desktop bundles…')
-  await run(pnpm, ['run', 'build:electrobun'], { shell: isWindows })
+  await run(pnpm, ['exec', 'tsc', '--noEmit'], { shell: isWindows })
+  await run(process.execPath, ['scripts/prepare-electrobun-api.mjs'])
+  await run(pnpm, ['exec', 'vite', 'build', '--mode', 'electrobun'], {
+    shell: isWindows,
+  })
 
   console.log('[desktop-dev] starting Vite (HMR)…')
   vite = spawn(
